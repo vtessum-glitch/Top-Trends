@@ -202,7 +202,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <ul><li>Hjemmeholdets seneste 10 kampe – 22 %</li><li>Udeholdets seneste 10 kampe – 22 %</li><li>Hjemmeholdets hjemmekampe – 20 %</li><li>Udeholdets udekampe – 20 %</li><li>Indbyrdes opgør (maks. 8) – 16 %, og ældre opgør tæller mindre (halveringstid ca. 1,4 år)</li></ul>
   <p>Hver kildes andel trækkes mod basisraten, når der er få kampe, og kilder med få kampe vægtes ned. Basisraten er andelen i <i>alle</i> hentede kampe i denne scanning – ikke et gæt.</p>
   <p><b>Score 1–100</b> = 50 % hvor langt modellens sandsynlighed ligger over basisraten (målt i standardafvigelser), 30 % hvor mange kilder der peger samme vej, 20 % datamængde. Hver kilde der klart går imod (under basisraten, eller langt under modellens bud) trækker 12 % fra. Et spil anbefales kun ved score mindst 60, modelsandsynlighed mindst 60 % og mindst 3 kilder med 4+ kampe, der støtter – så én stærk streak aldrig er nok.</p>
-  <p><b>Med API-Football (aktiv når nøglen ligger på GitHub).</b> Holdenes seneste 15 kampe i alle turneringer – også pokal og Europa – med hjørnespark, kort, skud, xG og første målscorer. Tabeller med hjemme/ude-mål til målmodellen, skader og karantæner, startopstillinger op til 90 min før kampstart samt Bet365-odds. Værdi = modellens sandsynlighed × odds − 1; positiv værdi betyder, at oddsen er højere end statistikken tilsiger.</p>
+  <p><b>Med API-Football (aktiv når nøglen ligger på GitHub).</b> Holdenes seneste 15 kampe i alle turneringer – også pokal og Europa – med hjørnespark, kort, skud, xG og første målscorer. Tabeller med hjemme/ude-mål til målmodellen, skader og karantæner, startopstillinger op til 90 min før kampstart samt Bet365-odds. Værdi = modellens sandsynlighed × odds − 1; positiv værdi betyder, at oddsen er højere end statistikken tilsiger. Spil med mere end 5 % negativ værdi anbefales ikke, selv om statistikken er stærk – bookmakeren har så ofte information, som tallene ikke fanger.</p>
   <p><b>Målmodel.</b> Ud over trends regner siden en Poisson-model for hver ligakamp: hvor mange mål holdene scorer og lukker ind hjemme og ude i forhold til ligaens snit. Det giver forventede mål og en sandsynlighed for over/under, BTTS og 1X/X2, som indgår som sjette kilde med 22 % vægt. Basisraten regnes nu pr. liga, ikke på tværs af alle ligaer.</p>
   <p><b>Fair odds og form.</b> Fair odds er 1 delt med modellens sandsynlighed. Er bookmakerens odds lavere, betaler spillet for lidt i forhold til statistikken. Formkurven viser de seneste 5 kampe: V = vundet, U = uafgjort, T = tabt. Inspireret af hvad sider som Forebet og FootyStats viser.</p>
   <p><b>Begrænsninger.</b> Siden henter ikke odds, så den kan ikke sige, om prisen er god. Bookmakerne kender de samme tal. Skader, rotation og motivation indgår ikke. Kort tælles som gule + røde.</p>
@@ -736,12 +736,12 @@ function chart(a,r,key){
     <div class="xl">${pts.map(p=>`<span>${p.m.hg}-${p.m.ag}</span>`).join('')}</div></div>`;
 }
 function drawBoard(){
-  const cnt={};for(const a of ALL)for(const r of a.res){if(bS.rec?!r.elig:r.valid<3)continue;cnt[r.grp]=(cnt[r.grp]||0)+1;cnt.all=(cnt.all||0)+1}
+  const cnt={};for(const a of ALL)for(const r of a.res){if(bS.rec?!(r.elig&&okVal(a.it.fx,r)):r.valid<3)continue;cnt[r.grp]=(cnt[r.grp]||0)+1;cnt.all=(cnt.all||0)+1}
   $('#flt').innerHTML=GROUPS.map(([g,l])=>`<button class="fb" type="button" data-g="${g}" aria-pressed="${bS.g===g}">${l}<span>${cnt[g]||0}</span></button>`).join('');
   const days=[...new Set(ALL.map(a=>dayKey(a.it.fx.d)))].sort();
   if(bS.day!=='all'&&!days.includes(bS.day))bS.day='all';
   $('#dflt').innerHTML=[['all','Alle dage'],...days.map(k=>[k,dayName(k).n])].map(([k,l])=>`<button class="fb" type="button" data-bd="${k}" aria-pressed="${bS.day===k}">${esc(l)}</button>`).join('');
-  ROWS=[];for(const a of ALL)for(const r of a.res){if(bS.rec?!r.elig:r.valid<3)continue;if(bS.g!=='all'&&r.grp!==bS.g)continue;if(bS.day!=='all'&&dayKey(a.it.fx.d)!==bS.day)continue;ROWS.push({a,r,h:heat(r),k:dayKey(a.it.fx.d)})}
+  ROWS=[];for(const a of ALL)for(const r of a.res){if(bS.rec?!(r.elig&&okVal(a.it.fx,r)):r.valid<3)continue;if(bS.g!=='all'&&r.grp!==bS.g)continue;if(bS.day!=='all'&&dayKey(a.it.fx.d)!==bS.day)continue;ROWS.push({a,r,h:heat(r),k:dayKey(a.it.fx.d)})}
   const val=x=>bS.sort==='score'?x.r.score:bS.sort==='ev'?(()=>{const o=oddFor(x.a.it.fx,x.r);return o?x.r.p*o-1:-9})():(x.h[bS.sort]??-1);
   ROWS.sort((x,y)=>(bS.sort==='score'&&bS.day==='all'?x.k.localeCompare(y.k):0)||(bS.dir<0?val(y)-val(x)||y.r.score-x.r.score:val(x)-val(y)));ROWS=ROWS.slice(0,120);
   const th=(k,l,t)=>`<th scope="col"><button type="button" data-s="${k}" title="${t}"${bS.sort===k?` aria-sort="${bS.dir<0?'descending':'ascending'}"`:''}>${l}${bS.sort===k?(bS.dir<0?' ↓':' ↑'):''}</button></th>`;
@@ -759,6 +759,7 @@ $('#bTab').addEventListener('click',e=>{
 });
 const emptyMsg=t=>`<div class="empty">${t}</div>`;
 function oddFor(fx,r){return fx.odds&&fx.odds.m?fx.odds.m[r.id]:null}
+const okVal=(fx,r)=>{const o=oddFor(fx,r);return !o||r.p*o-1>=-.05};
 function valueTag(fx,r){const o=oddFor(fx,r);if(!o)return '';const ev=r.p*o-1,c=ev>=.03?'var(--pos)':ev<=-.03?'var(--neg)':'var(--mute)';
   return `<span class="fair" title="Odds hos ${esc(fx.odds.b||'bookmaker')}. Værdi = modellens sandsynlighed × odds − 1.">Odds <b>${dk(o.toFixed(2))}</b> <span style="color:${c};font-weight:600">${ev>=0?'+':''}${Math.round(ev*100)} % værdi</span></span>`}
 function absent(fx){if(!fx.inj&&!fx.lu)return '';const out=[];
@@ -794,7 +795,7 @@ function render(){
   $('#meta b').textContent=state.dsrc==='af'||state.src==='af'?'API-Football (api-sports.io)':'football-data.org';
   $('#mUpd').innerHTML=`${state.src==='fd'?'Data opdateret':'Kampprogram hentet'} <b>${esc(fmtNow(state.t))}</b>${ok.length?` · holddata fra <b>${esc(fmtNow(oldest))}</b>`:''} · ${ok.length} af ${state.total} kampe analyseret`;
   ALL=all;SS=S;
-  const best=all.map(a=>({fx:a.it.fx,it:a.it,r:a.res.find(r=>r.elig)})).filter(x=>x.r);
+  const best=all.map(a=>({fx:a.it.fx,it:a.it,r:a.res.find(r=>r.elig&&okVal(a.it.fx,r))})).filter(x=>x.r);
   PICKS=new Map();for(const x of best.sort((a,b)=>Date.parse(a.fx.d)-Date.parse(b.fx.d))){const k=dayKey(x.fx.d);if(!PICKS.has(k))PICKS.set(k,[]);PICKS.get(k).push(x)}
   for(const [k,l] of PICKS)PICKS.set(k,l.sort((a,b)=>b.r.score-a.r.score).slice(0,10));
   drawTop();drawBoard();
