@@ -127,7 +127,7 @@ def main():
             cur = json.load(f)
     except (OSError, ValueError):
         cur = None
-    # Dagens 10 (håndplukket af den daglige analyse) logges som egen tilstand og trækkes aldrig tilbage
+    # Dagens 10 (håndplukket af den daglige analyse) logges som egen tilstand; erstattes et spil før kampstart, trækkes det gamle tilbage
     try:
         with open("dagens10.json", encoding="utf-8") as f:
             d10 = json.load(f)
@@ -151,8 +151,6 @@ def main():
                 e["last"] = cur["t"]
                 e["withdrawn"] = False
         for key, e in E.items():
-            if e.get("mode") == "d10":
-                continue
             if e["status"] == "open" and ts(e["d"]) > now and key not in seen:
                 e["withdrawn"] = True
 
