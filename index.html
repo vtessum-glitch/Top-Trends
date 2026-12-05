@@ -278,6 +278,12 @@ section.sec.folded h2{margin-bottom:0}
 }
 </style>
 <div id="mview" class="mview" role="dialog" aria-modal="true" aria-labelledby="mvTitle" hidden><div class="wrap" id="mvBody"></div></div>
+<dialog id="mineDlg" class="mdlg"><form method="dialog" id="mineForm"><h3 id="mdT">Gem som mit spil</h3>
+<label>Kamp<input class="inp" id="mdM" required placeholder="Fx Getafe – Valencia"></label>
+<label>Spil<input class="inp" id="mdL" required placeholder="Fx Over 2,5 mål"></label>
+<div class="mrow2"><label>Odds<input class="inp" id="mdO" inputmode="decimal" required placeholder="1,80"></label><label>Indsats (kr)<input class="inp" id="mdS" inputmode="decimal" placeholder="50"></label></div>
+<label>Kampstart<input class="inp" id="mdD" type="datetime-local"></label>
+<div class="row" style="margin-top:12px"><button class="btn" value="ok" id="mdOk">Gem</button><button class="btn ghost" value="cancel" formnovalidate>Annullér</button></div></form></dialog>
 <nav class="bnav" aria-label="Hurtigmenu">
   <a href="#dagens" data-nav="dagens"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Dagens 10</a>
   <a href="#top10" data-nav="top10"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Pr. dag</a>
@@ -892,6 +898,32 @@ function signals(r){
 let SLIP=[],kDay='all';try{SLIP=JSON.parse(localStorage.getItem('fa_slip')||'[]')}catch(e){SLIP=[]}
 const saveSlip=()=>{try{localStorage.setItem('fa_slip',JSON.stringify(SLIP))}catch(e){}};
 const legKey=(fx,r)=>fx.id+':'+r.id;
+/* Mine spil gemt på denne enhed (localStorage). Afgøres automatisk, hvis samme spil står i historikken; ellers markeres de selv. */
+let MINE=(()=>{try{return JSON.parse(localStorage.getItem('tt_mine')||'[]')}catch(e){return []}})();
+const saveMine=()=>{try{localStorage.setItem('tt_mine',JSON.stringify(MINE))}catch(e){}};
+function mineBtn(fx,lab,mk,o){const k=fx.id+'|'+mk,on=MINE.some(x=>x.k===k);return `<button class="addb mineb" type="button" data-mine="${esc(k)}" data-mm="${esc(fx.m||fx.hn+' – '+fx.an)}" data-ml="${esc(lab)}" data-md="${esc(fx.d)}" data-mo="${o||''}" aria-pressed="${on}">${on?'✓ Mit spil':'+ Mit spil'}</button>`}
+function mineDlg(p){const d=$('#mineDlg');d.dataset.k=p.k||'';d.dataset.d=p.d||'';$('#mdM').value=p.m||'';$('#mdL').value=p.lab||'';$('#mdD').value=p.d?new Date(Date.parse(p.d)-new Date(p.d).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';$('#mdO').value=p.o?String(p.o).replace('.',','):'';$('#mdS').value=p.s||'';
+  $('#mdM').readOnly=$('#mdL').readOnly=!!p.k;$('#mdT').textContent=p.k?'Gem som mit spil':'Tilføj eget spil';d.showModal?d.showModal():d.setAttribute('open','');setTimeout(()=>$(p.k?'#mdS':'#mdM').focus(),50)}
+function mineRes(x){if(x.status!=='open')return x.status;if(!x.k||!HIST||!HIST.entries)return 'open';const[f,mk]=x.k.split('|');for(const e of Object.values(HIST.entries))if(String(e.fid)===f&&e.mk===mk&&['won','lost','void'].includes(e.status))return e.status;return 'open'}
+function mineHTML(){const L=MINE.slice().sort((a,b)=>Date.parse(b.d||b.t)-Date.parse(a.d||a.t)),R2=L.map(x=>({...x,st:mineRes(x)})),done=R2.filter(x=>x.st==='won'||x.st==='lost'),w=done.filter(x=>x.st==='won').length,
+  ind=done.reduce((t,x)=>t+(+x.s||0),0),ret=done.reduce((t,x)=>t+(x.st==='won'?(+x.s||0)*x.o:0),0)+R2.filter(x=>x.st==='void').reduce((t,x)=>t+(+x.s||0),0)*0;
+  const pr=done.reduce((t,x)=>t+(x.st==='won'?(+x.s||0)*(x.o-1):-(+x.s||0)),0);
+  return `<div class="minew"><div class="minehd"><h3 class="hh" style="margin:0">Mine spil på denne enhed</h3><button class="btn" type="button" id="mineAdd">+ Tilføj eget spil</button></div>
+  ${done.length?`<div class="kv"><div><span>Afgjort</span><b>${done.length}</b></div><div><span>Vundet</span><b class="tg">${w}</b></div><div><span>Træf</span><b>${pct(w/done.length)}</b></div><div><span>Indsat</span><b>${dk(ind.toFixed(0))} kr</b></div><div><span>Resultat</span><b style="color:${pr>=0?'var(--pos)':'var(--neg)'}">${pr>=0?'+':''}${dk(pr.toFixed(0))} kr</b></div></div>`:''}
+  ${R2.length?`<ul class="legs">${R2.map(x=>`<li><span><b>${esc(x.lab)}</b><br><span class="s">${esc(x.m)}${x.d?' · '+esc(fmtT(x.d)):''} · odds ${dk((+x.o).toFixed(2))}${x.s?' · '+dk(x.s)+' kr':''}${x.k?' · fra siden':''}</span>
+    ${x.st==='open'?`<span class="mact"><button type="button" data-mset="won" data-mid="${x.id}">✓ Vundet</button><button type="button" data-mset="lost" data-mid="${x.id}">✗ Tabt</button><button type="button" data-mdel="${x.id}">Slet</button></span>`:x.status!=='open'?`<span class="mact"><button type="button" data-mset="open" data-mid="${x.id}">Fortryd</button></span>`:''}</span>
+    <span class="o" style="color:${x.st==='won'?'var(--pos)':x.st==='lost'?'var(--neg)':'var(--mute)'}">${x.st==='won'?'✓ Vundet':x.st==='lost'?'✗ Tabt':x.st==='void'?'Void':'Afventer'}${x.st==='won'&&x.s?`<br><span class="s">+${dk(((+x.s)*(x.o-1)).toFixed(0))} kr</span>`:''}</span></li>`).join('')}</ul>`:emptyMsg('Ingen egne spil endnu. Tryk «+ Mit spil» på et bet, eller «+ Tilføj eget spil».')}
+  <p class="warn">Gemmes kun i denne browser. Spil fra siden afgøres automatisk; egne spil markerer du selv.</p></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mine]');if(b){e.preventDefault();e.stopPropagation();const k=b.dataset.mine,i=MINE.findIndex(x=>x.k===k);
+    if(i>=0){if(confirm('Fjern fra mine spil?')){MINE.splice(i,1);saveMine();syncMine()}return}
+    mineDlg({k,m:b.dataset.mm,lab:b.dataset.ml,d:b.dataset.md,o:b.dataset.mo});return}
+  if(e.target.id==='mineAdd'){mineDlg({});return}
+  const st=e.target.closest('[data-mset]');if(st){const x=MINE.find(x=>x.id===st.dataset.mid);if(x){x.status=st.dataset.mset;saveMine();syncMine()}return}
+  const dl=e.target.closest('[data-mdel]');if(dl){if(confirm('Slet spillet?')){MINE=MINE.filter(x=>x.id!==dl.dataset.mdel);saveMine();syncMine()}return}},true);
+function syncMine(){document.querySelectorAll('[data-mine]').forEach(b=>{const on=MINE.some(x=>x.k===b.dataset.mine);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ Mit spil':'+ Mit spil'});if(typeof drawHist==='function'&&hMode==='mine')drawHist()}
+document.addEventListener('submit',e=>{if(e.target.id!=='mineForm')return;const btn=e.submitter;if(!btn||btn.value!=='ok')return;
+  const o=parseFloat(String($('#mdO').value).replace(',','.')),sk=parseFloat(String($('#mdS').value).replace(',','.'));if(!(o>1)){e.preventDefault();alert('Skriv odds, fx 1,80');return}
+  const k=$('#mineDlg').dataset.k||null,dv=$('#mdD').value,d0=$('#mineDlg').dataset.d;MINE.push({id:'m'+Date.now(),k,m:$('#mdM').value.trim(),lab:$('#mdL').value.trim(),o,s:isFinite(sk)?sk:null,d:k&&d0?d0:dv?new Date(dv).toISOString():null,t:new Date().toISOString(),status:'open'});saveMine();setTimeout(syncMine,0)});
 function addBtn(fx,r){const on=SLIP.some(l=>l.k===legKey(fx,r));return `<button class="addb" type="button" data-leg="${esc(legKey(fx,r))}" aria-pressed="${on}">${on?'✓ I kombi':'+ Kombi'}</button>`}
 function legOf(fx,r){const o=r.o!=null?r.o:oddFor(fx,r);return {k:legKey(fx,r),fid:fx.id,d:fx.d,m:`${fx.hn} – ${fx.an}`,lab:r.label,p:r.p,o:o||null,fair:1/Math.max(.01,r.p),b:fx.odds&&fx.odds.b||null}}
 function comboSum(legs){const p=legs.reduce((s,l)=>s*l.p,1),all=legs.every(l=>l.o),o=legs.reduce((s,l)=>s*(l.o||l.fair),1);return {p,o,all,ev:all?p*o-1:null}}
@@ -1068,7 +1100,7 @@ function drawD10(){const el=$('#cD10');if(!el)return;
   $('#d10meta').innerHTML=`<span><b>${esc(dn.n)} ${esc(dn.d)}</b> · ${P.length} ${P.length===1?'bet':'bets'}${done.length?` · <b>${won} af ${done.length}</b> gået hjem`:''}</span><details class="src"><summary>Kilder</summary>Analyseret ${esc(fmtNow(D10.generated))}. ${esc(D10.data||'')}${D10.note?`<br>${esc(D10.note)}`:''}</details>`;
   const S=D10.summary,byR=r=>P.find(e=>e.rank===r),lnk=(t,r)=>{const e=byR(r);return e?`<li data-open="${e.fid}" role="link" tabindex="0" style="cursor:pointer"><span><b>${t}</b><br><span class="s">#${e.rank} ${esc(e.m)} · ${esc(e.lab)} · odds ${e.o?dk(e.o.toFixed(2)):'–'}${e.ev!=null?' · EV '+sg(e.ev):''}</span></span><span class="o" aria-hidden="true">›</span></li>`:''};
   const TP=P.filter(e=>!['won','lost','void'].includes(st(e))&&Date.parse(e.d)>Date.now()-6e6).sort((x,y)=>x.rank-y.rank)[0]||P.slice().sort((x,y)=>x.rank-y.rank)[0];
-  const hero=TP?`<article class="pick bc first dbet"><div class="bc-h"><span class="bc-t"><b class="top1">⭐ Dagens bet</b> · kl. ${esc(fmtHM(TP.d))} · ${esc(TP.lg)}</span>${st(TP)==='won'?'<span class="vb g">✓ Gik hjem</span>':st(TP)==='lost'?'<span class="vb r">✗ Tabt</span>':catBadge(GV(TP),EV(TP))}</div><div class="tm" data-open="${TP.fid}" role="link" tabindex="0">${esc(TP.m)}</div><div class="mk">${esc(TP.lab)}</div>${kpiRow({p:pe(TP),o:TP.o,ev:EV(TP),stake:SK(TP)})}${TP.why&&TP.why.length?`<ul class="pts">${TP.why.slice(0,2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${TP.risk?`<p class="risk">${esc(TP.risk)}</p>`:''}<div class="bc-f"><button class="mvbtn" type="button" data-open="${TP.fid}">Se analyse →</button></div></article>`:'';
+  const hero=TP?`<article class="pick bc first dbet"><div class="bc-h"><span class="bc-t"><b class="top1">⭐ Dagens bet</b> · kl. ${esc(fmtHM(TP.d))} · ${esc(TP.lg)}</span>${st(TP)==='won'?'<span class="vb g">✓ Gik hjem</span>':st(TP)==='lost'?'<span class="vb r">✗ Tabt</span>':catBadge(GV(TP),EV(TP))}</div><div class="tm" data-open="${TP.fid}" role="link" tabindex="0">${esc(TP.m)}</div><div class="mk">${esc(TP.lab)}</div>${kpiRow({p:pe(TP),o:TP.o,ev:EV(TP),stake:SK(TP)})}${TP.why&&TP.why.length?`<ul class="pts">${TP.why.slice(0,2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${TP.risk?`<p class="risk">${esc(TP.risk)}</p>`:''}<div class="bc-f"><button class="mvbtn" type="button" data-open="${TP.fid}">Se analyse →</button>${mineBtn({id:TP.fid,m:TP.m,d:TP.d},TP.lab,TP.mk,TP.o)}</div></article>`:'';
   $('#d10sum').innerHTML=hero+(S?`<details class="combo concl"><summary>Konklusion · top 3 og højeste værdi</summary><ul class="legs">${(S.top3||[]).map((r,i)=>lnk(`Top ${i+1}`,r)).join('')}${lnk('Højeste sandsynlighed',S.maxp)}${lnk('Højeste forventede værdi',S.maxev)}${lnk('Bedste over/under',S.ou)}${lnk('Bedste Asian Handicap',S.ah)}${lnk('Bedste begge hold scorer',S.btts)}${lnk('Mest interessante value-bet',S.value)}</ul>${S.learn?`<p class="warn" style="margin:8px 0 0"><b>Vigtigste læring/risiko:</b> ${esc(S.learn)}</p>`:''}${S.text?`<p class="warn" style="margin:8px 0 0">${esc(S.text)}</p>`:''}</details>`:'');
   el.innerHTML=P.filter(e=>e!==TP).map(e=>{const s=st(e),stTxt=s==='won'?'<span class="vb g">✓ Gik hjem</span>':s==='lost'?'<span class="vb r">✗ Tabt</span>':s==='void'?'<span class="vb">Annulleret</span>':'';
     const M=e.mod||{},W=e.why||[];
@@ -1076,7 +1108,7 @@ function drawD10(){const el=$('#cD10');if(!el)return;
     <div class="tm" data-open="${e.fid}" role="link" tabindex="0">${esc(e.m)}</div><div class="mk">${esc(e.lab)}</div>
     ${kpiRow({p:pe(e),o:e.o,ev:EV(e),stake:SK(e)})}
     ${W.length?`<ul class="pts">${W.slice(0,2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${e.risk?`<p class="risk">${esc(e.risk)}</p>`:''}
-    <div class="bc-f"><button class="mvbtn" type="button" data-open="${e.fid}">Se analyse →</button></div>
+    <div class="bc-f"><button class="mvbtn" type="button" data-open="${e.fid}">Se analyse →</button>${mineBtn({id:e.fid,m:e.m,d:e.d},e.lab,e.mk,e.o)}</div>
     <details class="more"><summary>Flere detaljer</summary><div class="nums"><span>Estimeret <b>${pct(pe(e))}</b></span><span>Bet365 <b>${e.o?dk(e.o.toFixed(2)):'–'}</b>${e.pb!=null?` (${pct(e.pb)})`:''}</span>${e.pm!=null?`<span title="${esc(e.pms||'')}">Marked uden margin <b>${pct(e.pm)}</b></span>`:''}${e.ev!=null?`<span>EV <b style="color:${e.ev>=0?'var(--pos)':'var(--neg)'}">${sg(e.ev)}</b></span>`:''}${e.best&&e.best[0]?`<span>Bedste odds <b>${dk(e.best[0].toFixed(2))}</b> ${esc(e.best[1]||'')}</span>`:''}${e.o0&&e.o&&e.o0!==e.o?`<span>Odds bevæget <b>${dk(e.o0.toFixed(2))} → ${dk(e.o.toFixed(2))}</b></span>`:''}${e.stake!=null?`<span title="1 unit = 1 % af bankroll · 1/10 Kelly, maks. 2 units">Indsats <b>${dk(e.stake)} units</b></span>`:''}<span>Tillid <b>${esc(e.conf||'')}</b></span></div>
     ${M.site!=null||M.dc!=null?`<div class="nums" style="margin-top:6px"><span>Streak-model <b>${M.site!=null?pct(M.site):'–'}</b></span>${M.dc!=null?`<span>Dixon-Coles <b>${pct(M.dc)}</b></span>`:''}${M.mc!=null?`<span>Monte Carlo 10.000 <b>${pct(M.mc)}</b></span>`:''}${M.elo?`<span>Elo-forskel <b>${esc(M.elo)}</b></span>`:''}</div>`:''}
     ${e.xg?`<p class="warn" style="margin:8px 0 0"><b>xG/xGA (seneste 10):</b> ${esc(e.xg)}</p>`:''}
@@ -1140,7 +1172,7 @@ function drawHist(){
       return `<article class="combo"><h3>${L.length}-dobbelt · ${esc(k.bm||'')}</h3><ul class="legs">${L.map(e=>`<li><span><b>${esc(e.lab)}</b><br><span class="s">${esc(e.m)}${e.result?' · '+esc(e.result):''}</span></span><span class="o" style="color:${e.status==='won'?'var(--pos)':e.status==='lost'?'var(--neg)':'var(--mute)'}">${e.o?dk(e.o.toFixed(2)):''} ${e.status==='won'?'✓':e.status==='lost'?'✗':e.status==='void'?'push':'…'}</span></li>`).join('')}</ul>
       <div class="sum"><span>Indsats <b>${dk(k.stake.toFixed(2))} kr.</b></span><span>Odds <b>${dk((L.some(e=>e.status==='void')?odds:(k.odds||odds)).toFixed(2))}</b></span><span>${st==='open'?'Mulig gevinst':'Udbetalt'} <b style="color:${st==='won'?'var(--pos)':st==='lost'?'var(--neg)':'inherit'}">${dk(ret.toFixed(2))} kr.</b></span><span>Status <b>${st==='won'?'Vundet':st==='lost'?'Tabt':'Afventer'}</b></span></div></article>`}).join('')}</div>`:'';
   const plainH=S.n?`<article class="combo"><h3>Kort fortalt</h3>${pdots(S.hit)}<p style="margin:8px 0 0;font-size:17px">Vundet <b style="color:var(--pos)">${S.w} af ${S.n}</b> spil.</p><p style="margin:4px 0 0;font-size:17px">${S.units>=0?`Samlet <b style="color:var(--pos)">i plus</b>`:`Samlet <b style="color:var(--neg)">i minus</b>`} med <b>${dk(Math.abs(S.units).toFixed(1))} % af spillepuljen</b>.</p><p class="warn" style="margin:8px 0 0">${S.n<30?'Stadig få spil – resultatet kan skyldes held. Vurder først efter mange flere.':'Jo flere spil, jo mere kan man stole på tallet.'}</p></article>`:'';
-  el.innerHTML=`${kHTML}${plainH}<details class="more"><summary>Avanceret statistik (ROI, CLV, kalibrering)</summary><div class="combos">
+  el.innerHTML=`${hMode==='mine'?mineHTML():''}${kHTML}${hMode==='mine'&&(kHTML||E.length)?'<h3 class="hh">Tidligere registrerede spil</h3>':''}${plainH}<details class="more"><summary>Avanceret statistik (ROI, CLV, kalibrering)</summary><div class="combos">
     <article class="combo"><h3>Træfprocent</h3><div class="sum"><span>Afgjort <b>${S.n}</b></span><span>Vundet <b style="color:var(--pos)">${S.w}</b></span><span>Træf <b>${S.hit!=null?pct(S.hit):'–'}</b></span></div><p class="warn" style="margin:0">Gennemsnitlig lovet sandsynlighed: <b style="color:var(--acc2)">${S.ap!=null?pct(S.ap):'–'}</b>. Ligger træfprocenten tæt på, er sandsynlighederne retvisende.${S.nv?` ${S.nv} annulleret (tæller ikke).`:''}</p></article>
     <article class="combo"><h3>Afkast</h3><div class="sum"><span>ROI (1 unit pr. spil) <b style="color:${col(S.roi)}">${sg1(S.roi)}</b></span><span>Med indsatsregel <b style="color:${col(S.units)}">${S.n?(S.units>=0?'+':'')+dk(S.units.toFixed(2))+' u':'–'}</b></span><span>Yield <b>${sg1(S.yld)}</b></span><span>Snitodds <b>${S.ao?dk(S.ao.toFixed(2)):'–'}</b></span></div><p class="warn" style="margin:0">${S.ci?`90 % sikkerhedsinterval for ROI (bootstrap): ${sg1(S.ci[0])} til ${sg1(S.ci[1])}. Krydser intervallet 0, kan resultatet skyldes held.`:'Sikkerhedsinterval vises fra 10 afgjorte spil. Først efter flere hundrede spil kan man skelne evne fra held.'}</p></article>
     <article class="combo"><h3>Closing Line Value</h3><div class="sum"><span>Gns. CLV <b style="color:${col(S.clv)}">${sg1(S.clv)}</b></span><span>Målt på <b>${S.ncl}</b> spil</span></div><p class="warn" style="margin:0">CLV = vores odds ÷ sidste odds før kampstart − 1 (Pinnacle, ellers Bet365). Vedvarende positiv CLV er det stærkeste tegn på en reel fordel – mindre præget af held end ROI.</p></article>
@@ -1161,7 +1193,7 @@ function card(x,i,full,kind){
   return `<article class="pick bc${full&&i===0?' first':''}"><div class="bc-h"><span class="bc-t">${kind?`<b class="top1">#${i+1}</b> · `:''}kl. ${esc(fmtHM(fx.d))}${soon(fx.d)} · ${esc(fx.lg)}</span>${g?catBadge(g,g.ev):''}</div>
   <div class="tm" data-open="${fx.id}" role="link" tabindex="0">${esc(fx.hn)} – ${esc(fx.an)}</div><div class="mk">${esc(r.label)}</div>
   ${kpiFor(kind,{p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake,pb:g&&g.pb})}${dataLine(g)}${topComp(r)}${h2Comp(r)}
-  <div class="bc-f"><button class="mvbtn" type="button" data-open="${fx.id}">Se analyse →</button>${addBtn(fx,r)}</div>
+  <div class="bc-f"><button class="mvbtn" type="button" data-open="${fx.id}">Se analyse →</button>${addBtn(fx,r)}${mineBtn(fx,r.label,r.id,o)}</div>
   <details class="more"><summary>Flere detaljer</summary><p class="how">${esc(mdesc(fx,r))}</p>${mavg(x,r)}<div class="nums"><span>Score <b>${r.score}</b></span><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span>${valueTag(fx,r)}</div>${gline(fx,r)}
   ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}`:''}
   ${x.it&&fx.miss&&!fx.miss.length&&state.dsrc==='af'?`<div class="dck">Datatjek ✓ ${x.it.hh.length>=10&&x.it.ah.length>=10?'10/10 kampe':''} · H2H ${x.it.h2.filter(m=>Date.parse(fx.d)-Date.parse(m.d)<=3*31557600000).length} inden for 3 år · statistik ${x.it.hh.slice(0,10).filter(m=>SS[m.id]&&SS[m.id].c!=null).length}/10 og ${x.it.ah.slice(0,10).filter(m=>SS[m.id]&&SS[m.id].c!=null).length}/10 · skader hentet${fx.refS&&fx.refS.n>=5?` · dommer ${fx.refS.n} kampe`:''}${fx.lu?' · opstillinger':''}</div>`:''}
@@ -1170,7 +1202,7 @@ function card(x,i,full,kind){
 function pcardS(x,i,kind){const g=GOOD&&GOOD.bets[`${x.fx.id}|${x.r.id}`];
   return `<article class="pick bc"><div class="bc-h"><span class="bc-t"><b class="top1">#${i+1}</b> · kl. ${esc(fmtHM(x.fx.d))} · ${esc(x.fx.lg||'')}</span>${catBadge(g,g&&g.ev)}</div><div class="tm" data-open="${x.fx.id}" role="link" tabindex="0">${esc(x.pl.n)}</div><div class="bc-t">${esc(x.tn||'')} · ${esc(x.fx.hn)} – ${esc(x.fx.an)}</div><div class="mk">${esc(x.lab)}</div>
   ${kpiFor(kind,{p:g?g.est:x.p,o:x.o,ev:g?g.ev:x.ev,stake:g&&g.stake,pb:g&&g.pb})}${dataLine(g)}<div class="bc-r">${sbar(x.hits,x.n)}<span>Seneste ${x.n} kampe</span></div>
-  <div class="bc-f"><button class="mvbtn" type="button" data-open="${x.fx.id}">Se kampen →</button>${addBtn(x.fx,x.r)}</div></article>`}
+  <div class="bc-f"><button class="mvbtn" type="button" data-open="${x.fx.id}">Se kampen →</button>${addBtn(x.fx,x.r)}${mineBtn(x.fx,x.lab,x.r.id,x.o)}</div></article>`}
 const hcls=v=>v==null?'h0':v>=.8?'h4':v>=.65?'h3':v>=.5?'h2':'h1';
 const hr=(v,kn)=>`<span class="hr ${hcls(v)}"${kn?` title="${kn}"`:''}>${v==null?'–':pct(v)}</span>`;
 const l5=c=>{const s=c.seq.slice(0,5);return s.length?s.filter(Boolean).length/s.length:null};
@@ -1313,6 +1345,7 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
     ${dataLine(g)}${g&&g.cats&&g.cats.includes('hp')&&ev!=null&&ev<0&&o?`<p class="paynote">Du betaler for sikkerheden: oddsene svarer til ${pct(1/o)}, men vi vurderer ${pct(p)} – forventet tab ${sgn(ev)} pr. spil.</p>`:''}
     ${scale}
     <p class="lead2">${lead}</p>
+    <div class="bc-f">${mineBtn(fx,R.label,R.id,o)}${addBtn(fx,R)}</div>
     ${others.length?`<details class="more"><summary>Andre gode bets i kampen (${others.length})</summary><ul class="legs">${others.map(x=>{const gg=goodOf(fx,x),odx=x.o||oddFor(fx,x);return `<li><span><b>${esc(x.label)}</b><br><span class="s">${pct(gg?gg.est:x.p)}${gg?' · værdi '+sgn(gg.ev):''}</span></span><span class="o">${odx?od2(odx):'–'}</span></li>`}).join('')}</ul></details>`:''}`
     :`<div class="rh"><span class="muted">Anbefalet spil</span></div><p class="nobet">Ingen gode bets i denne kamp.</p><p class="muted">Ingen spil klarer kravene. Statistikken står herunder.</p>`}</section>
 
@@ -1737,6 +1770,15 @@ details.concl[open]{padding-bottom:14px}
 .lv{background:var(--pos)}.lh{background:#93c5fd}
 .pchart{width:100%;height:140px;display:block}.pchart line{stroke:var(--line2);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.pchart path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}.pchart .pv{stroke:var(--pos)}.pchart .ph{stroke:#93c5fd}
 .legs .vb{font-size:10.5px;padding:1px 7px;margin-left:4px;vertical-align:1px}
+</style>
+<style id="v6">
+.mineb[aria-pressed=true]{background:#34d3991f;border-color:#34d39977;color:var(--pos)}
+.mdlg{border:1px solid var(--line2);border-radius:16px;background:var(--card);color:var(--ink);padding:18px;width:min(92vw,420px)}
+.mdlg::backdrop{background:#000a}.mdlg h3{margin:0 0 10px;font:600 20px "Barlow Condensed",sans-serif}
+.mdlg label{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:8px}.mrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.minew{display:grid;gap:12px;margin-bottom:18px}.minehd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.minehd .btn{min-height:38px;padding:6px 14px;border-radius:999px;font-size:14px}
+.mact{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mact button{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink)}
+.mact button[data-mset=won]{color:var(--pos)}.mact button[data-mset=lost]{color:var(--neg)}.mact button[data-mdel],.mact button[data-mset=open]{color:var(--mute)}
 </style>
 </body>
 </html>
