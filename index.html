@@ -6,15 +6,15 @@
 <title>Top Trends</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: nøgtern analytiker, som en kampdags-statistikside – tal først, ingen hype
-   IDEA: et kampprogram / stats-ark fra stadion: grøn bane-bånd, hvide kridtstreger
-   PICTURE: dagens stærkeste spil som stort kort med score-ring øverst
-   COLOUR and TYPE: banegrøn dominant, hvid flade, koral-flag som accent; Barlow Condensed + Barlow
-   LAYOUT: bånd i fuld bredde, én kolonne kort under 600px, to kolonner over 900px */
-:root{color-scheme:dark;--bg:light-dark(#f3f6f4,#0d1311);--card:light-dark(#fff,#141c19);--ink:light-dark(#0f1a15,#e9f0ec);--mute:light-dark(#56665e,#93a59c);--line:light-dark(#dce5df,#24312c);--chip:light-dark(#ebf2ee,#1b2622);--pitch:#0f5132;--pitch2:#0a3a24;--acc:#ff5b3a;--pos:light-dark(#0f7a45,#4fd38b);--neg:light-dark(#bf3418,#ff8b70);
---g4:light-dark(#bdeccf,#1d5c3a);--g4t:light-dark(#0b5a30,#8ff5bb);--g3:light-dark(#dcf4e5,#173d2a);--g3t:light-dark(#11703d,#79dca3);--g2:light-dark(#fbefcc,#3d3417);--g2t:light-dark(#7a5a00,#f0cd6a);--g1:light-dark(#fbdcd5,#43201a);--g1t:light-dark(#a3301a,#ff8f78)}
+/* VOICE: rolig og eksklusiv – som et privat analyse-memo fra en klubs scoutafdeling
+   IDEA: et mørkt, grønt læderindbundet kampkatalog med messinglinjer
+   PICTURE: dagens stærkeste spil som et fremhævet kort med messingring og formkurver
+   COLOUR and TYPE: dyb grønsort flade, elfenben tekst, messing som eneste accent; Fraunces + Barlow (Condensed til tal)
+   LAYOUT: bånd i fuld bredde, dag-faner, ét fremhævet kort og to kolonner over 900px */
+:root{color-scheme:dark;--bg:light-dark(#f4f1ea,#090e0b);--card:light-dark(#fffdf8,#111713);--ink:light-dark(#161a16,#efe9dc);--mute:light-dark(#5f625a,#979c91);--line:light-dark(#e2dccd,#222b25);--chip:light-dark(#efe9dc,#18201b);--pitch:#123b2a;--pitch2:#0a1f16;--acc:#c9a96e;--acc2:#e6cf9f;--pos:light-dark(#2f7d55,#69c795);--neg:light-dark(#b04a3c,#e58b7b);
+--g4:light-dark(#cfe9da,#143826);--g4t:light-dark(#1d5e3d,#93e2b6);--g3:light-dark(#e3f1e8,#112b1e);--g3t:light-dark(#2c7350,#7fc9a0);--g2:light-dark(#f3e8cc,#2e2816);--g2t:light-dark(#7a6223,#e0c784);--g1:light-dark(#f4ddd7,#33191a);--g1t:light-dark(#9c4336,#ec9a8c)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
@@ -37,8 +37,9 @@ button,input,select{font:inherit;font-size:16px}
 .meta b{color:#fff;font-weight:600}
 </style>
 <header class="band top"><div class="wrap">
-  <h1>Kampanalyse</h1>
-  <p>Scanner dagens og de kommende kampe, sammenligner form, hjemme/ude, indbyrdes opgør og streaks, og udvælger de spil, hvor statistikken giver bred støtte.</p>
+  <div class="brand"><span class="mark" aria-hidden="true">TT</span><span>Top Trends</span></div>
+  <h1>Kampanalyse<em>.</em></h1>
+  <p>Hver kamp i Europas største ligaer gennemgået: form, hjemme/ude, indbyrdes opgør og streaks – kun de spil, hvor tallene peger samme vej, kommer med.</p>
   <div class="meta" id="meta"><span>Datakilde: <b>football-data.org</b></span><span id="mUpd">Ingen data hentet endnu</span><span id="mUsed"></span></div>
 </div></header>
 
@@ -199,10 +200,50 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <ul><li>Hjemmeholdets seneste 10 kampe – 22 %</li><li>Udeholdets seneste 10 kampe – 22 %</li><li>Hjemmeholdets hjemmekampe – 20 %</li><li>Udeholdets udekampe – 20 %</li><li>Indbyrdes opgør (maks. 8) – 16 %, og ældre opgør tæller mindre (halveringstid ca. 1,4 år)</li></ul>
   <p>Hver kildes andel trækkes mod basisraten, når der er få kampe, og kilder med få kampe vægtes ned. Basisraten er andelen i <i>alle</i> hentede kampe i denne scanning – ikke et gæt.</p>
   <p><b>Score 1–100</b> = 50 % hvor langt modellens sandsynlighed ligger over basisraten (målt i standardafvigelser), 30 % hvor mange kilder der peger samme vej, 20 % datamængde. Hver kilde der klart går imod (under basisraten, eller langt under modellens bud) trækker 12 % fra. Et spil anbefales kun ved score mindst 60, modelsandsynlighed mindst 60 % og mindst 3 kilder med 4+ kampe, der støtter – så én stærk streak aldrig er nok.</p>
+  <p><b>Fair odds og form.</b> Fair odds er 1 delt med modellens sandsynlighed. Er bookmakerens odds lavere, betaler spillet for lidt i forhold til statistikken. Formkurven viser de seneste 5 kampe: V = vundet, U = uafgjort, T = tabt. Inspireret af hvad sider som Forebet og FootyStats viser.</p>
   <p><b>Begrænsninger.</b> Siden henter ikke odds, så den kan ikke sige, om prisen er god. Bookmakerne kender de samme tal. Skader, rotation og motivation indgår ikke. Kort tælles som gule + røde.</p>
   <p><b>Spil ansvarligt.</b> 18+. Sæt en grænse og spil kun for penge, du har råd til at tabe. Hjælp: StopSpillet, tlf. 70 22 28 25, <a href="https://www.stopspillet.dk">stopspillet.dk</a>. Udeluk dig selv via <a href="https://www.spillemyndigheden.dk/rofus">ROFUS</a>.</p>
 </div></section>
 
+<style id="lux">
+body{background:radial-gradient(1200px 600px at 80% -10%,#14301f55,transparent 60%),var(--bg);letter-spacing:.005em}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px)}
+.lead{color:var(--mute)}
+.top{background:radial-gradient(900px 420px at 15% 0%,#1b4a33 0%,transparent 70%),linear-gradient(180deg,#0d1a13,#090e0b);border-bottom:1px solid #c9a96e33}
+.top::after{border:1px solid #c9a96e2a;width:620px;height:620px;inset:auto -12% -75% auto}
+.top h1{font-size:clamp(44px,8vw,76px);line-height:.98;color:var(--ink);margin-top:14px}.top h1 em{color:var(--acc);font-style:normal}
+.top p{color:#c8c4b8;font-size:17px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:600 14px Barlow,sans-serif;letter-spacing:.02em;color:var(--acc2)}
+.brand .mark{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--acc);border-radius:50%;font:600 13px Fraunces,serif;color:var(--acc)}
+.meta{color:#b9b5a9}.meta b{color:var(--acc2)}
+.setup{background:transparent;border-bottom:1px solid var(--line)}
+.btn{background:linear-gradient(180deg,#d8bd86,#b8965a);color:#14130f;border-radius:999px;padding:8px 22px;box-shadow:0 1px 0 #ffffff40 inset}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.bar i{background:linear-gradient(90deg,#b8965a,#e6cf9f)}
+nav.tabs{background:#090e0bcc;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip);color:var(--acc2)}
+.pick{background:linear-gradient(180deg,#141b16,#101511);border:1px solid var(--line);border-radius:18px;padding:20px 22px;box-shadow:0 1px 0 #ffffff0d inset,0 18px 40px -24px #000}
+.pick.first{background:radial-gradient(700px 260px at 90% 0%,#c9a96e1f,transparent 60%),linear-gradient(160deg,#16261c,#101511 70%);border:1px solid #c9a96e88}
+.crown{background:transparent;border:1px solid var(--acc);color:var(--acc2);font-weight:600;letter-spacing:.02em}
+.rk{color:var(--acc);font-family:Fraunces,serif;font-weight:500}
+.when b{font-weight:600}.tm{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+.mk{background:transparent;border:1px solid var(--acc);color:var(--acc2);border-radius:999px;padding:4px 14px}
+.pick.first .mk{background:linear-gradient(180deg,#d8bd86,#b8965a);color:#14130f;border:0}
+.ring{background:conic-gradient(var(--acc) calc(var(--v)*1%),#ffffff12 0)}.ring b{background:#111713;color:var(--acc2)}
+.dt{background:var(--card);border-radius:16px}.dt b{font-family:Fraunces,serif;font-weight:500}
+.dt[aria-selected=true]{background:linear-gradient(180deg,#d8bd86,#b8965a);border-color:transparent;color:#14130f}.dt[aria-selected=true] span{color:#3b3322}
+.fb[aria-pressed=true]{background:var(--acc2);color:#14130f;border-color:var(--acc2)}
+.sc.h4,.sc.h3{box-shadow:0 0 0 1px #ffffff10 inset}
+.dh{font-family:Fraunces,serif;font-weight:500}
+.match{background:var(--card);border-radius:14px}
+.form{display:flex;gap:4px;align-items:center;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.form i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:5px;font:600 12px Barlow,sans-serif;font-style:normal}
+.form .V{background:var(--g4);color:var(--g4t)}.form .U{background:var(--chip);color:var(--mute)}.form .T{background:var(--g1);color:var(--g1t)}
+.forms{display:grid;gap:6px;margin:12px 0 4px}.forms .form span:first-child{min-width:88px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fair{display:inline-flex;gap:6px;align-items:baseline;padding:2px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mute)}.fair b{color:var(--acc2);font:600 15px "Barlow Condensed",sans-serif}
+.soon{color:var(--acc2);font-size:13px;margin-left:6px}
+</style>
 <script>
 {
 /*ANALYSIS-START*/
@@ -605,9 +646,10 @@ function signals(r){
 }
 function card(x,i,full){
   const {fx,r}=x;
-  return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div>
+  return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}${soon(fx.d)}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div>
   <div class="mk">${esc(r.label)}</div>
-  <div class="nums"><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span></div>
+  <div class="nums"><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span></div>
+  ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h)}${formRow(fx.an,x.it.ah,fx.a)}</div>`:''}
   ${chips(r)}${signals(r)}<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600">Vis alle tal og streaks</summary>${compTable(r)}</details></article>`;
 }
 const hcls=v=>v==null?'h0':v>=.8?'h4':v>=.65?'h3':v>=.5?'h2':'h1';
@@ -664,6 +706,10 @@ $('#bTab').addEventListener('click',e=>{
   tr.hidden=!tr.hidden;b.setAttribute('aria-expanded',String(!tr.hidden));
 });
 const emptyMsg=t=>`<div class="empty">${t}</div>`;
+const fairOdds=p=>(1/Math.max(.01,p)).toFixed(2).replace('.',',');
+const soon=d=>{const m=Math.round((Date.parse(d)-Date.now())/6e4);return m>0&&m<180?`<span class="soon">om ${m<60?m+' min':Math.floor(m/60)+' t '+(m%60)+' min'}</span>`:''};
+function formRow(name,hist,T){const l=hist.slice(0,5).map(m=>{const g=gfor(m,T),a=gag(m,T);return {c:g>a?'V':g<a?'T':'U',t:`${m.hn} ${m.hg}-${m.ag} ${m.an}`}});
+  return `<div class="form"><span>${esc(name)}</span>${l.map(x=>`<i class="${x.c}" title="${esc(x.t)}">${x.c}</i>`).join('')}<span style="margin-left:4px">seneste 5</span></div>`}
 const fmtHM=d=>new Intl.DateTimeFormat('da-DK',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(d));
 const dayKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
 const dayName=k=>{const d=new Date(k+'T12:00:00Z');const n=k===ymd(0)?'I dag':k===ymd(1)?'I morgen':new Intl.DateTimeFormat('da-DK',{weekday:'long',timeZone:'UTC'}).format(d);
@@ -687,7 +733,7 @@ function render(){
   $('#meta b').textContent=state.src==='fd'?'football-data.org':'API-Football (api-sports.io)';
   $('#mUpd').innerHTML=`${state.src==='fd'?'Data opdateret':'Kampprogram hentet'} <b>${esc(fmtNow(state.t))}</b>${ok.length?` · holddata fra <b>${esc(fmtNow(oldest))}</b>`:''} · ${ok.length} af ${state.total} kampe analyseret`;
   ALL=all;SS=S;
-  const best=all.map(a=>({fx:a.it.fx,r:a.res.find(r=>r.elig)})).filter(x=>x.r);
+  const best=all.map(a=>({fx:a.it.fx,it:a.it,r:a.res.find(r=>r.elig)})).filter(x=>x.r);
   PICKS=new Map();for(const x of best.sort((a,b)=>Date.parse(a.fx.d)-Date.parse(b.fx.d))){const k=dayKey(x.fx.d);if(!PICKS.has(k))PICKS.set(k,[]);PICKS.get(k).push(x)}
   for(const [k,l] of PICKS)PICKS.set(k,l.sort((a,b)=>b.r.score-a.r.score).slice(0,10));
   drawTop();drawBoard();
