@@ -238,6 +238,14 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 .mvbtn{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #c9a96e88;color:var(--acc2);font-weight:600;font-size:14px}
 .mvbtn:focus-visible{outline:2px solid var(--acc)}
 body.mvopen{overflow:hidden}
+.sbw{display:inline-flex;align-items:center;gap:8px}
+.sbar{display:inline-flex;gap:3px}.sbar i{width:13px;height:13px;border-radius:3px;background:#ffffff1f}
+.sbn{font:700 15px "Barlow Condensed",sans-serif;min-width:34px}
+.srows{display:grid;gap:8px;margin:10px 0 4px}
+.stt .sbw{flex-direction:column;gap:2px}.stt .sbar{gap:2px}.stt .sbar i{width:7px;height:10px;border-radius:2px}.stt .sbn{font-size:14px;min-width:0}.stt .sbar i[style]{background:var(--acc2)!important}.stt .sbn{color:var(--ink)!important}
+.srow{display:grid;gap:4px}.srow .sl{font-size:13px;color:var(--mute)}.srow .sl .sx{display:block;font-size:12px;opacity:.8}
+.srow .sv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+@media(min-width:560px){.srow{grid-template-columns:minmax(0,1fr) auto;align-items:center}.srow .sv{justify-content:flex-end}}
 .why{margin:10px 0 0;padding-left:18px;display:grid;gap:4px;font-size:15px;line-height:1.45}.why li::marker{color:var(--acc2)}
 .sectog{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px}
 .sectog svg{flex:0 0 26px;width:26px;height:26px;fill:none;stroke:var(--acc2);stroke-width:2;transition:transform .2s}
@@ -843,15 +851,24 @@ async function scanGH(){
 
 // rendering
 const dots=seq=>`<span class="dots" aria-hidden="true">${seq.slice(0,10).map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span>`;
+/* Grafisk hit-rate: en firkant pr. kamp (nyeste først), farvet når det skete. Grøn ≥ 80 %, gul ≥ 60 %, rød under. */
+const sbcol=pc=>pc>=.8?'var(--pos)':pc>=.6?'#d8b45a':'#d9675b';
+function sbar(k,n,seq){if(!n)return '';const s=(seq&&seq.length?seq:Array.from({length:n},(_,i)=>i<k)).slice(0,10),c=sbcol(k/n);
+  return `<span class="sbw"><span class="sbar" role="img" aria-label="${k} af ${n} kampe">${s.map(v=>`<i${v?` style="background:${c}"`:''}></i>`).join('')}</span><b class="sbn" style="color:${c}">${k}/${n}</b></span>`}
+function srow(label,k,n,seq,extra){return `<div class="srow"><div class="sl">${label}</div><div class="sv">${sbar(k,n,seq)}${extra||''}</div></div>`}
+function srowsFromText(list){return (list||[]).map(t=>{const m=String(t).match(/^(.*?):\s*(\d+)\/(\d+)(.*)$/);if(!m)return `<div class="srow"><div class="sl">${esc(t)}</div></div>`;
+  const k=+m[2],n=+m[3];let rest=m[4]||'',ex='';const l5=rest.match(/seneste 5:\s*(\d+)\/(\d+)/i),st=rest.match(/streak (\d+)/i),rm=rest.match(/ramte \((.*)\)/);
+  if(l5)ex+=`<span class="tag">seneste 5: ${l5[1]}/${l5[2]}</span>`;if(st)ex+=`<span class="tag" style="color:var(--pos)">${st[1]} i træk</span>`;
+  return srow(esc(m[1])+(rm?`<span class="sx">${esc(rm[1])}</span>`:''),k,n,null,ex)}).join('')}
 const ring=s=>`<div class="ring" style="--v:${+s}" role="img" aria-label="Score ${+s} af 100"><b>${+s}</b></div>`;
 function compTable(r){
-  return `<ul class="cl">${r.comps.map(c=>`<li><span>${esc(c.label)}${c.key==='E'&&c.n?' <span class="tag">vægtet efter alder</span>':''}</span><span class="v">${c.model?`<b>${pct(c.rate)}</b>`:c.n?`<b>${c.k}/${c.n}</b> (${pct(c.rate)})`:'ingen data'}</span><span class="s">${c.model?'Beregnet ud fra holdenes angrebs- og forsvarsstyrke':c.n?`Streak: ${c.streak} i træk`:''}</span><span class="v">${c.n?dots(c.seq):''}</span></li>`).join('')}</ul>`;
+  return `<ul class="cl">${r.comps.map(c=>`<li><span>${esc(c.label)}${c.key==='E'&&c.n?' <span class="tag">vægtet efter alder</span>':''}</span><span class="v">${c.model?`<b>${pct(c.rate)}</b>`:c.n?`<b>${c.k}/${c.n}</b> (${pct(c.rate)})`:'ingen data'}</span><span class="s">${c.model?'Beregnet ud fra holdenes angrebs- og forsvarsstyrke':c.n?`Streak: ${c.streak} i træk`:''}</span><span class="v">${c.n&&!c.model?sbar(c.k,c.n,c.seq):''}</span></li>`).join('')}</ul>`;
 }
 function signals(r){
   const li=[];
   for(const c of r.comps){if(c.n<4)continue;
-    if(c.rate>=r.base+.15)li.push(`<li class="p">${esc(c.label)}: ${c.model?pct(c.rate):c.k+'/'+c.n} mod basis ${pct(r.base)}${c.streak>=4?`, streak ${c.streak} i træk`:''}</li>`);
-    else if(c.rate<=r.base-.10||c.rate<=r.p-.40)li.push(`<li class="m">${esc(c.label)}: kun ${c.model?pct(c.rate):c.k+'/'+c.n} – peger imod</li>`);}
+    if(c.rate>=r.base+.15)li.push(`<li class="p">${esc(c.label)}${c.model?`: ${pct(c.rate)}`:''} <span style="color:var(--mute)">(basis ${pct(r.base)})</span>${c.model?'':`<div style="margin-top:4px">${sbar(c.k,c.n,c.seq)}${c.streak>=4?` <span class="tag" style="color:var(--pos)">${c.streak} i træk</span>`:''}</div>`}</li>`);
+    else if(c.rate<=r.base-.10||c.rate<=r.p-.40)li.push(`<li class="m">${esc(c.label)} – peger imod${c.model?`: ${pct(c.rate)}`:`<div style="margin-top:4px">${sbar(c.k,c.n,c.seq)}</div>`}</li>`);}
   const e=r.comps.find(c=>c.key==='E');
   if(!e.n)li.push('<li class="w">Ingen indbyrdes data i dette marked</li>');
   if(r.valid<4)li.push(`<li class="w">Kun ${r.valid} kilder med 4+ kampe</li>`);
@@ -1034,7 +1051,7 @@ function drawD10(){const el=$('#cD10');if(!el)return;
     <div class="nums"><span>Estimeret <b>${pct(pe(e))}</b></span><span>Bet365 <b>${e.o?dk(e.o.toFixed(2)):'–'}</b>${e.pb!=null?` (${pct(e.pb)})`:''}</span>${e.pm!=null?`<span title="${esc(e.pms||'')}">Marked uden margin <b>${pct(e.pm)}</b></span>`:''}${e.ev!=null?`<span>EV <b style="color:${e.ev>=0?'var(--pos)':'var(--neg)'}">${sg(e.ev)}</b></span>`:''}${e.best&&e.best[0]?`<span>Bedste odds <b>${dk(e.best[0].toFixed(2))}</b> ${esc(e.best[1]||'')}</span>`:''}${e.o0&&e.o&&e.o0!==e.o?`<span>Odds bevæget <b>${dk(e.o0.toFixed(2))} → ${dk(e.o.toFixed(2))}</b></span>`:''}${e.stake!=null?`<span title="1 unit = 1 % af bankroll · 1/10 Kelly, maks. 2 units">Indsats <b>${dk(e.stake)} units</b></span>`:''}<span>Tillid <b>${esc(e.conf||'')}</b></span></div>
     ${M.site!=null||M.dc!=null?`<div class="nums" style="margin-top:6px"><span>Streak-model <b>${M.site!=null?pct(M.site):'–'}</b></span>${M.dc!=null?`<span>Dixon-Coles <b>${pct(M.dc)}</b></span>`:''}${M.mc!=null?`<span>Monte Carlo 10.000 <b>${pct(M.mc)}</b></span>`:''}${M.elo?`<span>Elo-forskel <b>${esc(M.elo)}</b></span>`:''}</div>`:''}
     ${e.xg?`<p class="warn" style="margin:8px 0 0"><b>xG/xGA (seneste 10):</b> ${esc(e.xg)}</p>`:''}
-    ${e.l510&&e.l510.length?`<details style="margin-top:6px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;font-weight:600">Seneste 5 og 10 kampe og streaks</summary><ul class="why">${e.l510.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:''}
+    ${e.l510&&e.l510.length?`<div class="srows">${srowsFromText(e.l510)}</div>`:''}
     <ul class="why">${(e.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${e.risk?`<p class="warn" style="margin:8px 0 0"><b>Risiko:</b> ${esc(e.risk)}</p>`:''}<div class="row" style="margin-top:10px"><button class="mvbtn" type="button" data-open="${e.fid}">Kampanalyse →</button></div></article>`}).join('')}
 
 let HIST=null,hMode='d10';
@@ -1150,12 +1167,13 @@ function tstat(hist,T,S){const L=hist.slice(0,10),n=L.length;if(!n)return null;c
   return {n,w:q(m=>gfor(m,T)>gag(m,T)),d:q(m=>gfor(m,T)===gag(m,T)),l:q(m=>gfor(m,T)<gag(m,T)),gf:av(m=>gfor(m,T)),ga:av(m=>gag(m,T)),
     xg:av(m=>{const v=side(m,'xg');return v&&v[0]}),xga:av(m=>{const v=side(m,'xg');return v&&v[1]}),sh:av(m=>{const v=side(m,'sh');return v&&v[0]}),sha:av(m=>{const v=side(m,'sh');return v&&v[1]}),
     sog:av(m=>{const v=side(m,'sog');return v&&v[0]}),co:av(m=>{const v=side(m,'cs');return v&&v[0]}),coa:av(m=>{const v=side(m,'cs');return v&&v[1]}),ca:av(m=>{const v=side(m,'ks');return v&&v[0]}),
-    btts:q(m=>m.hg>0&&m.ag>0),o25:q(m=>m.hg+m.ag>=3),cs:q(m=>gag(m,T)===0),fts:q(m=>gfor(m,T)===0)}}
-const f1=o=>o?dk(o.v.toFixed(1)):'–',f2=o=>o?dk(o.v.toFixed(2)):'–',fr=(k,n)=>n?`${k}/${n}`:'–';
+    btts:L.map(m=>m.hg>0&&m.ag>0),o25:L.map(m=>m.hg+m.ag>=3),cs:L.map(m=>gag(m,T)===0),fts:L.map(m=>gfor(m,T)===0)}}
+const f1=o=>o?dk(o.v.toFixed(1)):'–',f2=o=>o?dk(o.v.toFixed(2)):'–',fr=s=>s&&s.length?sbar(s.filter(Boolean).length,s.length,s):'–';
 function novigJS(book,keys){if(!book||!keys.every(k=>book[k]))return null;const inv=keys.map(k=>1/book[k]),s=inv.reduce((a,b)=>a+b,0);return inv.map(v=>v/s)}
 function reasonFor(fx,r,g,a){const out=[],sup=r.comps.filter(c=>c.n>=4&&c.rate>=r.base+.15).sort((x,y)=>y.rate-x.rate).slice(0,3);
   out.push(`<b>Hvad spillet er:</b> ${esc(mdesc(fx,r))}`);
-  if(sup.length)out.push(`<b>Statistikken bag:</b> ${sup.map(c=>`${esc(c.label)} ${c.model?pct(c.rate):c.k+'/'+c.n}`).join(' · ')} – mod en basisrate i ligaen på ${pct(r.base)}.`);
+  const vis=r.comps.filter(c=>c.n&&!c.model);
+  if(vis.length)out.push(`<b>Statistikken bag</b> (nyeste kamp til venstre; ligaens basisrate er ${pct(r.base)}):<div class="srows">${vis.map(c=>srow(esc(c.label),c.k,c.n,c.seq,c.streak>=3?`<span class="tag" style="color:var(--pos)">${c.streak} i træk</span>`:'')).join('')}</div>`);
   out.push(`<b>Modellerne:</b> streak-modellen siger ${pct(r.p)}${g?`, og samlet med Dixon-Coles og markedet giver det ${pct(g.est)}`:''}.${a.it.model?` Målmodellen forventer ${dk(a.it.model.lh.toFixed(1))}–${dk(a.it.model.la.toFixed(1))} mål.`:''}`);
   const o=oddFor(fx,r);if(o)out.push(`<b>Værdien:</b> Bet365 giver ${dk(o.toFixed(2))}, svarende til ${pct(1/o)}${g&&g.pm!=null?`; markedet uden margin (${esc(g.pms)}) siger ${pct(g.pm)}`:''}. ${g?`Forventet værdi ${g.ev>=0?'+':''}${Math.round(g.ev*100)} %${g.stake?`, foreslået indsats ${dk(g.stake)} units`:''}.`:`Fair odds efter streak-modellen: ${fairOdds(r.p)}.`}`);
   out.push(r.against.length?`<b>Imod:</b> ${r.against.map(c=>esc(c.label)).join(', ')} peger den anden vej.`:'<b>Imod:</b> ingen af kilderne peger tydeligt imod.');
@@ -1188,8 +1206,8 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
     ${row('xG for',t(H,x=>f2(x.xg)),t(A,x=>f2(x.xg)),1)}${row('xG imod (xGA)',t(H,x=>f2(x.xga)),t(A,x=>f2(x.xga)))}
     ${row('Skud for / imod',t(H,x=>f1(x.sh)+' / '+f1(x.sha)),t(A,x=>f1(x.sh)+' / '+f1(x.sha)))}${row('Skud på mål',t(H,x=>f1(x.sog)),t(A,x=>f1(x.sog)))}
     ${row('Hjørnespark for / imod',t(H,x=>f1(x.co)+' / '+f1(x.coa)),t(A,x=>f1(x.co)+' / '+f1(x.coa)))}${row('Gule/røde kort',t(H,x=>f1(x.ca)),t(A,x=>f1(x.ca)))}
-    ${row('Begge hold scorede',t(H,x=>fr(x.btts,x.n)),t(A,x=>fr(x.btts,x.n)))}${row('Over 2,5 mål',t(H,x=>fr(x.o25,x.n)),t(A,x=>fr(x.o25,x.n)))}
-    ${row('Holdt nullet',t(H,x=>fr(x.cs,x.n)),t(A,x=>fr(x.cs,x.n)))}${row('Scorede ikke',t(H,x=>fr(x.fts,x.n)),t(A,x=>fr(x.fts,x.n)))}
+    ${row('Begge hold scorede',t(H,x=>fr(x.btts)),t(A,x=>fr(x.btts)))}${row('Over 2,5 mål',t(H,x=>fr(x.o25)),t(A,x=>fr(x.o25)))}
+    ${row('Holdt nullet',t(H,x=>fr(x.cs)),t(A,x=>fr(x.cs)))}${row('Scorede ikke',t(H,x=>fr(x.fts)),t(A,x=>fr(x.fts)))}
     ${row('Hjemme/ude: mål for–imod',t(HH,x=>`${f1(x.gf)}–${f1(x.ga)} (${x.n} k.)`),t(AA,x=>`${f1(x.gf)}–${f1(x.ga)} (${x.n} k.)`))}
   </tbody></table></div><p class="warn" style="margin:8px 0 0">Kilde: API-Football. Hjemmeholdet vist med hjemme-tal, udeholdet med ude-tal i sidste række. xG, skud, hjørnespark og kort kun fra kampe med statistik.</p></section>
   ${h2.length?`<section class="mvsec"><h3>Indbyrdes opgør</h3><ul class="h2l">${h2.map(x=>`<li><span style="color:var(--mute)">${esc(new Intl.DateTimeFormat('da-DK',{timeZone:TZ,day:'numeric',month:'short',year:'numeric'}).format(new Date(x.d)))}</span><span>${esc(x.hn)} – ${esc(x.an)}</span><span class="sc">${x.hg}-${x.ag}</span></li>`).join('')}</ul></section>`:''}
