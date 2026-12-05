@@ -1,5 +1,5 @@
 {
- "genereret": "2026-12-05T19:05:45+01:00",
+ "genereret": "2026-12-05T20:19:35+01:00",
  "tilstande": {
   "d10": {
    "navn": "Dagens 10",
@@ -106,15 +106,15 @@
    "navn": "Mine spil",
    "samlet": {
     "bets": 4,
-    "afgjort": 2,
-    "vundet": 2,
+    "afgjort": 4,
+    "vundet": 4,
     "tabt": 0,
     "annulleret": 0,
-    "afventer": 2,
+    "afventer": 0,
     "hitrate": 1.0,
-    "units": 0.77,
-    "roi": 0.385,
-    "snitodds": 1.39
+    "units": 1.23,
+    "roi": 0.307,
+    "snitodds": 1.31
    },
    "spillerbets": {
     "bets": 0,
@@ -130,15 +130,15 @@
    },
    "holdbets": {
     "bets": 4,
-    "afgjort": 2,
-    "vundet": 2,
+    "afgjort": 4,
+    "vundet": 4,
     "tabt": 0,
     "annulleret": 0,
-    "afventer": 2,
+    "afventer": 0,
     "hitrate": 1.0,
-    "units": 0.77,
-    "roi": 0.385,
-    "snitodds": 1.39
+    "units": 1.23,
+    "roi": 0.307,
+    "snitodds": 1.31
    },
    "player_shots_on_target": {
     "bets": 0,
@@ -155,15 +155,15 @@
    "pr_marked": {
     "Hjørnespark": {
      "bets": 2,
-     "afgjort": 0,
-     "vundet": 0,
+     "afgjort": 2,
+     "vundet": 2,
      "tabt": 0,
      "annulleret": 0,
-     "afventer": 2,
-     "hitrate": null,
-     "units": 0,
-     "roi": null,
-     "snitodds": null
+     "afventer": 0,
+     "hitrate": 1.0,
+     "units": 0.46,
+     "roi": 0.23,
+     "snitodds": 1.23
     },
     "Over/under mål": {
      "bets": 2,
