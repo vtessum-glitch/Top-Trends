@@ -2,9 +2,10 @@ name: Opdater kampdata
 
 on:
   schedule:
-    # GitHub starter planlagte kørsler "efter bedste evne": de kan blive forsinket eller droppet,
-    # især på hele/kvarte timer. To kørsler i timen på skæve minutter giver friske data selv om en falder ud.
-    - cron: "7,37 * * * *"
+    # To opdateringer om dagen: formiddag og eftermiddag (dansk tid 8–10 og 14–16 om vinteren, en time senere om sommeren).
+    # GitHub starter planlagte kørsler "efter bedste evne" og dropper nogle, så hver opdatering har fire forsøg
+    # (xx:07 og xx:37 i to timer). Jobbet "gate" springer et forsøg over, når data allerede er hentet i den runde.
+    - cron: "7,37 7,8,13,14 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -29,7 +30,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: data_af.json
+          sparse-checkout-cone-mode: false
+      - name: Er data allerede hentet i denne runde?
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os
+          run = "true"
+          if os.environ["EVENT"] == "schedule":
+              try:
+                  t = dt.datetime.fromisoformat(json.load(open("data_af.json"))["generated"])
+                  if dt.datetime.now(dt.timezone.utc) - t < dt.timedelta(hours=2):
+                      run = "false"
+                      print(f"Data blev hentet {t.isoformat()} – springer over.")
+              except Exception as e:
+                  print("Kunne ikke læse data_af.json:", e)
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"run={run}\n")
+          PY
   update:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -93,4 +123,5 @@ jobs:
           STEP_HISTORY: ${{ steps.history.outcome }}
           STEP_TRACKER: ${{ steps.tracker.outcome }}
           STEP_COMMIT: ${{ steps.commit.outcome }}
+          MAX_AGE_HOURS: "20"
         run: python3 scripts/check_health.py

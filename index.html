@@ -821,8 +821,8 @@ async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-
    nok data og spillere med ≥ 70 min. i snit. Findes filen ikke, bruges sidens egne krav alene. */
 const RAW_G='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/good.json';
 let GOOD=null;const goodOf=(fx,r)=>GOOD&&GOOD.bets?GOOD.bets[`${fx.id}|${r.id}`]:undefined;
-/* Advarsel når den automatiske opdatering (hver time) er gået i stå: kampdata eller good.json ældre end 3 timer. */
-const STALE_MS=3*36e5;
+/* Advarsel når den automatiske opdatering (to gange om dagen) er gået i stå: kampdata eller good.json ældre end 20 timer. */
+const STALE_MS=20*36e5;
 function showStale(af,g){
   const el=$('#stale');if(!el)return;const now=Date.now(),old=[];
   const t=af&&Date.parse(af.generated),tg=g&&Date.parse(g.generated);

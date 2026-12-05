@@ -2,13 +2,13 @@
 hvis et trin fejlede, eller hvis de vigtige datafiler ikke er blevet opdateret for nylig.
 
 Trinnenes udfald kommer ind som miljøvariabler STEP_<navn>=success|failure|skipped.
-Maks. alder kan ændres med MAX_AGE_HOURS (standard 3)."""
+Maks. alder kan ændres med MAX_AGE_HOURS (standard 20, da data opdateres to gange om dagen)."""
 import datetime as dt
 import json
 import os
 import sys
 
-MAX_AGE = dt.timedelta(hours=float(os.environ.get("MAX_AGE_HOURS", "3")))
+MAX_AGE = dt.timedelta(hours=float(os.environ.get("MAX_AGE_HOURS", "20")))
 FILES = [  # (fil, felt med tidsstempel)
     ("data_af.json", "generated"),
     ("data.json", "generated"),
