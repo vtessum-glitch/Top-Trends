@@ -73,7 +73,7 @@ def compact(f):
 
 
 def stat_of(f):
-    o = {"c": None, "k": None, "f": None, "sh": None, "sog": None, "xg": None}
+    o = {"c": None, "k": None, "f": None, "sh": None, "sog": None, "xg": None, "cs": None, "ks": None}
     st = f.get("statistics") or []
     if len(st) == 2:
         home_id = f["teams"]["home"]["id"]
@@ -94,10 +94,12 @@ def stat_of(f):
         c = [val(t, "Corner Kicks") for t in st]
         if None not in c:
             o["c"] = int(sum(c))
+            o["cs"] = [int(v) for v in c]
         y = [val(t, "Yellow Cards") for t in st]
         rd = [val(t, "Red Cards") for t in st]
         if not (None in y and None in rd):
             o["k"] = int(sum(v or 0 for v in y + rd))
+            o["ks"] = [int((y[i] or 0) + (rd[i] or 0)) for i in range(2)]
         sh = [val(t, "Total Shots") for t in st]
         if None not in sh:
             o["sh"] = [int(v) for v in sh]
@@ -186,7 +188,8 @@ def main():
     for f in fixtures:
         for t in (f["h"], f["a"]):
             for fid in (teams_c.get(str(t), {}).get("ids") or [])[:10]:
-                if str(fid) not in stats and fid not in need:
+                s = stats.get(str(fid))
+                if (s is None or ("cs" not in s and len(need) < 400)) and fid not in need:
                     need.append(fid)
     for i in range(0, len(need), 20):
         chunk = need[i:i + 20]

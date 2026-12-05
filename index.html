@@ -232,6 +232,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <p><b>Score 1–100</b> = 50 % hvor langt modellens sandsynlighed ligger over basisraten (målt i standardafvigelser), 30 % hvor mange kilder der peger samme vej, 20 % datamængde. Hver kilde der klart går imod (under basisraten, eller langt under modellens bud) trækker 12 % fra. Et spil anbefales kun ved score mindst 60, modelsandsynlighed mindst 60 % og mindst 3 kilder med 4+ kampe, der støtter – så én stærk streak aldrig er nok.</p>
   <p><b>Med API-Football (aktiv når nøglen ligger på GitHub).</b> Holdenes seneste 15 kampe i alle turneringer – også pokal og Europa – med hjørnespark, kort, skud, xG og første målscorer. Tabeller med hjemme/ude-mål til målmodellen, skader og karantæner, startopstillinger op til 90 min før kampstart samt Bet365-odds. Værdi = modellens sandsynlighed × odds − 1; positiv værdi betyder, at oddsen er højere end statistikken tilsiger. Spil med mere end 5 % negativ værdi anbefales ikke, selv om statistikken er stærk – bookmakeren har så ofte information, som tallene ikke fanger.</p>
   <p><b>Målmodel.</b> Ud over trends regner siden en Poisson-model for hver ligakamp: hvor mange mål holdene scorer og lukker ind hjemme og ude i forhold til ligaens snit. Det giver forventede mål og en sandsynlighed for over/under, BTTS og 1X/X2, som indgår som sjette kilde med 22 % vægt. Basisraten regnes nu pr. liga, ikke på tværs af alle ligaer.</p>
+  <p><b>Markederne.</b> Mål-, hjørne- og kortspil gælder altid kampen i alt – begge hold lægges sammen – i ordinær spilletid inkl. tillægstid. «Under 8,5 hjørnespark i kampen» betyder højst 8 hjørnespark i alt. Bet365-odds hentes kun fra de samlede markeder (ikke holdenes egne hjørnespark eller kort), så tal og odds passer sammen. Hvert kort viser kampenes snit for begge hold, og når data findes også holdenes egne tal.</p>
   <p><b>Kombi-bygger.</b> De færdige kombier bruger kun spil, der klarer alle krav, og højst ét spil pr. kamp. Samlet sandsynlighed = benenes sandsynligheder ganget sammen; samlet odds = Bet365-odds ganget sammen (fair odds hvor Bet365 mangler). Værdien vises kun, når alle ben har rigtige odds.</p>
   <p><b>Fair odds og form.</b> Fair odds er 1 delt med modellens sandsynlighed. Er bookmakerens odds lavere, betaler spillet for lidt i forhold til statistikken. Formkurven viser de seneste 5 kampe: V = vundet, U = uafgjort, T = tabt. Inspireret af hvad sider som Forebet og FootyStats viser.</p>
   <p><b>Begrænsninger.</b> Siden henter ikke odds, så den kan ikke sige, om prisen er god. Bookmakerne kender de samme tal. Skader, rotation og motivation indgår ikke. Kort tælles som gule + røde.</p>
@@ -275,6 +276,8 @@ nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip)
 .form .V{background:var(--g4);color:var(--g4t)}.form .U{background:var(--chip);color:var(--mute)}.form .T{background:var(--g1);color:var(--g1t)}
 .forms{display:grid;gap:6px;margin:12px 0 4px}.forms .form span:first-child{min-width:88px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fair{display:inline-flex;gap:6px;align-items:baseline;padding:2px 10px;border-radius:999px;border:1px solid var(--line);font-size:13px;color:var(--mute)}.fair b{color:var(--acc2);font:600 15px "Barlow Condensed",sans-serif}
+.how{margin:6px 0 4px;font-size:14px;color:#cfc9bb;line-height:1.45;max-width:62ch}
+.mavg{font-size:13px;color:var(--mute);line-height:1.5;margin-bottom:4px}.mavg b{color:var(--ink);font-weight:600}
 .abs{display:grid;gap:3px;margin:10px 0 2px;font-size:14px;line-height:1.4}
 .soon{color:var(--acc2);font-size:13px;margin-left:6px}
 </style>
@@ -295,10 +298,10 @@ const PROPS={
 const MK=[];
 const addM=(id,grp,L,test)=>MK.push({id,grp,type:'m',L,test});
 const addT=(id,grp,L,subj,prop)=>MK.push({id,grp,type:'t',L,subj,prop});
-addM('o15','ou',()=> 'Over 1,5 mål',m=>tot(m)>=2);
-addM('o25','ou',()=> 'Over 2,5 mål',m=>tot(m)>=3);
-addM('u25','ou',()=> 'Under 2,5 mål',m=>tot(m)<=2);
-addM('u35','ou',()=> 'Under 3,5 mål',m=>tot(m)<=3);
+addM('o15','ou',()=> 'Over 1,5 mål i kampen',m=>tot(m)>=2);
+addM('o25','ou',()=> 'Over 2,5 mål i kampen',m=>tot(m)>=3);
+addM('u25','ou',()=> 'Under 2,5 mål i kampen',m=>tot(m)<=2);
+addM('u35','ou',()=> 'Under 3,5 mål i kampen',m=>tot(m)<=3);
 addM('btts','btts',()=> 'Begge hold scorer: Ja',m=>m.hg>0&&m.ag>0);
 addM('bttsn','btts',()=> 'Begge hold scorer: Nej',m=>!(m.hg>0&&m.ag>0));
 addT('hs','maal',f=>`${f.hn} scorer (over 0,5)`,'H','sc');
@@ -308,12 +311,12 @@ addT('af','maal',f=>`${f.an} scorer først`,'A','fs');
 addT('1x','res',f=>`${f.hn} taber ikke (1X)`,'H','nl');
 addT('x2','res',f=>`${f.an} taber ikke (X2)`,'A','nl');
 for(const l of [8.5,9.5,10.5]){
-  addM('co'+l,'hk',()=>`Over ${dk(l)} hjørnespark`,(m,S)=>{const c=cornOf(m,S);return c==null?null:c>l});
-  addM('cu'+l,'hk',()=>`Under ${dk(l)} hjørnespark`,(m,S)=>{const c=cornOf(m,S);return c==null?null:c<l});
+  addM('co'+l,'hk',()=>`Over ${dk(l)} hjørnespark i kampen`,(m,S)=>{const c=cornOf(m,S);return c==null?null:c>l});
+  addM('cu'+l,'hk',()=>`Under ${dk(l)} hjørnespark i kampen`,(m,S)=>{const c=cornOf(m,S);return c==null?null:c<l});
 }
 for(const l of [3.5,4.5,5.5]){
-  addM('ko'+l,'hk',()=>`Over ${dk(l)} kort`,(m,S)=>{const c=cardOf(m,S);return c==null?null:c>l});
-  addM('ku'+l,'hk',()=>`Under ${dk(l)} kort`,(m,S)=>{const c=cardOf(m,S);return c==null?null:c<l});
+  addM('ko'+l,'hk',()=>`Over ${dk(l)} kort i kampen`,(m,S)=>{const c=cardOf(m,S);return c==null?null:c>l});
+  addM('ku'+l,'hk',()=>`Under ${dk(l)} kort i kampen`,(m,S)=>{const c=cardOf(m,S);return c==null?null:c<l});
 }
 const NOTE={sc:['scorer','lukker mål ind'],nl:['taber ikke','vinder ikke'],fs:['scorer først','modstander scorer først']};
 const W={A:.22,B:.22,C:.2,D:.2,E:.16,P:.22};
@@ -785,7 +788,7 @@ document.addEventListener('click',e=>{
 function card(x,i,full){
   const {fx,r}=x;
   return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}${soon(fx.d)}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div>
-  <div class="mk">${esc(r.label)}</div>
+  <div class="mk">${esc(r.label)}</div><p class="how">${esc(mdesc(fx,r))}</p>${mavg(x,r)}
   <div class="nums"><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span>${valueTag(fx,r)}</div>
   ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}`:''}
   ${chips(r)}${signals(r)}<div class="row" style="margin-top:10px">${addBtn(fx,r)}</div><details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600">Vis alle tal og streaks</summary>${compTable(r)}</details></article>`;
@@ -844,6 +847,32 @@ $('#bTab').addEventListener('click',e=>{
   tr.hidden=!tr.hidden;b.setAttribute('aria-expanded',String(!tr.hidden));
 });
 const emptyMsg=t=>`<div class="empty">${t}</div>`;
+function mdesc(fx,r){
+  const id=r.id,L=(()=>{const m=MK.find(x=>x.id===id);return m?lineOf(m):null})(),n=L!=null?Math.floor(L):null;
+  const ord='Ordinær spilletid inkl. tillægstid – forlænget spilletid og straffespark tæller ikke.';
+  if(/^o\d/.test(id))return `Alle mål fra begge hold lægges sammen. Over ${dk(L)} = mindst ${n+1} mål i alt. ${ord}`;
+  if(/^u\d/.test(id))return `Alle mål fra begge hold lægges sammen. Under ${dk(L)} = højst ${n} mål i alt. ${ord}`;
+  if(id==='btts')return `Både ${fx.hn} og ${fx.an} skal score mindst ét mål. ${ord}`;
+  if(id==='bttsn')return `Mindst ét af holdene må ikke score – fx 2-0, 0-1 eller 0-0. ${ord}`;
+  if(id==='hs'||id==='as')return `${id==='hs'?fx.hn:fx.an} skal score mindst ét mål – uanset resultatet. ${ord}`;
+  if(id==='hf'||id==='af')return `${id==='hf'?fx.hn:fx.an} skal score kampens første mål. Ender kampen 0-0, er spillet tabt.`;
+  if(id==='1x'||id==='x2')return `Dobbeltchance: ${id==='1x'?fx.hn:fx.an} vinder, eller kampen ender uafgjort. ${ord}`;
+  if(/^c[ou]/.test(id))return `Hjørnespark til begge hold lægges sammen – ikke kun ${fx.hn}s. ${id[1]==='o'?`Over ${dk(L)} = mindst ${n+1}`:`Under ${dk(L)} = højst ${n}`} hjørnespark i alt i kampen. ${ord}`;
+  if(/^k[ou]/.test(id))return `Gule og røde kort til begge hold lægges sammen. ${id[1]==='o'?`Over ${dk(L)} = mindst ${n+1}`:`Under ${dk(L)} = højst ${n}`} kort i alt. Kort til trænere tæller ikke, og Bet365 kan tælle et 2. gult kort anderledes – tjek deres regler.`;
+  return '';
+}
+function mavg(x,r){
+  const it=x.it;if(!it)return '';const fx=x.fx,S=SS||{};
+  const avg=(hist,T,f)=>{let s=0,n=0;for(const m of hist.slice(0,10)){const v=f(m,T);if(v==null)continue;s+=v;n++}return n?{v:s/n,n}:null};
+  const f2=v=>v?dk(v.v.toFixed(1)):'–';
+  let tot,own,unit;
+  if(/^c[ou]/.test(r.id)){unit='hjørnespark';tot=(m)=>S[m.id]&&S[m.id].c!=null?S[m.id].c:null;own=(m,T)=>S[m.id]&&S[m.id].cs?S[m.id].cs[m.h===T?0:1]:null}
+  else if(/^k[ou]/.test(r.id)){unit='kort';tot=(m)=>S[m.id]&&S[m.id].k!=null?S[m.id].k:null;own=(m,T)=>S[m.id]&&S[m.id].ks?S[m.id].ks[m.h===T?0:1]:null}
+  else if(r.grp==='ou'||r.grp==='btts'){unit='mål';tot=m=>m.hg+m.ag;own=(m,T)=>gfor(m,T)}
+  else return '';
+  const th=avg(it.hh,fx.h,tot),ta=avg(it.ah,fx.a,tot),oh=avg(it.hh,fx.h,own),oa=avg(it.ah,fx.a,own);
+  return `<div class="mavg">Snit seneste 10 – ${unit} i alt i kampene: <b>${esc(fx.hn)} ${f2(th)}</b> · <b>${esc(fx.an)} ${f2(ta)}</b>${oh&&oa?`<br>Holdenes egne ${unit} pr. kamp: ${esc(fx.hn)} ${f2(oh)} · ${esc(fx.an)} ${f2(oa)}`:''}</div>`;
+}
 function oddFor(fx,r){return fx.odds&&fx.odds.m?fx.odds.m[r.id]:null}
 const okVal=(fx,r)=>{const o=oddFor(fx,r);if(state&&state.dsrc==='af'){if(!o||o<(cfg.minO||1.2)||r.p<(cfg.minP||.7))return false}return !o||r.p*o-1>=-.05};
 function valueTag(fx,r){const o=oddFor(fx,r);if(!o)return '';const ev=r.p*o-1,c=ev>=.03?'var(--pos)':ev<=-.03?'var(--neg)':'var(--mute)';
