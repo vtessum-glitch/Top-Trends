@@ -35,12 +35,15 @@ button,input,select{font:inherit;font-size:16px}
 .top h1{font-size:clamp(36px,6vw,52px)}.top p{margin:8px 0 0;max-width:62ch;color:#cfe3d8}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:14px;color:#d9eadf}
 .meta b{color:#fff;font-weight:600}
+.stale{position:relative;z-index:1;margin-top:16px;padding:12px 14px;border-radius:10px;background:#fde9e4;color:#7a1d0c;font-size:15px;max-width:62ch}
+.stale:empty{display:none}
 </style>
 <header class="band top"><div class="wrap">
   <div class="brand"><span class="mark" aria-hidden="true">TT</span><span>Top Trends</span></div>
   <h1>Kampanalyse</h1>
   <p>Kun gode bets. Højst 10 om dagen.</p>
   <div class="meta" id="meta"><span>Datakilde: <b>football-data.org</b></span><span id="mUpd">Ingen data hentet endnu</span><span id="mUsed"></span></div>
+  <div class="stale" id="stale" role="alert"></div>
 </div></header>
 
 <style>
@@ -818,9 +821,19 @@ async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-
    nok data og spillere med ≥ 70 min. i snit. Findes filen ikke, bruges sidens egne krav alene. */
 const RAW_G='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/good.json';
 let GOOD=null;const goodOf=(fx,r)=>GOOD&&GOOD.bets?GOOD.bets[`${fx.id}|${r.id}`]:undefined;
+/* Advarsel når den automatiske opdatering (hver time) er gået i stå: kampdata eller good.json ældre end 3 timer. */
+const STALE_MS=3*36e5;
+function showStale(af,g){
+  const el=$('#stale');if(!el)return;const now=Date.now(),old=[];
+  const t=af&&Date.parse(af.generated),tg=g&&Date.parse(g.generated);
+  if(!t||now-t>STALE_MS)old.push(t?`kampdata er fra ${fmtNow(t)}`:'kampdata kunne ikke hentes');
+  if(!tg||now-tg>STALE_MS)old.push(tg?`anbefalingerne er fra ${fmtNow(tg)}`:'anbefalingerne kunne ikke hentes');
+  el.textContent=old.length?`Den automatiske opdatering ser ud til at være gået i stå: ${old.join(' og ')}. Odds, skader og bets kan være forældede.`:'';
+}
 async function loadGH(){
   const [af,g]=await Promise.all([(async()=>(await getJSON(RAW_AF))||(await getJSON('data_af.json')))(),(async()=>(await getJSON(RAW_G))||(await getJSON('good.json')))()]);
   GOOD=g&&g.bets?g:null;if(typeof drawD10==='function')try{drawD10()}catch(e){}
+  showStale(af,g);
   if(af&&af.fixtures&&af.fixtures.length&&Date.now()-Date.parse(af.generated)<6*36e5)return af;
   const fd=(await getJSON(RAW))||(await getJSON('data.json'));
   if(fd)return fd;

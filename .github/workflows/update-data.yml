@@ -14,6 +14,7 @@ on:
       - "scripts/deep.py"
       - "scripts/tracker.py"
       - "scripts/calib.py"
+      - "scripts/check_health.py"
       - "scripts/cands.mjs"
       - ".github/workflows/update-data.yml"
       - ".github/trigger"
@@ -32,11 +33,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Hent data fra football-data.org
+        id: fd
         env:
           FD_TOKEN: ${{ secrets.FD_TOKEN }}
         run: python3 scripts/fetch_data.py
         continue-on-error: true
       - name: Hent data fra API-Football
+        id: af
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python3 scripts/fetch_af.py
@@ -45,23 +48,29 @@ jobs:
         with:
           node-version: 20
       - name: Kalibreringstest (walk-forward på afsluttede kampe)
+        id: calib
         run: python3 scripts/calib.py
         continue-on-error: true
       - name: Dyb analyse (good.json – kun gode bets vises på siden)
+        id: deep
         run: npm install --no-save --silent jsdom@24 && node scripts/cands.mjs . cands.json && python3 scripts/deep.py all cands.json deep_all.json
         continue-on-error: true
       - name: Gem anbefalinger til historik
+        id: log_picks
         run: node scripts/log_picks.mjs
         continue-on-error: true
       - name: Afgør historik
+        id: history
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python3 scripts/history.py
         continue-on-error: true
       - name: Opdater tracker.csv og performance.json
+        id: tracker
         run: python3 scripts/tracker.py
         continue-on-error: true
       - name: Gem data.json
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -70,3 +79,16 @@ jobs:
           git commit -m "Opdater kampdata"
           git pull --rebase origin main
           git push
+        continue-on-error: true
+      - name: Tjek at alt lykkedes og data er friske
+        if: always()
+        env:
+          STEP_FD: ${{ steps.fd.outcome }}
+          STEP_AF: ${{ steps.af.outcome }}
+          STEP_CALIB: ${{ steps.calib.outcome }}
+          STEP_DEEP: ${{ steps.deep.outcome }}
+          STEP_LOG_PICKS: ${{ steps.log_picks.outcome }}
+          STEP_HISTORY: ${{ steps.history.outcome }}
+          STEP_TRACKER: ${{ steps.tracker.outcome }}
+          STEP_COMMIT: ${{ steps.commit.outcome }}
+        run: python3 scripts/check_health.py
