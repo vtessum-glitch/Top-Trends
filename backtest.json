@@ -1,0 +1,996 @@
+{
+ "kilde": "football-data.co.uk (Bet365- og Pinnacle-odds før kampen og ved lukning)",
+ "kampe": 40798,
+ "mulige_bets": 135331,
+ "periode": [
+  "2019-07-26",
+  "2026-05-31"
+ ],
+ "ligaer": [
+  "Belgien: Pro League",
+  "England: Championship",
+  "England: League One",
+  "England: Premier League",
+  "Frankrig: Ligue 1",
+  "Frankrig: Ligue 2",
+  "Holland: Eredivisie",
+  "Italien: Serie A",
+  "Italien: Serie B",
+  "Portugal: Primeira Liga",
+  "Skotland: Premiership",
+  "Spanien: La Liga",
+  "Spanien: Segunda",
+  "Tyrkiet: Süper Lig",
+  "Tyskland: 2. Bundesliga",
+  "Tyskland: Bundesliga"
+ ],
+ "strategier": {
+  "value": {
+   "navn": "Value bets (EV ≥ +3 %)",
+   "samlet": {
+    "bets": 304,
+    "vundet": 140,
+    "hitrate": 0.461,
+    "forventet_hitrate": 0.544,
+    "snitodds": 1.96,
+    "units": -30.3,
+    "roi": -0.0997,
+    "roi_95": [
+     -0.2096,
+     0.0103
+    ],
+    "clv": -0.0063
+   },
+   "pr_marked": {
+    "Hjemmesejr": {
+     "bets": 5,
+     "vundet": 3,
+     "hitrate": 0.6,
+     "forventet_hitrate": 0.564,
+     "snitodds": 1.98,
+     "units": 1.0,
+     "roi": 0.2,
+     "roi_95": [
+      -0.7617,
+      1.1617
+     ],
+     "clv": 0.0239
+    },
+    "Udesejr": {
+     "bets": 5,
+     "vundet": 0,
+     "hitrate": 0.0,
+     "forventet_hitrate": 0.543,
+     "snitodds": 2.0,
+     "units": -5.0,
+     "roi": -1.0,
+     "roi_95": [
+      -1.0,
+      -1.0
+     ],
+     "clv": -0.0184
+    },
+    "Over 2,5 mål": {
+     "bets": 151,
+     "vundet": 74,
+     "hitrate": 0.49,
+     "forventet_hitrate": 0.541,
+     "snitodds": 1.96,
+     "units": -6.0,
+     "roi": -0.0395,
+     "roi_95": [
+      -0.1967,
+      0.1178
+     ],
+     "clv": -0.0098
+    },
+    "Under 2,5 mål": {
+     "bets": 143,
+     "vundet": 63,
+     "hitrate": 0.441,
+     "forventet_hitrate": 0.545,
+     "snitodds": 1.95,
+     "units": -20.3,
+     "roi": -0.1422,
+     "roi_95": [
+      -0.3014,
+      0.0169
+     ],
+     "clv": -0.0032
+    }
+   },
+   "pr_saeson": {
+    "2019/20": {
+     "bets": 11,
+     "vundet": 3,
+     "hitrate": 0.273,
+     "forventet_hitrate": 0.545,
+     "snitodds": 1.95,
+     "units": -5.2,
+     "roi": -0.4773,
+     "roi_95": [
+      -1.0074,
+      0.0528
+     ],
+     "clv": 0.004
+    },
+    "2020/21": {
+     "bets": 14,
+     "vundet": 5,
+     "hitrate": 0.357,
+     "forventet_hitrate": 0.541,
+     "snitodds": 1.96,
+     "units": -4.2,
+     "roi": -0.3036,
+     "roi_95": [
+      -0.8118,
+      0.2047
+     ],
+     "clv": -0.0114
+    },
+    "2021/22": {
+     "bets": 107,
+     "vundet": 44,
+     "hitrate": 0.411,
+     "forventet_hitrate": 0.547,
+     "snitodds": 1.95,
+     "units": -21.1,
+     "roi": -0.1968,
+     "roi_95": [
+      -0.3804,
+      -0.0133
+     ],
+     "clv": 0.005
+    },
+    "2022/23": {
+     "bets": 78,
+     "vundet": 34,
+     "hitrate": 0.436,
+     "forventet_hitrate": 0.542,
+     "snitodds": 1.96,
+     "units": -11.4,
+     "roi": -0.1463,
+     "roi_95": [
+      -0.3635,
+      0.071
+     ],
+     "clv": -0.0043
+    },
+    "2023/24": {
+     "bets": 57,
+     "vundet": 37,
+     "hitrate": 0.649,
+     "forventet_hitrate": 0.54,
+     "snitodds": 1.96,
+     "units": 15.7,
+     "roi": 0.2747,
+     "roi_95": [
+      0.0288,
+      0.5207
+     ],
+     "clv": -0.0353
+    },
+    "2024/25": {
+     "bets": 21,
+     "vundet": 11,
+     "hitrate": 0.524,
+     "forventet_hitrate": 0.541,
+     "snitodds": 1.96,
+     "units": 0.6,
+     "roi": 0.0267,
+     "roi_95": [
+      -0.4029,
+      0.4563
+     ],
+     "clv": -0.0086
+    },
+    "2025/26": {
+     "bets": 16,
+     "vundet": 6,
+     "hitrate": 0.375,
+     "forventet_hitrate": 0.548,
+     "snitodds": 1.96,
+     "units": -4.5,
+     "roi": -0.2844,
+     "roi_95": [
+      -0.7524,
+      0.1837
+     ],
+     "clv": 0.0124
+    }
+   },
+   "pr_liga": {
+    "Belgien: Pro League": {
+     "bets": 11,
+     "vundet": 3,
+     "hitrate": 0.273,
+     "forventet_hitrate": 0.543,
+     "snitodds": 1.95,
+     "units": -5.0,
+     "roi": -0.4518,
+     "roi_95": [
+      -1.0068,
+      0.1032
+     ],
+     "clv": 0.0034
+    },
+    "Tyskland: Bundesliga": {
+     "bets": 22,
+     "vundet": 12,
+     "hitrate": 0.545,
+     "forventet_hitrate": 0.541,
+     "snitodds": 1.96,
+     "units": 1.6,
+     "roi": 0.0723,
+     "roi_95": [
+      -0.3467,
+      0.4913
+     ],
+     "clv": -0.015
+    },
+    "Tyskland: 2. Bundesliga": {
+     "bets": 7,
+     "vundet": 3,
+     "hitrate": 0.429,
+     "forventet_hitrate": 0.552,
+     "snitodds": 1.95,
+     "units": -1.2,
+     "roi": -0.1657,
+     "roi_95": [
+      -0.9367,
+      0.6052
+     ],
+     "clv": 0.011
+    },
+    "England: Premier League": {
+     "bets": 24,
+     "vundet": 9,
+     "hitrate": 0.375,
+     "forventet_hitrate": 0.543,
+     "snitodds": 1.95,
+     "units": -6.7,
+     "roi": -0.2804,
+     "roi_95": [
+      -0.6602,
+      0.0994
+     ],
+     "clv": -0.0129
+    },
+    "England: Championship": {
+     "bets": 23,
+     "vundet": 11,
+     "hitrate": 0.478,
+     "forventet_hitrate": 0.55,
+     "snitodds": 1.94,
+     "units": -1.5,
+     "roi": -0.0635,
+     "roi_95": [
+      -0.473,
+      0.3461
+     ],
+     "clv": 0.015
+    },
+    "England: League One": {
+     "bets": 66,
+     "vundet": 30,
+     "hitrate": 0.455,
+     "forventet_hitrate": 0.544,
+     "snitodds": 1.95,
+     "units": -7.3,
+     "roi": -0.1109,
+     "roi_95": [
+      -0.348,
+      0.1262
+     ],
+     "clv": -0.0095
+    },
+    "Frankrig: Ligue 1": {
+     "bets": 26,
+     "vundet": 13,
+     "hitrate": 0.5,
+     "forventet_hitrate": 0.543,
+     "snitodds": 1.95,
+     "units": -0.7,
+     "roi": -0.025,
+     "roi_95": [
+      -0.4078,
+      0.3578
+     ],
+     "clv": -0.0182
+    },
+    "Frankrig: Ligue 2": {
+     "bets": 22,
+     "vundet": 7,
+     "hitrate": 0.318,
+     "forventet_hitrate": 0.534,
+     "snitodds": 1.99,
+     "units": -8.3,
+     "roi": -0.3777,
+     "roi_95": [
+      -0.7682,
+      0.0128
+     ],
+     "clv": -0.0008
+    },
+    "Italien: Serie A": {
+     "bets": 26,
+     "vundet": 15,
+     "hitrate": 0.577,
+     "forventet_hitrate": 0.54,
+     "snitodds": 1.96,
+     "units": 3.4,
+     "roi": 0.1327,
+     "roi_95": [
+      -0.2488,
+      0.5142
+     ],
+     "clv": 0.0122
+    },
+    "Italien: Serie B": {
+     "bets": 10,
+     "vundet": 4,
+     "hitrate": 0.4,
+     "forventet_hitrate": 0.557,
+     "snitodds": 1.9,
+     "units": -2.4,
+     "roi": -0.236,
+     "roi_95": [
+      -0.8477,
+      0.3757
+     ],
+     "clv": 0.0023
+    },
+    "Holland: Eredivisie": {
+     "bets": 3,
+     "vundet": 0,
+     "hitrate": 0.0,
+     "forventet_hitrate": 0.521,
+     "snitodds": 2.03,
+     "units": -3.0,
+     "roi": -1.0,
+     "roi_95": [
+      -1.0,
+      -1.0
+     ],
+     "clv": -0.0614
+    },
+    "Portugal: Primeira Liga": {
+     "bets": 9,
+     "vundet": 7,
+     "hitrate": 0.778,
+     "forventet_hitrate": 0.55,
+     "snitodds": 1.94,
+     "units": 4.4,
+     "roi": 0.4878,
+     "roi_95": [
+      -0.0675,
+      1.0431
+     ],
+     "clv": -0.002
+    },
+    "Skotland: Premiership": {
+     "bets": 9,
+     "vundet": 1,
+     "hitrate": 0.111,
+     "forventet_hitrate": 0.55,
+     "snitodds": 1.95,
+     "units": -7.2,
+     "roi": -0.8,
+     "roi_95": [
+      -1.192,
+      -0.408
+     ],
+     "clv": 0.0173
+    },
+    "Spanien: La Liga": {
+     "bets": 24,
+     "vundet": 15,
+     "hitrate": 0.625,
+     "forventet_hitrate": 0.537,
+     "snitodds": 1.97,
+     "units": 5.7,
+     "roi": 0.2392,
+     "roi_95": [
+      -0.154,
+      0.6323
+     ],
+     "clv": -0.0186
+    },
+    "Spanien: Segunda": {
+     "bets": 10,
+     "vundet": 3,
+     "hitrate": 0.3,
+     "forventet_hitrate": 0.533,
+     "snitodds": 1.98,
+     "units": -4.1,
+     "roi": -0.414,
+     "roi_95": [
+      -0.9994,
+      0.1714
+     ],
+     "clv": -0.0177
+    },
+    "Tyrkiet: Süper Lig": {
+     "bets": 12,
+     "vundet": 7,
+     "hitrate": 0.583,
+     "forventet_hitrate": 0.566,
+     "snitodds": 1.95,
+     "units": 1.8,
+     "roi": 0.1525,
+     "roi_95": [
+      -0.4294,
+      0.7344
+     ],
+     "clv": -0.0241
+    }
+   }
+  },
+  "hp": {
+   "navn": "High probability (≥ 75 %)",
+   "samlet": {
+    "bets": 122,
+    "vundet": 103,
+    "hitrate": 0.844,
+    "forventet_hitrate": 0.764,
+    "snitodds": 1.22,
+    "units": 3.4,
+    "roi": 0.0277,
+    "roi_95": [
+     -0.051,
+     0.1064
+    ],
+    "clv": -0.0359
+   },
+   "pr_marked": {
+    "Hjemmesejr": {
+     "bets": 69,
+     "vundet": 60,
+     "hitrate": 0.87,
+     "forventet_hitrate": 0.764,
+     "snitodds": 1.22,
+     "units": 4.0,
+     "roi": 0.0575,
+     "roi_95": [
+      -0.0399,
+      0.155
+     ],
+     "clv": -0.0412
+    },
+    "Udesejr": {
+     "bets": 26,
+     "vundet": 22,
+     "hitrate": 0.846,
+     "forventet_hitrate": 0.765,
+     "snitodds": 1.21,
+     "units": 0.7,
+     "roi": 0.0273,
+     "roi_95": [
+      -0.1445,
+      0.1991
+     ],
+     "clv": -0.0345
+    },
+    "Over 2,5 mål": {
+     "bets": 26,
+     "vundet": 20,
+     "hitrate": 0.769,
+     "forventet_hitrate": 0.762,
+     "snitodds": 1.23,
+     "units": -1.5,
+     "roi": -0.0585,
+     "roi_95": [
+      -0.2607,
+      0.1438
+     ],
+     "clv": -0.0225
+    },
+    "Under 2,5 mål": {
+     "bets": 1,
+     "vundet": 1,
+     "hitrate": 1.0,
+     "forventet_hitrate": 0.757,
+     "snitodds": 1.22,
+     "units": 0.2,
+     "roi": 0.22,
+     "roi_95": [
+      0.22,
+      0.22
+     ],
+     "clv": -0.0586
+    }
+   },
+   "pr_saeson": {
+    "2019/20": {
+     "bets": 15,
+     "vundet": 12,
+     "hitrate": 0.8,
+     "forventet_hitrate": 0.766,
+     "snitodds": 1.22,
+     "units": -0.4,
+     "roi": -0.0253,
+     "roi_95": [
+      -0.2807,
+      0.2301
+     ],
+     "clv": -0.0282
+    },
+    "2020/21": {
+     "bets": 12,
+     "vundet": 10,
+     "hitrate": 0.833,
+     "forventet_hitrate": 0.76,
+     "snitodds": 1.22,
+     "units": 0.1,
+     "roi": 0.0117,
+     "roi_95": [
+      -0.2557,
+      0.2791
+     ],
+     "clv": -0.0311
+    },
+    "2021/22": {
+     "bets": 14,
+     "vundet": 11,
+     "hitrate": 0.786,
+     "forventet_hitrate": 0.766,
+     "snitodds": 1.21,
+     "units": -0.7,
+     "roi": -0.0514,
+     "roi_95": [
+      -0.3208,
+      0.2179
+     ],
+     "clv": -0.0369
+    },
+    "2022/23": {
+     "bets": 25,
+     "vundet": 22,
+     "hitrate": 0.88,
+     "forventet_hitrate": 0.766,
+     "snitodds": 1.21,
+     "units": 1.7,
+     "roi": 0.0664,
+     "roi_95": [
+      -0.0913,
+      0.2241
+     ],
+     "clv": -0.0443
+    },
+    "2023/24": {
+     "bets": 28,
+     "vundet": 24,
+     "hitrate": 0.857,
+     "forventet_hitrate": 0.762,
+     "snitodds": 1.22,
+     "units": 1.3,
+     "roi": 0.0464,
+     "roi_95": [
+      -0.1149,
+      0.2078
+     ],
+     "clv": -0.0248
+    },
+    "2024/25": {
+     "bets": 22,
+     "vundet": 19,
+     "hitrate": 0.864,
+     "forventet_hitrate": 0.764,
+     "snitodds": 1.22,
+     "units": 1.3,
+     "roi": 0.0586,
+     "roi_95": [
+      -0.1215,
+      0.2387
+     ],
+     "clv": -0.041
+    },
+    "2025/26": {
+     "bets": 6,
+     "vundet": 5,
+     "hitrate": 0.833,
+     "forventet_hitrate": 0.759,
+     "snitodds": 1.22,
+     "units": 0.1,
+     "roi": 0.015,
+     "roi_95": [
+      -0.3832,
+      0.4132
+     ],
+     "clv": -0.0608
+    }
+   },
+   "pr_liga": {
+    "Belgien: Pro League": {
+     "bets": 3,
+     "vundet": 3,
+     "hitrate": 1.0,
+     "forventet_hitrate": 0.763,
+     "snitodds": 1.23,
+     "units": 0.7,
+     "roi": 0.23,
+     "roi_95": [
+      0.2104,
+      0.2496
+     ],
+     "clv": -0.0317
+    },
+    "Tyskland: Bundesliga": {
+     "bets": 17,
+     "vundet": 12,
+     "hitrate": 0.706,
+     "forventet_hitrate": 0.762,
+     "snitodds": 1.22,
+     "units": -2.3,
+     "roi": -0.1376,
+     "roi_95": [
+      -0.4106,
+      0.1353
+     ],
+     "clv": -0.0341
+    },
+    "England: Premier League": {
+     "bets": 15,
+     "vundet": 11,
+     "hitrate": 0.733,
+     "forventet_hitrate": 0.766,
+     "snitodds": 1.22,
+     "units": -1.6,
+     "roi": -0.108,
+     "roi_95": [
+      -0.3899,
+      0.1739
+     ],
+     "clv": -0.0465
+    },
+    "England: League One": {
+     "bets": 1,
+     "vundet": 1,
+     "hitrate": 1.0,
+     "forventet_hitrate": 0.767,
+     "snitodds": 1.22,
+     "units": 0.2,
+     "roi": 0.22,
+     "roi_95": [
+      0.22,
+      0.22
+     ],
+     "clv": -0.0257
+    },
+    "Frankrig: Ligue 1": {
+     "bets": 6,
+     "vundet": 5,
+     "hitrate": 0.833,
+     "forventet_hitrate": 0.76,
+     "snitodds": 1.22,
+     "units": 0.1,
+     "roi": 0.0217,
+     "roi_95": [
+      -0.3789,
+      0.4223
+     ],
+     "clv": -0.0258
+    },
+    "Italien: Serie A": {
+     "bets": 10,
+     "vundet": 10,
+     "hitrate": 1.0,
+     "forventet_hitrate": 0.758,
+     "snitodds": 1.22,
+     "units": 2.2,
+     "roi": 0.221,
+     "roi_95": [
+      0.2075,
+      0.2345
+     ],
+     "clv": -0.0607
+    },
+    "Holland: Eredivisie": {
+     "bets": 23,
+     "vundet": 17,
+     "hitrate": 0.739,
+     "forventet_hitrate": 0.763,
+     "snitodds": 1.22,
+     "units": -2.4,
+     "roi": -0.103,
+     "roi_95": [
+      -0.3258,
+      0.1197
+     ],
+     "clv": -0.0265
+    },
+    "Portugal: Primeira Liga": {
+     "bets": 18,
+     "vundet": 17,
+     "hitrate": 0.944,
+     "forventet_hitrate": 0.766,
+     "snitodds": 1.21,
+     "units": 2.6,
+     "roi": 0.1433,
+     "roi_95": [
+      0.0113,
+      0.2754
+     ],
+     "clv": -0.0202
+    },
+    "Skotland: Premiership": {
+     "bets": 7,
+     "vundet": 7,
+     "hitrate": 1.0,
+     "forventet_hitrate": 0.766,
+     "snitodds": 1.22,
+     "units": 1.5,
+     "roi": 0.2157,
+     "roi_95": [
+      0.2023,
+      0.2291
+     ],
+     "clv": -0.0254
+    },
+    "Spanien: La Liga": {
+     "bets": 11,
+     "vundet": 10,
+     "hitrate": 0.909,
+     "forventet_hitrate": 0.768,
+     "snitodds": 1.21,
+     "units": 1.2,
+     "roi": 0.1055,
+     "roi_95": [
+      -0.1115,
+      0.3224
+     ],
+     "clv": -0.0487
+    },
+    "Spanien: Segunda": {
+     "bets": 1,
+     "vundet": 1,
+     "hitrate": 1.0,
+     "forventet_hitrate": 0.757,
+     "snitodds": 1.22,
+     "units": 0.2,
+     "roi": 0.22,
+     "roi_95": [
+      0.22,
+      0.22
+     ],
+     "clv": -0.0586
+    },
+    "Tyrkiet: Süper Lig": {
+     "bets": 10,
+     "vundet": 9,
+     "hitrate": 0.9,
+     "forventet_hitrate": 0.766,
+     "snitodds": 1.22,
+     "units": 1.0,
+     "roi": 0.099,
+     "roi_95": [
+      -0.1407,
+      0.3387
+     ],
+     "clv": -0.0474
+    }
+   }
+  }
+ },
+ "value_graenser": {
+  "EV ≥ 0 %": {
+   "bets": 305,
+   "vundet": 141,
+   "hitrate": 0.462,
+   "forventet_hitrate": 0.544,
+   "snitodds": 1.96,
+   "units": -29.4,
+   "roi": -0.0964,
+   "roi_95": [
+    -0.2062,
+    0.0134
+   ],
+   "clv": -0.0061
+  },
+  "EV ≥ 2 %": {
+   "bets": 305,
+   "vundet": 141,
+   "hitrate": 0.462,
+   "forventet_hitrate": 0.544,
+   "snitodds": 1.96,
+   "units": -29.4,
+   "roi": -0.0964,
+   "roi_95": [
+    -0.2062,
+    0.0134
+   ],
+   "clv": -0.0061
+  },
+  "EV ≥ 3 %": {
+   "bets": 304,
+   "vundet": 140,
+   "hitrate": 0.461,
+   "forventet_hitrate": 0.544,
+   "snitodds": 1.96,
+   "units": -30.3,
+   "roi": -0.0997,
+   "roi_95": [
+    -0.2096,
+    0.0103
+   ],
+   "clv": -0.0063
+  },
+  "EV ≥ 5 %": {
+   "bets": 239,
+   "vundet": 113,
+   "hitrate": 0.473,
+   "forventet_hitrate": 0.544,
+   "snitodds": 1.96,
+   "units": -17.1,
+   "roi": -0.0713,
+   "roi_95": [
+    -0.1962,
+    0.0535
+   ],
+   "clv": -0.0072
+  },
+  "EV ≥ 8 %": {
+   "bets": 23,
+   "vundet": 10,
+   "hitrate": 0.435,
+   "forventet_hitrate": 0.56,
+   "snitodds": 2.01,
+   "units": -2.9,
+   "roi": -0.127,
+   "roi_95": [
+    -0.5444,
+    0.2905
+   ],
+   "clv": 0.0449
+  },
+  "EV ≥ 10 %": {
+   "bets": 10,
+   "vundet": 4,
+   "hitrate": 0.4,
+   "forventet_hitrate": 0.573,
+   "snitodds": 2.04,
+   "units": -1.8,
+   "roi": -0.181,
+   "roi_95": [
+    -0.8404,
+    0.4784
+   ],
+   "clv": 0.0091
+  }
+ },
+ "hp_graenser": {
+  "≥ 65 %": {
+   "bets": 3905,
+   "vundet": 2764,
+   "hitrate": 0.708,
+   "forventet_hitrate": 0.682,
+   "snitodds": 1.39,
+   "units": -88.3,
+   "roi": -0.0226,
+   "roi_95": [
+    -0.0424,
+    -0.0028
+   ],
+   "clv": -0.0438
+  },
+  "≥ 70 %": {
+   "bets": 952,
+   "vundet": 719,
+   "hitrate": 0.755,
+   "forventet_hitrate": 0.724,
+   "snitodds": 1.29,
+   "units": -24.9,
+   "roi": -0.0262,
+   "roi_95": [
+    -0.0615,
+    0.0092
+   ],
+   "clv": -0.0437
+  },
+  "≥ 75 %": {
+   "bets": 122,
+   "vundet": 103,
+   "hitrate": 0.844,
+   "forventet_hitrate": 0.764,
+   "snitodds": 1.22,
+   "units": 3.4,
+   "roi": 0.0277,
+   "roi_95": [
+    -0.051,
+    0.1064
+   ],
+   "clv": -0.0359
+  },
+  "≥ 80 %": {
+   "bets": 0
+  }
+ },
+ "kun_marked": {
+  "value": {
+   "bets": 20,
+   "vundet": 9,
+   "hitrate": 0.45,
+   "forventet_hitrate": 0.567,
+   "snitodds": 1.95,
+   "units": -2.7,
+   "roi": -0.1325,
+   "roi_95": [
+    -0.5683,
+    0.3033
+   ],
+   "clv": 0.0226
+  },
+  "hp": {
+   "bets": 910,
+   "vundet": 725,
+   "hitrate": 0.797,
+   "forventet_hitrate": 0.775,
+   "snitodds": 1.24,
+   "units": -14.8,
+   "roi": -0.0162,
+   "roi_95": [
+    -0.0486,
+    0.0161
+   ],
+   "clv": -0.039
+  }
+ },
+ "alle_mulige": {
+  "Hjemmesejr": {
+   "bets": 33875,
+   "vundet": 14617,
+   "hitrate": 0.431,
+   "forventet_hitrate": 0.451,
+   "snitodds": 2.63,
+   "units": -2322.2,
+   "roi": -0.0686,
+   "roi_95": [
+    -0.0818,
+    -0.0553
+   ],
+   "clv": -0.0608
+  },
+  "Udesejr": {
+   "bets": 33876,
+   "vundet": 10382,
+   "hitrate": 0.306,
+   "forventet_hitrate": 0.355,
+   "snitodds": 3.99,
+   "units": -3087.1,
+   "roi": -0.0911,
+   "roi_95": [
+    -0.1084,
+    -0.0738
+   ],
+   "clv": -0.0707
+  },
+  "Over 2,5 mål": {
+   "bets": 33790,
+   "vundet": 17035,
+   "hitrate": 0.504,
+   "forventet_hitrate": 0.519,
+   "snitodds": 1.95,
+   "units": -1681.0,
+   "roi": -0.0497,
+   "roi_95": [
+    -0.0601,
+    -0.0394
+   ],
+   "clv": -0.0558
+  },
+  "Under 2,5 mål": {
+   "bets": 33790,
+   "vundet": 16755,
+   "hitrate": 0.496,
+   "forventet_hitrate": 0.518,
+   "snitodds": 1.97,
+   "units": -2045.1,
+   "roi": -0.0605,
+   "roi_95": [
+    -0.071,
+    -0.0501
+   ],
+   "clv": -0.0509
+  }
+ }
+}

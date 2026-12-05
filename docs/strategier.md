@@ -65,10 +65,28 @@ Indført 5. dec. 2026. Reglerne ligger i `scripts/deep.py`. Resultatet skrives t
 
 Konklusionen er, at en rå model-sandsynlighed på 80 %+ i praksis ofte kun rammer 60–80 %. Derfor bruger High probability det markedsforankrede estimat og ikke streak-procenten.
 
+### Backtest med rigtige odds (5. dec. 2026)
+`scripts/backtest.py` tester begge strategier på 40.798 kampe fra 16 europæiske ligaer, sæson 2019/20–2025/26, med Bet365- og Pinnacle-odds fra football-data.co.uk. Reglerne er de samme som i `deep.py`, og hver kamp forudsiges kun ud fra kampe spillet før den. Resultatet ligger i `backtest.json`.
+
+Kun fire markeder kan testes, fordi det er dem, der findes historiske odds for: hjemmesejr, udesejr, over 2,5 og under 2,5 mål. Hjørnespark, spillerspil og de små ligaer (fx Superligaen og Eliteserien) kan ikke testes endnu.
+
+| Strategi | Bets | Ramte | Forventet | Snitodds | Resultat (1 unit) | ROI | 95 %-interval |
+|---|---|---|---|---|---|---|---|
+| Value (EV ≥ +3 %) | 304 | 46,1 % | 54,4 % | 1,96 | −30,3 | −10,0 % | −21 % til +1 % |
+| High probability (≥ 75 %) | 122 | 84,4 % | 76,4 % | 1,22 | +3,4 | +2,8 % | −5 % til +11 % |
+
+Fund:
+- **Pinnacle rammer præcist.** Hjemmesejr: Pinnacle 43,1 %, faktisk 43,1 %. Over 2,5: 50,2 % mod 50,4 %.
+- **Modellerne flytter estimatet den forkerte vej.** Når streak/Dixon-Coles siger højere end markedet, ramte det faktisk lidt lavere end markedet, og omvendt. Det gælder også uden kalibrering.
+- **Kalibreringen skubber alt mod ca. 64 %** (fit a≈0,30, b≈0,54 er lavet på over/under og BTTS). Lave sandsynligheder bliver hævet, så både over 2,5 og under 2,5 i samme kamp får hævet estimat (snit 51,9 % + 51,8 %). Det skaber value, som ikke findes.
+- **Value taber** i alle sæsoner undtagen 2023/24. Højere EV-grænse (5 %, 8 %, 10 %) hjælper ikke.
+- **High probability** er tæt på nul. Plus-resultatet er inden for tilfældighed, og spillene fik i snit 3,6 % dårligere odds end Pinnacles lukkelinje (CLV −3,6 %). På lang sigt forventes et lille tab. 80 %-grænsen gav 0 bets, 70 % gav −2,6 % ROI.
+- Det eneste med positiv lukkelinje (CLV +2,4 %) er spil, hvor Bet365 betaler mindst 3 % over Pinnacles fair pris. Det er mest langskud (snitodds 7,7), så udsvingene er store.
+
+Hent data og kør igen: `python3 scripts/backtest.py --hent hist/` og `python3 scripts/backtest.py hist/ backtest.json`.
+
 ### Hvad findes ikke endnu
-- Der er ingen historiske odds. `oddshist/` begyndte at samle Bet365- og Pinnacle-odds 5. dec. 2026.
-- Derfor kan EV-grænsen (+3 %) og 80 %-grænsen endnu ikke backtestes med rigtige odds. Der er ikke opfundet backtestresultater.
-- En rigtig backtest kan laves, når der er samlet nogle måneders odds.
+- Historiske odds for hjørnespark, spillerspil, BTTS, andre målgrænser og de små ligaer. `oddshist/` begyndte at samle dem 5. dec. 2026, så de kan testes om nogle måneder.
 
 ### Første kørsel (5. dec. 2026, 963 mulige bets for 6.–7. dec.)
 - **Value:** 2 bets (Getafe over 4,5 egne hjørnespark +9 %, Lazio over 5,5 egne hjørnespark +6 %).
