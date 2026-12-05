@@ -97,12 +97,16 @@ def settle(mk, fx, pstats):
         if arr is None:
             return None
         v, line = sum(arr), float(m.group(3))
+        if v == line:  # hel linje (fx 12,0) ramt præcist = push, indsatsen tilbage
+            return None
         return v > line if m.group(2) == "o" else v < line
     m = re.match(r"^(h|a)c(o|u)(\d+(?:\.\d+)?)$", mk)
     if m:
         if corners is None:
             return None
         v, line = corners[0 if m.group(1) == "h" else 1], float(m.group(3))
+        if v == line:
+            return None
         return v > line if m.group(2) == "o" else v < line
     m = re.match(r"^P(\d+)(g|sot|sh|card)$", mk)
     if m:
@@ -154,6 +158,8 @@ def main():
                 e["last"] = cur["t"]
                 e["withdrawn"] = False
         for key, e in E.items():
+            if e.get("mode") == "mine":  # Viktors egne spil trækkes aldrig tilbage
+                continue
             if e["status"] == "open" and ts(e["d"]) > now and key not in seen:
                 e["withdrawn"] = True
 
@@ -172,7 +178,7 @@ def main():
             e["cb"], e["cp"], e["ct"] = cb, cp, now.isoformat(timespec="seconds")
 
     # Afgør spil 2,5 time efter kampstart
-    due = [e for e in E.values() if e["status"] == "open" and not e.get("withdrawn") and ts(e["d"]) < now - dt.timedelta(hours=2, minutes=30)]
+    due = [e for e in E.values() if e["status"] == "open" and not e.get("withdrawn") and e.get("fid") and ts(e["d"]) < now - dt.timedelta(hours=2, minutes=30)]
     if due and KEY:
         fids = sorted({e["fid"] for e in due})
         fixtures = {}
