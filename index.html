@@ -1054,7 +1054,7 @@ function drawD10(){const el=$('#cD10');if(!el)return;
     ${e.l510&&e.l510.length?`<div class="srows">${srowsFromText(e.l510)}</div>`:''}
     <ul class="why">${(e.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${e.risk?`<p class="warn" style="margin:8px 0 0"><b>Risiko:</b> ${esc(e.risk)}</p>`:''}<div class="row" style="margin-top:10px"><button class="mvbtn" type="button" data-open="${e.fid}">Kampanalyse →</button></div></article>`}).join('')}
 
-let HIST=null,hMode='d10';
+let HIST=null,hMode='mine';
 async function loadHist(){HIST=(await getJSON(RAW_H))||(await getJSON('history.json'));drawHist();drawD10()}
 const HP=e=>e.est!=null?e.est:e.p,HC=e=>e.cp||e.cb||null,HPROF=(e,st)=>e.status==='won'?st*(e.o-1):e.status==='lost'?-st:0;
 function hstats(L){const d=L.filter(e=>(e.status==='won'||e.status==='lost')&&e.o),n=d.length,w=d.filter(e=>e.status==='won').length;
@@ -1072,7 +1072,7 @@ function histCSV(){const E=Object.values(HIST.entries).filter(e=>e.mode===hMode)
   const b=new Blob(['﻿'+cols.join(';')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`top-trends-tracker-${hMode}.csv`;document.body.appendChild(a);a.click();a.remove()}
 function drawHist(){
   const el=$('#cHist');if(!el)return;
-  $('#hflt').innerHTML=[['d10','Dagens 10'],['mine','Mine spil'],['d10x','Fravalgte'],['strict','Skrappest'],['std','Standard']].map(([k,l])=>`<button class="fb" type="button" data-hm="${k}" aria-pressed="${hMode===k}">${l}</button>`).join('');
+  $('#hflt').innerHTML=[['mine','Mine spil'],['d10','Dagens 10'],['d10x','Fravalgte'],['strict','Skrappest'],['std','Standard']].map(([k,l])=>`<button class="fb" type="button" data-hm="${k}" aria-pressed="${hMode===k}">${l}</button>`).join('');
   if(!HIST||!HIST.entries){el.innerHTML=emptyMsg('Historikken starter nu. Anbefalede spil gemmes ved hver opdatering og afgøres automatisk efter kampene.');return}
   const E=Object.values(HIST.entries).filter(e=>e.mode===hMode&&!e.withdrawn),S=hstats(E);
   const done=E.filter(e=>e.status==='won'||e.status==='lost');
