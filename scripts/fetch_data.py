@@ -14,7 +14,7 @@ import urllib.request
 BASE = "https://api.football-data.org/v4/"
 COMPS = ["PL", "PD", "SA", "BL1", "FL1", "PPL", "DED", "ELC", "CL"]
 DAYS_AHEAD = 3
-MAX_H2H = 45
+MAX_H2H = 90
 TOKEN = os.environ.get("FD_TOKEN", "").strip()
 _last = 0.0
 
