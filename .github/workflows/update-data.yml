@@ -2,7 +2,10 @@ name: Opdater kampdata
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    # To opdateringer om dagen: formiddag og eftermiddag (dansk tid 8–10 og 14–16 om vinteren, en time senere om sommeren).
+    # GitHub starter planlagte kørsler "efter bedste evne" og dropper nogle, så hver opdatering har fire forsøg
+    # (xx:07 og xx:37 i to timer). Jobbet "gate" springer et forsøg over, når data allerede er hentet i den runde.
+    - cron: "7,37 7,8,13,14 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -14,6 +17,7 @@ on:
       - "scripts/deep.py"
       - "scripts/tracker.py"
       - "scripts/calib.py"
+      - "scripts/check_health.py"
       - "scripts/cands.mjs"
       - ".github/workflows/update-data.yml"
       - ".github/trigger"
@@ -26,17 +30,48 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: data_af.json
+          sparse-checkout-cone-mode: false
+      - name: Er data allerede hentet i denne runde?
+        id: check
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, os
+          run = "true"
+          if os.environ["EVENT"] == "schedule":
+              try:
+                  t = dt.datetime.fromisoformat(json.load(open("data_af.json"))["generated"])
+                  if dt.datetime.now(dt.timezone.utc) - t < dt.timedelta(hours=2):
+                      run = "false"
+                      print(f"Data blev hentet {t.isoformat()} – springer over.")
+              except Exception as e:
+                  print("Kunne ikke læse data_af.json:", e)
+          open(os.environ["GITHUB_OUTPUT"], "a").write(f"run={run}\n")
+          PY
   update:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: Hent data fra football-data.org
+        id: fd
         env:
           FD_TOKEN: ${{ secrets.FD_TOKEN }}
         run: python3 scripts/fetch_data.py
         continue-on-error: true
       - name: Hent data fra API-Football
+        id: af
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python3 scripts/fetch_af.py
@@ -45,23 +80,29 @@ jobs:
         with:
           node-version: 20
       - name: Kalibreringstest (walk-forward på afsluttede kampe)
+        id: calib
         run: python3 scripts/calib.py
         continue-on-error: true
       - name: Dyb analyse (good.json – kun gode bets vises på siden)
+        id: deep
         run: npm install --no-save --silent jsdom@24 && node scripts/cands.mjs . cands.json && python3 scripts/deep.py all cands.json deep_all.json
         continue-on-error: true
       - name: Gem anbefalinger til historik
+        id: log_picks
         run: node scripts/log_picks.mjs
         continue-on-error: true
       - name: Afgør historik
+        id: history
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python3 scripts/history.py
         continue-on-error: true
       - name: Opdater tracker.csv og performance.json
+        id: tracker
         run: python3 scripts/tracker.py
         continue-on-error: true
       - name: Gem data.json
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -70,3 +111,17 @@ jobs:
           git commit -m "Opdater kampdata"
           git pull --rebase origin main
           git push
+        continue-on-error: true
+      - name: Tjek at alt lykkedes og data er friske
+        if: always()
+        env:
+          STEP_FD: ${{ steps.fd.outcome }}
+          STEP_AF: ${{ steps.af.outcome }}
+          STEP_CALIB: ${{ steps.calib.outcome }}
+          STEP_DEEP: ${{ steps.deep.outcome }}
+          STEP_LOG_PICKS: ${{ steps.log_picks.outcome }}
+          STEP_HISTORY: ${{ steps.history.outcome }}
+          STEP_TRACKER: ${{ steps.tracker.outcome }}
+          STEP_COMMIT: ${{ steps.commit.outcome }}
+          MAX_AGE_HOURS: "20"
+        run: python3 scripts/check_health.py
