@@ -1116,6 +1116,10 @@ function cmpHTML(){const A=Object.values(HIST.entries).filter(e=>!e.withdrawn),V
   <p class="muted">«Samlet» tæller et bet, der står i begge kategorier, én gang (${sv.both||sh.both?Math.max(sv.both,sh.both):0} bets står i begge).</p>
   <div class="chartc"><div class="cht"><span>Profit over tid (units)</span><span><i class="lv"></i>Value <i class="lh"></i>High prob.</span></div>
   ${cv.length||ch.length?`<svg viewBox="0 0 300 100" preserveAspectRatio="none" class="pchart" role="img" aria-label="Profit over tid"><line x1="0" y1="50" x2="300" y2="50"/><path class="pv" d="${path(cv)}"/><path class="ph" d="${path(ch)}"/></svg>`:'<p class="muted">Grafen vises, når de første spil er afgjort.</p>'}</div>
+  ${(()=>{const O=[...U].filter(e=>e.status==='open').sort((a,b)=>Date.parse(a.d)-Date.parse(b.d)),inV=new Set(V.map(e=>e.fid+'|'+e.mk)),inH=new Set(H.map(e=>e.fid+'|'+e.mk));
+    return `<h3 class="hh">Afventer (${O.length})</h3>${O.length?`<ul class="legs">${O.map(e=>{const k=e.fid+'|'+e.mk;return `<li><span><b>${esc(e.lab)}</b> ${inV.has(k)?'<span class="vb cv">Value</span>':''} ${inH.has(k)?'<span class="vb ch">High prob.</span>':''}<br><span class="s">${esc(e.m)} · ${esc(fmtT(e.d))}${HP(e)!=null?' · '+pct(HP(e)):''}${e.ev!=null?' · EV '+sg1(e.ev):''}</span></span><span class="o">${e.o?dk(e.o.toFixed(2)):''}<br><span class="s">Afventer</span></span></li>`}).join('')}</ul>`:emptyMsg('Ingen afventende spil lige nu.')}`})()}
+  ${(()=>{const D=[...U].filter(e=>e.status==='won'||e.status==='lost'||e.status==='void').sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).slice(0,40),inV=new Set(V.map(e=>e.fid+'|'+e.mk)),inH=new Set(H.map(e=>e.fid+'|'+e.mk));
+    return D.length?`<h3 class="hh">Afgjort</h3><ul class="legs">${D.map(e=>{const k=e.fid+'|'+e.mk;return `<li><span><b>${esc(e.lab)}</b> ${inV.has(k)?'<span class="vb cv">Value</span>':''} ${inH.has(k)?'<span class="vb ch">High prob.</span>':''}<br><span class="s">${esc(e.m)} · ${esc(fmtT(e.d))}${e.result?' · '+esc(e.result):''}</span></span><span class="o" style="color:${e.status==='won'?'var(--pos)':e.status==='lost'?'var(--neg)':'var(--mute)'}">${e.o?dk(e.o.toFixed(2)):''}<br>${e.status==='won'?'✓ Vundet':e.status==='lost'?'✗ Tabt':'Void'}</span></li>`}).join('')}</ul>`:''})()}
   <p class="warn">Profit beregnes med 1 unit pr. spil i begge kategorier, så de kan sammenlignes direkte. Først efter flere hundrede afgjorte spil kan man skelne evne fra held.</p></div>`}
 function drawHist(){
   const el=$('#cHist');if(!el)return;
@@ -1731,6 +1735,7 @@ details.concl[open]{padding-bottom:14px}
 .cht{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--mute);margin-bottom:6px}.cht i{display:inline-block;width:12px;height:3px;border-radius:2px;margin:0 4px 2px 8px;vertical-align:middle}
 .lv{background:var(--pos)}.lh{background:#93c5fd}
 .pchart{width:100%;height:140px;display:block}.pchart line{stroke:var(--line2);stroke-dasharray:3 3;vector-effect:non-scaling-stroke}.pchart path{fill:none;stroke-width:2;vector-effect:non-scaling-stroke}.pchart .pv{stroke:var(--pos)}.pchart .ph{stroke:#93c5fd}
+.legs .vb{font-size:10.5px;padding:1px 7px;margin-left:4px;vertical-align:1px}
 </style>
 </body>
 </html>
