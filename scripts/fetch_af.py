@@ -69,11 +69,17 @@ def compact(f):
     return {"id": f["fixture"]["id"], "d": f["fixture"]["date"], "lg": f["league"]["name"], "c": f["league"]["id"],
             "h": f["teams"]["home"]["id"], "a": f["teams"]["away"]["id"],
             "hn": f["teams"]["home"]["name"], "an": f["teams"]["away"]["name"], "hg": hg, "ag": ag,
-            "ht": [ht.get("home"), ht.get("away")] if ht.get("home") is not None else None}
+            "ht": [ht.get("home"), ht.get("away")] if ht.get("home") is not None else None,
+            "ref": ref_name(f)}
+
+
+def ref_name(f):
+    r = (f.get("fixture") or {}).get("referee") or ""
+    return r.split(",")[0].strip() or None
 
 
 def stat_of(f):
-    o = {"c": None, "k": None, "f": None, "sh": None, "sog": None, "xg": None, "cs": None, "ks": None}
+    o = {"c": None, "k": None, "f": None, "sh": None, "sog": None, "xg": None, "cs": None, "ks": None, "fo": None, "ref": ref_name(f)}
     st = f.get("statistics") or []
     if len(st) == 2:
         home_id = f["teams"]["home"]["id"]
@@ -106,6 +112,9 @@ def stat_of(f):
         sog = [val(t, "Shots on Goal") for t in st]
         if None not in sog:
             o["sog"] = [int(v) for v in sog]
+        fo = [val(t, "Fouls") for t in st]
+        if None not in fo:
+            o["fo"] = [int(v) for v in fo]
         xg = [val(t, "expected_goals") for t in st]
         if None not in xg and any(xg):
             o["xg"] = [round(v, 2) for v in xg]
@@ -163,7 +172,7 @@ def main():
                                  "lg": (lg["country"] + ": " if lg["id"] not in UEFA else "") + lg["name"],
                                  "cup": lg["id"] not in TOP and lg["id"] not in UEFA,
                                  "h": f["teams"]["home"]["id"], "a": f["teams"]["away"]["id"],
-                                 "hn": f["teams"]["home"]["name"], "an": f["teams"]["away"]["name"]})
+                                 "hn": f["teams"]["home"]["name"], "an": f["teams"]["away"]["name"], "ref": ref_name(f)})
                 seasons[lg["id"]] = lg["season"]
     fixtures.sort(key=lambda f: f["d"])
     print(len(fixtures), "kommende kampe")
@@ -172,7 +181,7 @@ def main():
     results = {r["id"]: r for r in old.get("results", [])}
     for t in sorted({x for f in fixtures for x in (f["h"], f["a"])}):
         key = str(t)
-        if key in teams_c and now - teams_c[key]["t"] < 12 * 3600:
+        if key in teams_c and now - teams_c[key]["t"] < 12 * 3600 and all("ref" in results.get(i, {}) for i in teams_c[key]["ids"]):
             continue
         try:
             ms = [compact(f) for f in get("fixtures", team=t, last=15).get("response", [])
@@ -189,7 +198,7 @@ def main():
         for t in (f["h"], f["a"]):
             for fid in (teams_c.get(str(t), {}).get("ids") or [])[:10]:
                 s = stats.get(str(fid))
-                if (s is None or ("cs" not in s and len(need) < 400)) and fid not in need:
+                if (s is None or (("cs" not in s or "fo" not in s) and len(need) < 600)) and fid not in need:
                     need.append(fid)
     for i in range(0, len(need), 20):
         chunk = need[i:i + 20]
@@ -331,6 +340,8 @@ def parse_odds(bets):
                 key = {"home/draw": "1x", "draw/away": "x2"}.get(lab)
             elif name in ("corners over under", "corners over/under") and mm:
                 key = ("co" if mm.group(1) == "over" else "cu") + mm.group(2)
+            elif re.match(r"^(home|away) corners over ?/? ?under$", name) and mm:
+                key = name[0] + ("co" if mm.group(1) == "over" else "cu") + mm.group(2)
             elif name in ("cards over/under", "cards over under") and mm:
                 key = ("ko" if mm.group(1) == "over" else "ku") + mm.group(2)
             elif name == "match winner":
