@@ -10,6 +10,7 @@ Reglerne er de samme som i scripts/deep.py (docs/strategier.md), så langt data 
   * Dixon-Coles på mål for/imod i seneste 10 (xG findes ikke i CSV'erne, så kun mål), krympet mod ligasnittet
   * begge kalibreres med fit fra calibration.json; est = marked + 0,3 × (model − marked), højst ±8 point
   * usikkerhed = 0,02 + 0,25 × spread; datastyrke «Svag» hvis spread > 15 point
+  * Value bruger kun Pinnacle (Bet365 ≥ 3 % over fair pris); den gamle modelbaserede regel testes også til sammenligning
   * kun kampe, hvor begge hold har mindst 8 tidligere kampe i ligaen (siden kræver det samme: «lille stikprøve»)
 Alle beregninger bruger KUN kampe spillet før kampen (ingen datalækage). Indsats: 1 unit pr. spil til Bet365-odds før kampen.
 
@@ -180,6 +181,15 @@ def candidates(rows):
 
 
 def qual_val(z, ev_min=0.03):
+    """Value som i deep.py fra 5. dec. 2026: kun Pinnacle – Bet365 skal betale mindst ev_min over Pinnacles fair pris."""
+    p, ev = z["p_mkt"], z["sharp"]
+    if z["o"] < 1.20 or ev < ev_min or p < 0.50 or (p - 0.01) * z["o"] - 1 < 0:
+        return None
+    return min(ev, 0.15) * 100 + p * 25
+
+
+def qual_val_old(z, ev_min=0.03):
+    """Den gamle value-regel (før 5. dec. 2026): modeljusteret estimat."""
     if z["o"] < 1.20 or z["ev"] < ev_min or z["est"] < 0.50 or z["spread"] > 0.15 or z["sharp"] < -0.03:
         return None
     if (z["est"] - z["unc"] / 2) * z["o"] - 1 < 0:
@@ -245,7 +255,9 @@ def main():
     res = {"kilde": "football-data.co.uk (Bet365- og Pinnacle-odds før kampen og ved lukning)", "kampe": len(rows),
            "mulige_bets": len(cands), "periode": [min(r["d"] for r in rows), max(r["d"] for r in rows)],
            "ligaer": sorted({LEAGUES.get(r["lg"], r["lg"]) for r in rows}), "strategier": {}}
-    tests = {"value": (lambda z: qual_val(z), "Value bets (EV ≥ +3 %)"), "hp": (lambda z: qual_hp(z), "High probability (≥ 75 %)")}
+    tests = {"value": (lambda z: qual_val(z), "Value bets (Bet365 ≥ 3 % over Pinnacle)"),
+             "value_gammel": (lambda z: qual_val_old(z), "Value bets, gammel regel (model-EV ≥ +3 %)"),
+             "hp": (lambda z: qual_hp(z), "High probability (≥ 75 %)")}
     for key, (fn, name) in tests.items():
         bets = pick(cands, fn)
         s = {"navn": name, "samlet": summary(bets), "pr_marked": {}, "pr_saeson": {}, "pr_liga": {}}
@@ -257,11 +269,12 @@ def main():
             s["pr_liga"][LEAGUES.get(lg, lg)] = summary([z for z in bets if z["lg"] == lg])
         res["strategier"][key] = s
     # Grænser: hvad sker der, hvis grænsen flyttes?
-    res["value_graenser"] = {f"EV ≥ {int(e * 100)} %": summary(pick(cands, lambda z, e=e: qual_val(z, e))) for e in (0.0, 0.02, 0.03, 0.05, 0.08, 0.10)}
+    res["value_graenser"] = {f"Bet365 ≥ {int(e * 100)} % over Pinnacle": summary(pick(cands, lambda z, e=e: qual_val(z, e))) for e in (0.0, 0.02, 0.03, 0.05)}
+    res["value_gammel_graenser"] = {f"EV ≥ {int(e * 100)} %": summary(pick(cands, lambda z, e=e: qual_val_old(z, e))) for e in (0.0, 0.03, 0.05, 0.08, 0.10)}
     res["hp_graenser"] = {f"≥ {int(p * 100)} %": summary(pick(cands, lambda z, p=p: qual_hp(z, p))) for p in (0.65, 0.70, 0.75, 0.80)}
     # Reference: hvad giver modellen ekstra? Samme regel, men estimatet er bare Pinnacle uden margin (ingen model)
     base = [dict(z, est=z["p_mkt"], ev=z["p_mkt"] * z["o"] - 1, spread=0.0, unc=0.02) for z in cands]
-    res["kun_marked"] = {"value": summary(pick(base, lambda z: qual_val(z))), "hp": summary(pick(base, lambda z: qual_hp(z)))}
+    res["kun_marked"] = {"hp": summary(pick(base, lambda z: qual_hp(z)))}
     res["alle_mulige"] = {NAMES[mk]: summary([z for z in cands if z["mk"] == mk]) for mk in NAMES}
     json.dump(res, open(outp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"{len(rows)} kampe, {len(cands)} mulige bets, {res['periode']}")
