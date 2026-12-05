@@ -2,7 +2,9 @@ name: Opdater kampdata
 
 on:
   schedule:
-    - cron: "17 * * * *"
+    # GitHub starter planlagte kørsler "efter bedste evne": de kan blive forsinket eller droppet,
+    # især på hele/kvarte timer. To kørsler i timen på skæve minutter giver friske data selv om en falder ud.
+    - cron: "7,37 * * * *"
   workflow_dispatch:
   push:
     branches: [main]
