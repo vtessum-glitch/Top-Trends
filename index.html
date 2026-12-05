@@ -324,6 +324,8 @@ section.sec.folded h2{margin-bottom:0}
 <style>.meth p,.meth li{max-width:72ch}.meth li{margin-bottom:6px}</style>
 <section class="band sec meth" id="metode"><div class="wrap">
   <h2>Sådan virker analysen</h2>
+  <div class="combo" id="calib" style="margin:0 0 18px"><h3>Modeltest: rammer sandsynlighederne?</h3><p class="warn">Henter testresultat …</p></div>
+  <p><b>Estimeret sandsynlighed (vigtigst).</b> Markedet er udgangspunktet: Pinnacles sandsynlighed uden margin (ellers Bet365's uden margin). Siden flytter kun estimatet en brøkdel af vejen mod sine egne modeller – 30 % af afstanden med Pinnacle-linje, 40 % uden – og aldrig mere end 8 procentpoint. Modellerne (streaks og Dixon-Coles) kalibreres først efter testen ovenfor, fordi de er for selvsikre. Et bet vises kun, hvis estimatet er mindst 60 %, streak-modellen mindst 70 %, den forventede værdi mindst +3 % ved Bet365-odds på mindst 1,20, og Bet365 ikke betaler mere end 3 % under Pinnacles fair pris. Derfor er der ofte få bets – det er meningen.</p>
   <p><b>Data.</b> Standardkilden er football-data.org (gratis, nuværende sæson): kampprogram, alle afsluttede kampe i de valgte turneringer og indbyrdes opgør. Med API-Football (betalt plan) hentes også hjørnespark, kort og målhændelser. SofaScore udbyder ikke sine data via API, så siden bruger samme princip som SofaScores «Team streaks» – hvor mange af de seneste kampe en tendens er sket i – men på data fra football-data.org (eller API-Football). Intet tal på siden er indtastet manuelt.</p>
   <p><b>Trend og streak.</b> En <i>trend</i> er beregnet: andelen af kampe, hvor noget skete (fx 8/10). En <i>streak</i> er faktisk: antal kampe i træk fra den seneste kamp (fx «4 i træk»). Prikkerne viser kampene fra nyeste til ældste.</p>
   <p><b>Fem kilder pr. spil</b> med forskellig vægt:</p>
@@ -1035,6 +1037,15 @@ window.__TT={
     finally{cfg.mode=save;for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers()}}};
 // ---------- historik ----------
 const RAW_H='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/history.json';
+const RAW_CAL='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/calibration.json';
+async function loadCal(){const c=(await getJSON(RAW_CAL))||(await getJSON('calibration.json'));const el=$('#calib');if(!el)return;
+  if(!c||!c.markeder){el.innerHTML='<h3>Modeltest</h3><p class="warn">Testen er ikke kørt endnu.</p>';return}
+  const N={streak:'Streaks (seneste 10)',dixon_coles:'Dixon-Coles',blanding:'Blanding',basisrate:'Ligaens snit'};
+  const rows=Object.values(c.markeder).map(m=>{const best=m.bedst,ms=m.modeller;return `<li><span><b>${esc(m.navn)}</b><br><span class="s">${m.n} kampe · faktisk ${pct(m.faktisk)} · bedst: ${esc(N[best]||best)}</span></span><span class="o">Brier ${dk(ms.streak.brier.toFixed(3))} / ${dk(ms.basisrate.brier.toFixed(3))}</span></li>`}).join('');
+  const o=c.markeder.o25&&c.markeder.o25.modeller.streak.intervaller||[];
+  el.innerHTML=`<h3>Modeltest: rammer sandsynlighederne?</h3><p class="warn" style="margin:0 0 8px">Walk-forward-test på ${c.kampe} afsluttede kampe: hver kamp er forudsagt kun med kampe spillet før den. Brier (lavere = bedre) for streaks mod ligaens snit:</p><ul class="legs">${rows}</ul>
+  ${o.length?`<p style="margin:12px 0 6px;font-weight:600">Over 2,5 mål – lovet mod faktisk (streaks)</p><ul class="legs">${o.map(b=>`<li><span>Lovet ${pct(b.lovet)} <span class="s">(${b.n} kampe)</span></span><span class="o" style="color:${Math.abs(b.faktisk-b.lovet)<.05?'var(--pos)':'#d8b45a'}">faktisk ${pct(b.faktisk)}</span></li>`).join('')}</ul>`:''}
+  <p class="warn" style="margin:8px 0 0"><b>Konklusion:</b> streaks og målmodeller alene slår ikke ligaens gennemsnit og lover for meget ved høje procenter. Derfor er markedet ankeret, og modellerne bruges kun til at finde små afvigelser. Testen køres igen hver time, efterhånden som flere kampe spilles.</p>`}
 const RAW_D10='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/dagens10.json';
 let D10=null;
 async function loadD10(){D10=(await getJSON(RAW_D10))||(await getJSON('dagens10.json'));drawD10()}
@@ -1103,7 +1114,7 @@ function drawHist(){
   $('#csvBtn').onclick=histCSV;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hm]');if(b){hMode=b.dataset.hm;drawHist()}});
-loadHist();loadD10();
+loadHist();loadD10();loadCal();
 function card(x,i,full){
   const {fx,r}=x;
   return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}${soon(fx.d)}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm" data-open="${fx.id}" role="link" tabindex="0">${esc(fx.hn)} – ${esc(fx.an)}</div>
@@ -1303,7 +1314,7 @@ const okVal=(fx,r)=>{const o=oddFor(fx,r),af=state&&state.dsrc==='af';
     if(r.p-1/o>.25)return false}
   return !o||r.p*o-1>=-.05};
 function gline(fx,r){const g=goodOf(fx,r);if(!g)return '';const s=v=>(v>=0?'+':'')+Math.round(v*100)+' %';
-  return `<div class="nums" style="margin-top:6px"><span title="35 % streak-model + 30 % Dixon-Coles + 35 % marked uden margin">Estimeret <b>${pct(g.est)}</b></span>${g.pm!=null?`<span title="${esc(g.pms||'')}">Marked uden margin <b>${pct(g.pm)}</b></span>`:''}<span>EV <b style="color:var(--pos)">${s(g.ev)}</b></span>${g.stake?`<span title="1 unit = 1 % af bankroll · 1/10 Kelly, maks. 2 units">Indsats <b>${dk(g.stake)} u</b></span>`:''}</div>`}
+  return `<div class="nums" style="margin-top:6px"><span title="Markedet uden margin som anker, flyttet højst 8 point af de kalibrerede modeller">Estimeret <b>${pct(g.est)}</b></span>${g.pm!=null?`<span title="${esc(g.pms||'')}">Marked uden margin <b>${pct(g.pm)}</b></span>`:''}<span>EV <b style="color:var(--pos)">${s(g.ev)}</b></span>${g.sharp!=null?`<span title="Bet365-odds × Pinnacles sandsynlighed − 1. Positiv = Bet365 betaler mere end den skarpe linje.">Mod Pinnacle <b style="color:${g.sharp>=0?'var(--pos)':'var(--mute)'}">${s(g.sharp)}</b></span>`:''}${g.stake?`<span title="1 unit = 1 % af bankroll · 1/10 Kelly, maks. 2 units">Indsats <b>${dk(g.stake)} u</b></span>`:''}</div>`}
 function valueTag(fx,r){const o=oddFor(fx,r);if(!o)return '';const ev=r.p*o-1,c=ev>=.03?'var(--pos)':ev<=-.03?'var(--neg)':'var(--mute)';
   return `<span class="fair" title="Odds hos ${esc(fx.odds.b||'bookmaker')}. Værdi = modellens sandsynlighed × odds − 1.">Odds <b>${dk(o.toFixed(2))}</b> <span style="color:${c};font-weight:600">${ev>=0?'+':''}${Math.round(ev*100)} % værdi</span></span>`}
 function absent(fx){if(!fx.inj&&!fx.lu&&!fx.refS)return '';const out=[];

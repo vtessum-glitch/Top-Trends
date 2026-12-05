@@ -7,7 +7,9 @@ Læser data_af.json og cands.json (fra scripts/cands.mjs) og beriger hvert kandi
   * Monte Carlo (10.000 simulerede kampe fra Dixon-Coles-fordelingen)
   * Bet365's implicitte sandsynlighed, markedets sandsynlighed uden margin (Pinnacle hvis muligt), bedste odds
     og oddsbevægelse siden første opslag
-  * Samlet estimeret sandsynlighed (site-model + Dixon-Coles + marked), EV og en kvalitetsscore til rangering
+  * Samlet estimeret sandsynlighed med markedet som anker: est = marked + 0,3 × (model − marked), højst ±8 point
+    (model = snit af streak-model og Dixon-Coles; uden Pinnacle-linje 0,4 × afstanden til Bet365 uden margin)
+  * «sharp»: Bet365-odds × Pinnacles sandsynlighed − 1 (pris mod skarp linje)
   * Indsats (1/10 Kelly, maks. 2 units), markedskategori og no-bet-grunde (EV < +3 %, odds < 1,20,
     spiller < 70 min. i snit, lille stikprøve)
 
@@ -26,9 +28,14 @@ DAY = sys.argv[1]
 CANDS = sys.argv[2] if len(sys.argv) > 2 else "cands.json"
 OUT = sys.argv[3] if len(sys.argv) > 3 else "deep.json"
 RHO = -0.08
+MAXDEV = 0.08
 SIMS = 10000
 
 d = json.load(open("data_af.json", encoding="utf-8"))
+try:
+    FIT = json.load(open("calibration.json", encoding="utf-8")).get("fit", {})
+except (OSError, ValueError):
+    FIT = {}
 c = json.load(open(CANDS, encoding="utf-8"))
 res = sorted(d["results"], key=lambda r: r["d"])
 stats = d.get("stats", {})
@@ -197,12 +204,26 @@ for x in c["loose"]:
         p_mkt, mkt_src = imp / (1.08 if player else 1.05), "Bet365 minus anslået margin"
 
     p_site = x["p"]
-    parts = [(p_site, 0.35), (p_dc, 0.30), (p_mkt, 0.35 if mkt_src == "Pinnacle" else 0.25)] if p_dc is not None \
-        else [(p_site, 0.6), (p_mkt, 0.4)]
-    parts = [(p, w) for p, w in parts if p is not None]
-    p_est = sum(p * w for p, w in parts) / sum(w for _, w in parts)
-    models = [p for p, _ in parts]
+    # Markedet som udgangspunkt (anker): Pinnacle uden margin er den bedste enkeltprognose i fodbold.
+    # Vores modeller må kun flytte estimatet en brøkdel af vejen væk fra markedet (MOVE), og højst MAXDEV.
+    # Uden skarp linje (hjørne-/spillerspil) stoler vi mindre på markedet, men stadig mest på det.
+    # Kalibrering fra walk-forward-testen (calibration.json): streaks og Dixon-Coles er for selvsikre
+    cs = (lambda v: min(0.97, max(0.03, FIT["streak"]["a"] + FIT["streak"]["b"] * v))) if FIT.get("streak") else (lambda v: v)
+    cd = (lambda v: min(0.97, max(0.03, FIT["dixon_coles"]["a"] + FIT["dixon_coles"]["b"] * v))) if FIT.get("dixon_coles") else (lambda v: v)
+    p_site_c = cs(p_site)
+    p_dc_c = cd(p_dc) if p_dc is not None else None
+    mods = [v for v in (p_site_c, p_dc_c) if v is not None]
+    p_mod = sum(mods) / len(mods)
+    if p_mkt is None:
+        p_est = p_mod * 0.8 + 0.5 * 0.2
+    else:
+        move = 0.30 if mkt_src == "Pinnacle" else 0.40
+        dev = max(-MAXDEV, min(MAXDEV, move * (p_mod - p_mkt)))
+        p_est = p_mkt + dev
+    models = mods + ([p_mkt] if p_mkt is not None else [])
     spread = max(models) - min(models)
+    # Pris mod skarp linje: Bet365-odds × Pinnacles sandsynlighed − 1 (> 0 = Bet365 betaler mere end fair)
+    sharp = (o * p_mkt - 1) if (o and mkt_src == "Pinnacle") else None
 
     best = (od.get("best") or {}).get(mk)
     m0 = (od.get("m0") or {}).get(mk)
@@ -237,7 +258,14 @@ for x in c["loose"]:
     if player:
         n_small = 1 if len(rows) < 5 else 0
     else:
-        n_small = sum(1 for s in x.get("comps", []) if not s.startswith("Indbyrdes") and re.search(r": (\d+)/(\d+)", s) and int(re.search(r": (\d+)/(\d+)", s).group(2)) < 6)
+        # lille stikprøve: under 8 af holdets seneste kampe eller under 4 hjemme-/udekampe (indbyrdes og modeller tæller ikke)
+        def small(s):
+            m = re.search(r": (\d+)/(\d+)", s)
+            if not m or s.startswith("Indbyrdes") or "model" in s.lower() or "Dommer" in s:
+                return False
+            n = int(m.group(2))
+            return n < 8 if "seneste" in s.split(":")[0] else n < 4
+        n_small = sum(1 for s in x.get("comps", []) if small(s))
     nobet = []
     if ev is None or ev < 0.03:
         nobet.append("EV under +3 %")
@@ -247,22 +275,24 @@ for x in c["loose"]:
         nobet.append("spiller under 70 min. i snit")
     if n_small:
         nobet.append("lille stikprøve")
+    if sharp is not None and sharp < -0.03:
+        nobet.append("Bet365 betaler under Pinnacles fair pris")
     out.append({**x, "stake": stake, "cat": cat, "avg_min": avg_min, "nobet": nobet,
                 "elo": {"h": round(elo[h]), "a": round(elo[a]), "diff": round(elo[h] + 65 - elo[a]), "nh": games[h], "na": games[a]},
                 "xg": {"h": fh, "a": fa}, "lam": [round(lam_h, 2), round(lam_a, 2)],
                 "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_mc": p_mc and round(p_mc, 3),
                 "p_mkt": p_mkt and round(p_mkt, 3), "mkt_src": mkt_src, "p_book": imp and round(imp, 3),
                 "p_est": round(p_est, 3), "spread": round(spread, 3), "ev": ev is not None and round(ev, 3) or ev,
-                "best": best, "ev_best": ev_best and round(ev_best, 3), "o0": m0, "nbook": od.get("n"),
+                "best": best, "ev_best": ev_best and round(ev_best, 3), "sharp": sharp and round(sharp, 3), "p_mod": round(p_mod, 3), "p_site_cal": round(p_site_c, 3), "o0": m0, "nbook": od.get("n"),
                 "q": round(q, 1)})
 
 out.sort(key=lambda z: -z["q"])
 if DAY == "all":
     # good.json: de bets, som siden må vise (alle sektioner). Samme krav som «Dagens 10».
-    good = {f"{z['fid']}|{z['mk']}": {"est": z["p_est"], "ev": z["ev"], "pm": z["p_mkt"], "pms": z["mkt_src"], "stake": z["stake"], "q": z["q"]}
-            for z in out if not z["nobet"] and z["p_est"] >= 0.65 and z["p_site"] >= 0.70}
+    good = {f"{z['fid']}|{z['mk']}": {"est": z["p_est"], "ev": z["ev"], "pm": z["p_mkt"], "pms": z["mkt_src"], "stake": z["stake"], "q": z["q"], "sharp": z["sharp"]}
+            for z in out if not z["nobet"] and z["p_est"] >= 0.60 and z["p_site"] >= 0.70}
     json.dump({"generated": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
-               "rules": "EV ≥ +3 %, estimeret ≥ 65 %, streak-model ≥ 70 %, odds ≥ 1,20, nok data, spillere ≥ 70 min.",
+               "rules": "Markedsforankret estimat ≥ 60 %, streak-model ≥ 70 %, EV ≥ +3 %, odds ≥ 1,20, Bet365 højst 3 % under Pinnacles fair pris, nok data, spillere ≥ 70 min.",
                "bets": good}, open("good.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"good.json: {len(good)} gode bets ud af {len(out)} kandidater")
 json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

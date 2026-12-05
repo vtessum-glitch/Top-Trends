@@ -382,6 +382,39 @@ def main():
 
     keep_pm = {str(fid) for t in soon_teams for fid in (teams_c.get(str(t), {}).get("ids") or [])[:6]}
     keep_ids = {fid for v in teams_c.values() for fid in v.get("ids", [])} | {m["id"] for v in h2h_c.values() for m in v["m"]}
+    # Oddshistorik til fremtidig backtest: gem Bet365- og Pinnacle-odds for kampe inden for 48 timer,
+    # kun når de har ændret sig siden sidste snapshot. Én gzip-fil pr. dag i oddshist/.
+    try:
+        import gzip
+        import hashlib
+        last = cache.get("ohlast", {})
+        os.makedirs("oddshist", exist_ok=True)
+        stamp = dt.datetime.now(dt.timezone.utc)
+        fx_by = {str(f["id"]): f for f in fixtures}
+        lines = []
+        for fid, v in odds.items():
+            f = fx_by.get(fid)
+            if not f:
+                continue
+            ko = dt.datetime.fromisoformat(f["d"].replace("Z", "+00:00"))
+            if not (stamp < ko < stamp + dt.timedelta(hours=48)):
+                continue
+            rec = {"b": v.get("m") or {}, "p": v.get("pin") or {}}
+            hsh = hashlib.md5(json.dumps(rec, sort_keys=True).encode()).hexdigest()[:12]
+            if last.get(fid) == hsh:
+                continue
+            last[fid] = hsh
+            lines.append(json.dumps({"t": stamp.isoformat(timespec="minutes"), "fid": int(fid), "ko": f["d"], "lg": f.get("lg"),
+                                     "m": f"{f.get('hn')} – {f.get('an')}", **rec}, ensure_ascii=False, separators=(",", ":")))
+        if lines:
+            with gzip.open(f"oddshist/{stamp.date().isoformat()}.jsonl.gz", "at", encoding="utf-8") as g:
+                g.write("\n".join(lines) + "\n")
+        ohlast = {k: v for k, v in last.items() if int(k) in want_ids}
+        print(f"Oddshistorik: {len(lines)} ændrede kampe gemt")
+    except Exception as ex:  # må aldrig stoppe datahentningen
+        ohlast = cache.get("ohlast", {})
+        print("Oddshistorik fejlede:", ex, file=sys.stderr)
+
     out = {
         "generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "source": "api-football",
@@ -395,7 +428,7 @@ def main():
         "errors": errors[:30], "calls": calls,
         "bet_names": bet_names,
         "cache": {"bet_names": bet_names, "players": pl_c, "teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c,
-                  "odds0": {k: v for k, v in odds0.items() if int(k) in want_ids}},
+                  "odds0": {k: v for k, v in odds0.items() if int(k) in want_ids}, "ohlast": ohlast},
     }
     with open("data_af.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

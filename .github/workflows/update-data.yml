@@ -13,6 +13,7 @@ on:
       - "scripts/log_picks.mjs"
       - "scripts/deep.py"
       - "scripts/tracker.py"
+      - "scripts/calib.py"
       - "scripts/cands.mjs"
       - ".github/workflows/update-data.yml"
       - ".github/trigger"
@@ -43,6 +44,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Kalibreringstest (walk-forward på afsluttede kampe)
+        run: python3 scripts/calib.py
+        continue-on-error: true
       - name: Dyb analyse (good.json – kun gode bets vises på siden)
         run: npm install --no-save --silent jsdom@24 && node scripts/cands.mjs . cands.json && python3 scripts/deep.py all cands.json deep_all.json
         continue-on-error: true
@@ -61,7 +65,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json; for f in data_af.json history.json good.json tracker.csv performance.json; do [ -f "$f" ] && git add "$f"; done; true
+          git add data.json; for f in data_af.json history.json good.json tracker.csv performance.json calibration.json; do [ -f "$f" ] && git add "$f"; done; [ -d oddshist ] && git add oddshist; true
           if git diff --cached --quiet; then echo "Ingen ændringer"; exit 0; fi
           git commit -m "Opdater kampdata"
           git pull --rebase origin main
