@@ -1135,7 +1135,7 @@ function card(x,i,full){
   const {fx,r}=x,g=goodOf(fx,r),o=oddFor(fx,r)||r.o;
   return `<article class="pick bc${full&&i===0?' first':''}"><div class="bc-h"><span class="bc-t">${full&&i===0?'<b class="top1">Dagens stærkeste</b> · ':''}kl. ${esc(fmtHM(fx.d))}${soon(fx.d)} · ${esc(fx.lg)}</span>${g?vbadge(g.ev):''}</div>
   <div class="tm" data-open="${fx.id}" role="link" tabindex="0">${esc(fx.hn)} – ${esc(fx.an)}</div><div class="mk">${esc(r.label)}</div>
-  ${kpiRow({p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake})}${topComp(r)}
+  ${kpiRow({p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake})}${topComp(r)}${h2Comp(r)}
   <div class="bc-f"><button class="mvbtn" type="button" data-open="${fx.id}">Se analyse →</button>${addBtn(fx,r)}</div>
   <details class="more"><summary>Flere detaljer</summary><p class="how">${esc(mdesc(fx,r))}</p>${mavg(x,r)}<div class="nums"><span>Score <b>${r.score}</b></span><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span>${valueTag(fx,r)}</div>${gline(fx,r)}
   ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}`:''}
@@ -1223,7 +1223,7 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
   const H=tstat(it.hh,fx.h,S),A=tstat(it.ah,fx.a,S),HH=tstat(it.hh.filter(m=>m.h===fx.h),fx.h,S),AA=tstat(it.ah.filter(m=>m.a===fx.a),fx.a,S);
   const m=fx.odds&&fx.odds.m||{},pin=fx.odds&&fx.odds.pin||{};
   const oddsRow=(lab,keys,names)=>{if(!keys.some(k=>m[k]))return '';const nv=novigJS(pin,keys)||novigJS(m,keys);return `<tr><td>${lab}</td>${keys.map((k,i)=>`<td><span class="on">${esc(names[i])}</span><b>${m[k]?dk(m[k].toFixed(2)):'–'}</b>${nv?`<span class="op">${pct(nv[i])}</span>`:''}</td>`).join('')}</tr>`};
-  const h2=it.h2.slice(0,6),others=good.slice(1,6).concat(PLAY.filter(x=>x.fx.id===fx.id&&(GOOD?!!GOOD.bets[`${fx.id}|${x.r.id}`]:x.pass)).map(x=>x.r));
+  const h23=it.h2.filter(m=>Date.parse(fx.d)-Date.parse(m.d)<=3*YEAR).slice(0,8),h2=h23.length?h23:it.h2.slice(0,6),others=good.slice(1,6).concat(PLAY.filter(x=>x.fx.id===fx.id&&(GOOD?!!GOOD.bets[`${fx.id}|${x.r.id}`]:x.pass)).map(x=>x.r));
   const pos=x=>x&&x.p?x.p:null,o=R?oddFor(fx,R):null;
   /* sammenligningsrække: hb = hjemme bedre når højere (1), lavere (-1) eller neutral (0) */
   const cmp=(lab,h,aw,hb,fmt)=>{if(h==null&&aw==null)return '';const hv=h||0,av=aw||0,tot=hv+av||1,w=Math.round(hv/tot*100),best=hb===0||hv===av?0:(hb>0?(hv>av?1:2):(hv<av?1:2));
@@ -1233,6 +1233,7 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
   const sup=R?R.comps.filter(c=>c.n>=4&&!c.model&&c.rate>=R.base+.1).sort((x,y)=>y.rate-x.rate).slice(0,3):[];
   const risk=d10&&d10.risk?d10.risk:R&&R.against.length?`${R.against.map(c=>c.label).join(', ')} peger imod.`:'Ingen kilder peger tydeligt imod.';
   const riskC=d10&&d10.risk||R&&R.against.length?'y':'g';
+  const RM=R&&MK.find(x=>x.id===R.id),hv=h2.map(x=>RM?evalRec(RM,x,S,{T:null},fx.h,fx.a):null),hk=hv.filter(v=>v===true).length,hn=hv.filter(v=>v!=null).length;
   const hw=h2.filter(x=>gfor(x,fx.h)>gag(x,fx.h)).length,hd=h2.filter(x=>x.hg===x.ag).length,hl=h2.length-hw-hd,hg=h2.length?h2.reduce((s,x)=>s+x.hg+x.ag,0)/h2.length:0;
   const SEC=[['ov','Overblik'],['bet','Bet'],['why','Hvorfor'],['form','Form'],['stats','Statistik'],['h2h','Indbyrdes'],['odds','Odds'],['abs','Fravær']];
   const strk=(hist,T)=>teamStreaks(hist,T,S).slice(0,3).map(x=>`<div class="srow"><div class="sl">${esc(x.lab)}</div><div class="sv">${sbar(x.k,x.n)}${x.st>=3?`<span class="tag">${x.st} i træk</span>`:''}</div></div>`).join('')||'<p class="muted">Ingen tydelige streaks.</p>';
@@ -1246,7 +1247,7 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
 
   <section class="mvsec bet" id="mv-bet"><h3>Bedste bet</h3>${R?`<div class="bc-h"><span class="mk">${esc(R.label)}</span>${vbadge(g&&g.ev)}</div>
     ${kpiRow({p:g?g.est:R.p,o,ev:g?g.ev:null,stake:g&&g.stake})}
-    <div class="tags"><span class="pill ${sc}">Statistik <b>${sl}</b> · ${R.support}/${R.valid} kilder</span>${d10?`<span class="pill">Dagens 10 <b>#${d10.rank}</b></span>`:''}${d10&&d10.conf?`<span class="pill">Tillid <b>${esc(d10.conf)}</b></span>`:''}</div>
+    <div class="tags"><span class="pill ${sc}">Statistik <b>${sl}</b> · ${R.support}/${R.valid} kilder</span>${RM&&hn?`<span class="pill ${hk/hn>=.6?'g':hk/hn>=.4?'y':'r'}">Indbyrdes <b>${hk}/${hn}</b></span>`:''}${d10?`<span class="pill">Dagens 10 <b>#${d10.rank}</b></span>`:''}${d10&&d10.conf?`<span class="pill">Tillid <b>${esc(d10.conf)}</b></span>`:''}</div>
     ${others.length?`<details class="more"><summary>Andre gode bets i kampen (${others.length})</summary><ul class="legs">${others.map(x=>{const gg=goodOf(fx,x),od=x.o||oddFor(fx,x);return `<li><span><b>${esc(x.label)}</b><br><span class="s">${pct(gg?gg.est:x.p)}${gg?' · værdi '+sgn(gg.ev):''}</span></span><span class="o">${od?dk(od.toFixed(2)):'–'}</span></li>`}).join('')}</ul></details>`:''}`
     :`<p class="nobet">Ingen gode bets i denne kamp.</p><p class="muted">Statistikken står herunder.</p>`}</section>
 
@@ -1269,8 +1270,9 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
     ${cmp('Holdt nullet',rt(H&&H.cs),rt(A&&A.cs),1,pc)}${cmp('Scorede ikke',rt(H&&H.fts),rt(A&&A.fts),-1,pc)}${cmp('Mål for hjemme/ude',av(HH&&HH.gf),av(AA&&AA.gf),1,n1)}${cmp('Mål imod hjemme/ude',av(HH&&HH.ga),av(AA&&AA.ga),-1,n1)}</div>
     <p class="muted">Grøn = bedst. Sidste to rækker: hjemmeholdet hjemme, udeholdet ude. Kilde: API-Football.</p></details></section>
 
-  ${h2.length?`<section class="mvsec" id="mv-h2h"><h3>Indbyrdes opgør</h3><div class="h2s"><div><b>${hw}</b><span>${esc(fx.hn)}</span></div><div><b>${hd}</b><span>Uafgjort</span></div><div><b>${hl}</b><span>${esc(fx.an)}</span></div><div><b>${dk(hg.toFixed(1))}</b><span>Mål i snit</span></div></div>
-    <ul class="h2l">${h2.map(x=>`<li><span class="muted">${esc(new Intl.DateTimeFormat('da-DK',{timeZone:TZ,month:'short',year:'2-digit'}).format(new Date(x.d)))}</span><span>${esc(x.hn)} – ${esc(x.an)}</span><span class="sc">${x.hg}-${x.ag}</span></li>`).join('')}</ul></section>`:''}
+  ${h2.length?`<section class="mvsec" id="mv-h2h"><h3>Indbyrdes opgør <span class="muted">· ${h23.length?'seneste 3 år':'ældre kampe'}</span></h3><div class="h2s"><div><b>${hw}</b><span>${esc(fx.hn)}</span></div><div><b>${hd}</b><span>Uafgjort</span></div><div><b>${hl}</b><span>${esc(fx.an)}</span></div><div><b>${dk(hg.toFixed(1))}</b><span>Mål i snit</span></div></div>
+    ${RM&&hn?`<div class="h2bet"><div><span class="muted">Bettet i indbyrdes</span><b>${esc(R.label)}</b></div>${sbar(hk,hn,hv.filter(v=>v!=null))}</div>`:''}
+    <ul class="h2l${RM&&hn?' wb':''}">${h2.map((x,ix)=>`<li><span class="muted">${esc(new Intl.DateTimeFormat('da-DK',{timeZone:TZ,month:'short',year:'2-digit'}).format(new Date(x.d)))}</span><span>${esc(x.hn)} – ${esc(x.an)}</span><span class="sc">${x.hg}-${x.ag}</span>${RM&&hn?`<span class="hk ${hv[ix]===true?'y':hv[ix]===false?'n':''}" title="${esc(R.label)}">${hv[ix]===true?'✓':hv[ix]===false?'✗':'–'}</span>`:''}</li>`).join('')}</ul></section>`:''}
 
   ${fx.odds&&fx.odds.m?`<section class="mvsec" id="mv-odds"><h3>Odds og værdi</h3>
     ${R&&o?`<div class="vbars">${vbar('Bet365 (odds '+dk(o.toFixed(2))+')',1/o)}${g&&g.pm!=null?vbar('Marked uden margin',g.pm):''}${g?vbar('Vores estimat',g.est,'g'):''}</div>${g&&g.sharp!=null?`<p class="muted">Mod Pinnacle: <b class="${g.sharp>=0?'tg':''}">${sgn(g.sharp)}</b></p>`:''}`:''}
@@ -1366,7 +1368,8 @@ function kpiRow(o){const t=[`<div class="kpi"><small>Chance</small><b>${pct(o.p)
   if(o.ev!=null)t.push(`<div class="kpi ${evC(o.ev)}"><small>Værdi</small><b>${sgn(o.ev)}</b></div>`);
   if(o.stake)t.push(`<div class="kpi"><small>Indsats</small><b>${dk(o.stake)} %</b></div>`);
   return `<div class="kpis">${t.join('')}</div>`}
-function topComp(r){const c=(r.comps||[]).filter(c=>c.n>=5&&!c.model).sort((a,b)=>b.rate-a.rate)[0];return c?`<div class="bc-r">${sbar(c.k,c.n,c.seq)}<span>${esc(c.label)}</span></div>`:''}
+function h2Comp(r){const c=(r.comps||[]).find(c=>c.key==='E');return c&&c.n>=3?`<div class="bc-r">${sbar(c.k,c.n,c.seq)}<span>Indbyrdes (seneste 3 år)</span></div>`:''}
+function topComp(r){const c=(r.comps||[]).filter(c=>c.n>=5&&!c.model&&c.key!=='E').sort((a,b)=>b.rate-a.rate)[0];return c?`<div class="bc-r">${sbar(c.k,c.n,c.seq)}<span>${esc(c.label)}</span></div>`:''}
 function strength(r){const s=r&&r.score||0;return s>=80?['Stærk','g']:s>=65?['God','g']:s>=50?['Middel','y']:['Svag','r']}
 function pdots(p){const n=Math.max(0,Math.min(10,Math.round(p*10)));return dots(Array.from({length:10},(_,i)=>i<n))}
 function plain(o){const p=o.p,ok=o.ok!==false,n=Math.round(p*10);
@@ -1448,6 +1451,11 @@ if(cfg.src==='fd')scanGH();
 }
 </script>
 <style id="v3">
+.h2bet{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--chip)}
+.h2bet>div{display:grid;gap:1px}.h2bet b{font-weight:600;font-size:14px;color:var(--acc2)}
+.h2l.wb li{grid-template-columns:auto minmax(0,1fr) auto 1.6em}
+.hk{text-align:center;font-weight:800;font-size:13px;color:var(--mute)}.hk.y{color:var(--pos)}.hk.n{color:var(--neg)}
+
 .ring{width:44px;height:44px;flex-basis:44px!important}.ring b{font:600 15px "Barlow Condensed",sans-serif!important;width:36px;height:36px}
 .frow{border-radius:14px}.frow .c .hr{font-size:12px}
 .combo .sum{gap:4px 14px}.combo .sum b{white-space:nowrap}
