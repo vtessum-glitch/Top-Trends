@@ -96,7 +96,7 @@ nav.tabs a{padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:
 nav.tabs a:hover{background:var(--chip)}
 @media(max-width:900px){nav.tabs{position:static}}
 </style>
-<nav class="tabs scroll"><div class="in"><a href="#top10">Pr. dag</a><a href="#spillere">Spillere</a><a href="#historik">Historik</a><a href="#kombi">Kombi</a><a href="#finder">Kampfinder</a><a href="#board">Trend-board</a><a href="#alle">Alle kampe</a><a href="#metode">Metode</a></div></nav>
+<nav class="tabs scroll"><div class="in"><a href="#dagens">Dagens 10</a><a href="#top10">Pr. dag</a><a href="#spillere">Spillere</a><a href="#historik">Historik</a><a href="#kombi">Kombi</a><a href="#finder">Kampfinder</a><a href="#board">Trend-board</a><a href="#alle">Alle kampe</a><a href="#metode">Metode</a></div></nav>
 
 <style>
 .sec h2{margin-bottom:6px}.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
@@ -136,6 +136,12 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 .empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:6px;background:var(--chip);color:var(--mute);white-space:nowrap}
 </style>
+<section class="band sec" id="dagens"><div class="wrap">
+  <h2>Dagens 10</h2>
+  <p class="lead">Ti håndplukkede spil til én dag, udvalgt af Claude efter en dyb gennemgang: statistikken her på siden, Bet365-odds og de seneste nyheder om opstillinger, skader og form. Hvert spil har en begrundelse og en risiko. Opdateres hver morgen inden kl. 8.</p>
+  <div id="d10meta" class="dck" style="margin:0 0 14px"></div>
+  <div class="cards" id="cD10"><div class="empty">Henter dagens analyse …</div></div>
+</div></section>
 <section class="band sec" id="top10"><div class="wrap">
   <h2>Bedste spil pr. dag</h2>
   <p class="lead">Vælg kravniveau og dag. Det stærkeste spil står øverst. Kun spil med <span id="ruleTxt">over 70 % sandsynlighed og Bet365-odds på mindst 1,20</span>, som også klarer de statistiske krav – derfor kan der være færre end 10.</p>
@@ -214,6 +220,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 </div></section>
 <a class="fab" id="fab" href="#kombi"></a>
 <style>
+.why{margin:10px 0 0;padding-left:18px;display:grid;gap:4px;font-size:15px;line-height:1.45}.why li::marker{color:var(--acc2)}
 .sectog{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px}
 .sectog svg{flex:0 0 26px;width:26px;height:26px;fill:none;stroke:var(--acc2);stroke-width:2;transition:transform .2s}
 .sectog[aria-expanded=false] svg{transform:rotate(-90deg)}
@@ -237,14 +244,14 @@ section.sec.folded h2{margin-bottom:0}
 }
 </style>
 <nav class="bnav" aria-label="Hurtigmenu">
+  <a href="#dagens" data-nav="dagens"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Dagens 10</a>
   <a href="#top10" data-nav="top10"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Pr. dag</a>
-  <a href="#spillere" data-nav="spillere"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Spillere</a>
   <a href="#kombi" data-nav="kombi"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2z"/><path d="M9 9h6M9 13h6"/></svg>Kombi</a>
   <a href="#historik" data-nav="historik"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Historik</a>
   <button type="button" id="moreBtn" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mere</button>
 </nav>
 <div class="sheet" id="sheet" hidden>
-  <a href="#alle">Alle kampe</a><a href="#board">Trend-board</a><a href="#finder">Kampfinder</a><a href="#setup">Indstillinger</a><a href="#metode">Metode</a><a href="#top10">Pr. dag</a>
+  <a href="#spillere">Spillere</a><a href="#alle">Alle kampe</a><a href="#board">Trend-board</a><a href="#finder">Kampfinder</a><a href="#setup">Indstillinger</a><a href="#metode">Metode</a>
 </div>
 
 <style>
@@ -966,6 +973,16 @@ $('#pflt').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if
 // ---------- hook til automatisk log (bruges af GitHub) ----------
 window.__TT={
   async scanAll(){cfg.max=500;cfg.days=3;cfg.cups=true;cfg.leagues=LEAGUES.map(l=>l[0]);await scanGH()},
+  /* Alle spil der klarer kravene i en tilstand, med komponenter og fakta til dyb analyse (bruges af den daglige analyse) */
+  cands(mode){const save=cfg.mode;cfg.mode=mode;
+    try{for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers();const out=[];
+      for(const a of ALL){const fx=a.it.fx;if(fx.miss&&fx.miss.length)continue;
+        for(const r of a.res.filter(r=>r.elig&&okVal(fx,r)))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(3),base:+r.base.toFixed(3),o:oddFor(fx,r),sc:r.score,
+          comps:r.comps.filter(c=>c.n).map(c=>`${c.label}: ${c.k}/${c.n}`),against:r.against.map(c=>c.label),
+          inj:(fx.inj||[]).filter(x=>x.y!=='Questionable').map(x=>(x.t===fx.h?fx.hn:fx.an)+': '+x.n+' ('+x.r+')'),ref:fx.ref||null,refK:fx.refS?+fx.refS.k.toFixed(2):null})}
+      for(const x of PLAY)if(x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player'});
+      return out}
+    finally{cfg.mode=save;for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers()}},
   picks(mode){const save=cfg.mode;cfg.mode=mode;
     try{for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers();const out=[];
       for(const a of ALL){const fx=a.it.fx,r=a.res.find(r=>r.elig&&okVal(fx,r));if(r)out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(4),o:oddFor(fx,r),sc:r.score,t:'team'})}
@@ -974,11 +991,26 @@ window.__TT={
     finally{cfg.mode=save;for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers()}}};
 // ---------- historik ----------
 const RAW_H='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/history.json';
-let HIST=null,hMode='std';
-async function loadHist(){HIST=(await getJSON(RAW_H))||(await getJSON('history.json'));drawHist()}
+const RAW_D10='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/dagens10.json';
+let D10=null;
+async function loadD10(){D10=(await getJSON(RAW_D10))||(await getJSON('dagens10.json'));drawD10()}
+function drawD10(){const el=$('#cD10');if(!el)return;
+  if(!D10||!D10.picks||!D10.picks.length){el.innerHTML=emptyMsg('Dagens analyse er ikke klar endnu. Den laves hver morgen inden kl. 8.');$('#d10meta').textContent='';return}
+  const dn=dayName(D10.day),st=e=>{const H=HIST&&HIST.entries&&HIST.entries[`d10|${e.fid}|${e.mk}`];return H&&H.status};
+  const done=D10.picks.filter(e=>['won','lost'].includes(st(e))),won=done.filter(e=>st(e)==='won').length;
+  const avgP=D10.picks.reduce((s,e)=>s+e.p,0)/D10.picks.length;
+  $('#d10meta').innerHTML=`<b>${esc(dn.n)} ${esc(dn.d)}</b> · analyseret ${esc(fmtNow(D10.generated))} · gns. sandsynlighed ${pct(avgP)}${done.length?` · indtil nu <b>${won} af ${done.length}</b> gået hjem`:''}<br><span style="color:var(--mute)">Kilder: ${esc(D10.data||'')}</span>${D10.note?`<br><span style="color:var(--mute)">${esc(D10.note)}</span>`:''}`;
+  el.innerHTML=D10.picks.map(e=>{const s=st(e),stTxt=s==='won'?'<span class="hr h4">✓ Gik hjem</span>':s==='lost'?'<span class="hr h1">✗ Tabt</span>':s==='void'?'<span class="tag">Annulleret</span>':'';
+    return `<article class="pick${e.rank===1?' first':''}">${e.rank===1?'<span class="crown">Dagens sikreste</span>':''}<div class="ph"><span class="rk">#${e.rank}</span><div class="when"><b>kl. ${esc(fmtHM(e.d))}</b><span>${esc(e.lg)}</span></div>${stTxt}</div>
+    <div class="tm">${esc(e.m)}</div><div class="mk">${esc(e.lab)}</div>
+    <div class="nums"><span>Sandsynlighed <b>${pct(e.p)}</b></span><span>Bet365 <b>${e.o?dk(e.o.toFixed(2)):'–'}</b></span><span>Fair odds <b>${fairOdds(e.p)}</b></span><span>Tillid <b>${esc(e.conf||'')}</b></span></div>
+    <ul class="why">${(e.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${e.risk?`<p class="warn" style="margin:8px 0 0"><b>Risiko:</b> ${esc(e.risk)}</p>`:''}</article>`}).join('')}
+
+let HIST=null,hMode='d10';
+async function loadHist(){HIST=(await getJSON(RAW_H))||(await getJSON('history.json'));drawHist();drawD10()}
 function drawHist(){
   const el=$('#cHist');if(!el)return;
-  $('#hflt').innerHTML=[['strict','Skrappest'],['std','Standard']].map(([k,l])=>`<button class="fb" type="button" data-hm="${k}" aria-pressed="${hMode===k}">${l}</button>`).join('');
+  $('#hflt').innerHTML=[['d10','Dagens 10'],['strict','Skrappest'],['std','Standard']].map(([k,l])=>`<button class="fb" type="button" data-hm="${k}" aria-pressed="${hMode===k}">${l}</button>`).join('');
   if(!HIST||!HIST.entries){el.innerHTML=emptyMsg('Historikken starter nu. Anbefalede spil gemmes ved hver opdatering og afgøres automatisk efter kampene.');return}
   const E=Object.values(HIST.entries).filter(e=>e.mode===hMode&&!e.withdrawn);
   const done=E.filter(e=>e.status==='won'||e.status==='lost'),won=done.filter(e=>e.status==='won');
@@ -996,7 +1028,7 @@ function drawHist(){
     <p class="warn" style="margin-top:10px">${Object.values(HIST.entries).filter(e=>e.mode===hMode&&e.withdrawn).length} spil blev anbefalet, men trukket igen før kampstart (fx pga. ændrede odds eller skader). De tæller ikke med. Sidst tjekket ${esc(fmtNow(Date.parse(HIST.updated)))}.</p>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hm]');if(b){hMode=b.dataset.hm;drawHist()}});
-loadHist();
+loadHist();loadD10();
 function card(x,i,full){
   const {fx,r}=x;
   return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}${soon(fx.d)}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div>
@@ -1075,7 +1107,7 @@ let aSort='p';
   document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const s=document.getElementById(a.getAttribute('href').slice(1));if(s&&s._open)s._open()},true);}
 {const sh=$('#sheet'),mb=$('#moreBtn');mb.addEventListener('click',()=>{sh.hidden=!sh.hidden;mb.setAttribute('aria-expanded',String(!sh.hidden))});
   sh.addEventListener('click',e=>{if(e.target.closest('a')){sh.hidden=true;mb.setAttribute('aria-expanded','false');if(e.target.closest('a').getAttribute('href')==='#setup')$('#setDet').open=true}});
-  const ids=['top10','spillere','historik','kombi','finder','board','alle','metode'],links=[...document.querySelectorAll('.bnav [data-nav]')];
+  const ids=['dagens','top10','spillere','historik','kombi','finder','board','alle','metode'],links=[...document.querySelectorAll('.bnav [data-nav]')];
   if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){const id=en.target.id;links.forEach(l=>l.setAttribute('aria-current',String(l.dataset.nav===id)));mb.setAttribute('aria-current',String(!links.some(l=>l.dataset.nav===id)))}},{rootMargin:'-40% 0px -55% 0px'});
     ids.forEach(i=>{const s=document.getElementById(i);if(s)io.observe(s)})}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){aSort=b.dataset.as;render()}});

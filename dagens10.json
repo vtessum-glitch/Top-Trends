@@ -1,0 +1,209 @@
+{
+ "generated": "2026-12-05T16:55:00+01:00",
+ "day": "2026-12-06",
+ "author": "Claude",
+ "data": "API-Football (hentet 5. dec. kl. 16.22) + nyheder om opstillinger fra bl.a. Tuttosport, DAZN, Comunio, Pianeta Milan og franske kampoptakter",
+ "note": "Udvalgt blandt 44 spil, der klarede mindst kravene for «Flere kampe». Ét spil pr. kamp (undtagen Milan–Parma), kun Bet365-odds, og kun hvor nyhederne ikke taler imod. Fravalgt: Schalke–Dortmund under 3,5 mål (Schalke tabte 1-8 sidste uge, derby).",
+ "picks": [
+  {
+   "rank": 1,
+   "fid": 1550221,
+   "mk": "u35",
+   "pid": null,
+   "t": "team",
+   "d": "2026-12-06T12:30:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "Genoa – Torino",
+   "lab": "Under 3,5 mål i kampen",
+   "p": 0.829,
+   "o": 1.22,
+   "conf": "Høj",
+   "why": [
+    "Genoa 9 af 10 og Torino 8 af 10 seneste kampe med højst 3 mål – Torino endda 6/6 på udebane.",
+    "Alle 5 indbyrdes opgør inden for 3 år endte med højst 3 mål, og målmodellen giver 8/10.",
+    "Torino har ikke vundet siden 23. oktober (4 nederlag og 1 uafgjort i de seneste 5) og skaber lidt."
+   ],
+   "risk": "Lav odds (1,22) – giver kun lidt, men er dagens sikreste."
+  },
+  {
+   "rank": 2,
+   "fid": 1552842,
+   "mk": "P22264sh",
+   "pid": 22264,
+   "t": "player",
+   "d": "2026-12-06T17:15:00+01:00",
+   "lg": "France: Ligue 1",
+   "m": "Rennes – Stade Brestois 29",
+   "lab": "L. Ajorque – 2+ skud",
+   "p": 0.863,
+   "o": 1.4,
+   "conf": "Middel-høj",
+   "why": [
+    "Ajorque står i alle de forventede startopstillinger for Brest.",
+    "Han har haft 2+ skud i 4 af sine seneste 6 kampe og spiller typisk 90 min.",
+    "Brest er nr. 4 og har vundet 4 af 5, mens Rennes er uden sejr i 5 – Brest kontrer, og Ajorque er deres målmand i feltet."
+   ],
+   "risk": "Modellen siger 86 %, men de seneste 6 kampe er kun 4/6 – realistisk nok tættere på 75 %. Udskiftes han tidligt, falder chancen."
+  },
+  {
+   "rank": 3,
+   "fid": 1575557,
+   "mk": "as",
+   "pid": null,
+   "t": "team",
+   "d": "2026-12-06T16:30:00+01:00",
+   "lg": "Portugal: Primeira Liga",
+   "m": "Estrela – GIL Vicente",
+   "lab": "GIL Vicente scorer (over 0,5)",
+   "p": 0.821,
+   "o": 1.3,
+   "conf": "Høj",
+   "why": [
+    "Estrela har lukket mål ind i 9 af 10 kampe og 7 af 8 hjemme.",
+    "Gil Vicente har scoret i 8 af 10 og 6 af 7 ude.",
+    "Gil Vicente har scoret i 5 af 6 indbyrdes opgør; målmodellen giver 8/10."
+   ],
+   "risk": "Ingen nyheder om opstillinger fundet – tjek startopstillingen ca. 1 time før."
+  },
+  {
+   "rank": 4,
+   "fid": 1593374,
+   "mk": "aco3.5",
+   "pid": null,
+   "t": "team",
+   "d": "2026-12-06T14:00:00+01:00",
+   "lg": "Greece: Super League 1",
+   "m": "Kalamata – Levadiakos",
+   "lab": "Levadiakos over 3,5 egne hjørnespark",
+   "p": 0.8,
+   "o": 1.67,
+   "conf": "Middel-høj",
+   "why": [
+    "Kalamata har givet modstanderen 4+ hjørnespark i alle 8 kampe med data, også 4/4 hjemme.",
+    "Levadiakos har selv taget 4+ hjørnespark i 7 af 10 og 4 af 5 ude.",
+    "God odds (1,67) i forhold til hvor ofte det sker."
+   ],
+   "risk": "Hjørnespark svinger meget, og der er få indbyrdes opgør at støtte sig til. Kun data fra holdenes egne kampe."
+  },
+  {
+   "rank": 5,
+   "fid": 1550217,
+   "mk": "P335056sh",
+   "pid": 335056,
+   "t": "player",
+   "d": "2026-12-06T20:45:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "AC Milan – Parma",
+   "lab": "Diego Moreira – 2+ skud",
+   "p": 0.796,
+   "o": 1.36,
+   "conf": "Middel-høj",
+   "why": [
+    "Diego Moreira starter i alle forventede opstillinger (Amorims Milan, højre side).",
+    "2+ skud i 4 af de seneste 6 kampe – heraf 2 skud på bare 45 min. én gang.",
+    "Milan har vundet 4 i træk og møder nr. 19 Parma, der har tabt 9 af 13 – Milan får meget bolden."
+   ],
+   "risk": "Hvis Amorim skifter til 3-4-2-1 med Moreira som wingback, kan han ende med færre afslutninger."
+  },
+  {
+   "rank": 6,
+   "fid": 1550223,
+   "mk": "1x",
+   "pid": null,
+   "t": "team",
+   "d": "2026-12-06T15:00:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "Lazio – Atalanta",
+   "lab": "Lazio taber ikke (1X)",
+   "p": 0.776,
+   "o": 1.28,
+   "conf": "Middel",
+   "why": [
+    "Lazio har ikke tabt i 10 af 10 seneste kampe og 8 af 8 hjemme.",
+    "Atalanta har ikke vundet i 7 af 10 og 5 af 8 på udebane.",
+    "5 af 7 indbyrdes opgør endte uden Atalanta-sejr."
+   ],
+   "risk": "Lav odds (1,28) og stort set ingen værdi – Lazio mangler bl.a. Marusic, Tavares og Taylor."
+  },
+  {
+   "rank": 7,
+   "fid": 1570475,
+   "mk": "u35",
+   "pid": null,
+   "t": "team",
+   "d": "2026-12-06T21:00:00+01:00",
+   "lg": "Spain: La Liga",
+   "m": "Atletico Madrid – Real Betis",
+   "lab": "Under 3,5 mål i kampen",
+   "p": 0.769,
+   "o": 1.67,
+   "conf": "Middel",
+   "why": [
+    "Atlético 9 af 10 og Betis 8 af 10 seneste kampe med højst 3 mål.",
+    "Alle Betis' seneste 5 ligakampe havde højst 3 mål.",
+    "Atlético mangler Lookman, Sørloth og Hjulmand, og begge hold spiller Champions/Europa i næste uge – rotation trækker ned i tempo."
+   ],
+   "risk": "Bet365 vurderer kun ca. 60 % (odds 1,67) – markedet tror på flere mål end vores data."
+  },
+  {
+   "rank": 8,
+   "fid": 1593373,
+   "mk": "x2",
+   "pid": null,
+   "t": "team",
+   "d": "2026-12-06T15:00:00+01:00",
+   "lg": "Greece: Super League 1",
+   "m": "Asteras Tripolis – Kifisia",
+   "lab": "Kifisia taber ikke (X2)",
+   "p": 0.747,
+   "o": 1.57,
+   "conf": "Middel",
+   "why": [
+    "Asteras har ikke vundet i 9 af 10 og 8 af 9 hjemme.",
+    "Kifisia har ikke tabt i 8 af 8 indbyrdes opgør inden for 3 år.",
+    "Kifisia har ikke tabt i 7 af 10 og 5 af 8 ude."
+   ],
+   "risk": "Ingen nyheder om opstillinger fundet. Græsk liga har meget uafgjort – det er dækket her."
+  },
+  {
+   "rank": 9,
+   "fid": 1550217,
+   "mk": "o25",
+   "pid": null,
+   "t": "team",
+   "d": "2026-12-06T20:45:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "AC Milan – Parma",
+   "lab": "Over 2,5 mål i kampen",
+   "p": 0.734,
+   "o": 1.53,
+   "conf": "Middel",
+   "why": [
+    "Parma 9 af 10 og Milan 7 af 10 seneste kampe med 3+ mål.",
+    "Parma har tabt de seneste 3, bl.a. 0-3 mod Frosinone, og lukker mange mål ind.",
+    "Milan har vundet 4 i træk og har Pulisic, Rabiot og Gonçalo Ramos klar."
+   ],
+   "risk": "Milan vandt senest kun 1-0 i Cagliari. Lukker Milan tidligt kampen ned, kan den ende 2-0."
+  },
+  {
+   "rank": 10,
+   "fid": 1561982,
+   "mk": "btts",
+   "pid": null,
+   "t": "team",
+   "d": "2026-12-06T17:00:00+01:00",
+   "lg": "Austria: Bundesliga",
+   "m": "Sturm Graz – Austria Vienna",
+   "lab": "Begge hold scorer: Ja",
+   "p": 0.716,
+   "o": 1.67,
+   "conf": "Middel",
+   "why": [
+    "Sturm har haft begge hold scorende i 8 af 10 og 6 af 8 hjemme.",
+    "Austria Wien 7 af 10 og 6 af 7 på udebane.",
+    "5 af 8 indbyrdes opgør endte med mål i begge ender."
+   ],
+   "risk": "Ikke tjekket mod nyheder (opstillinger, skader i østrigske medier). Det svageste af de 10."
+  }
+ ]
+}

@@ -127,6 +127,15 @@ def main():
             cur = json.load(f)
     except (OSError, ValueError):
         cur = None
+    # Dagens 10 (håndplukket af den daglige analyse) logges som egen tilstand og trækkes aldrig tilbage
+    try:
+        with open("dagens10.json", encoding="utf-8") as f:
+            d10 = json.load(f)
+    except (OSError, ValueError):
+        d10 = None
+    if d10 and d10.get("picks"):
+        cur = cur or {"t": now.isoformat(), "picks": {}}
+        cur["picks"]["d10"] = d10["picks"]
     if cur:
         seen = set()
         for mode, picks in cur["picks"].items():
@@ -142,6 +151,8 @@ def main():
                 e["last"] = cur["t"]
                 e["withdrawn"] = False
         for key, e in E.items():
+            if e.get("mode") == "d10":
+                continue
             if e["status"] == "open" and ts(e["d"]) > now and key not in seen:
                 e["withdrawn"] = True
 
