@@ -26,7 +26,7 @@ COUNTRIES = {"England", "Italy", "Spain", "Germany", "France", "Portugal", "Belg
              "Czech-Republic", "Poland", "Greece", "Norway", "Denmark", "Cyprus", "Switzerland", "Austria",
              "Hungary", "Scotland", "Croatia"}
 CUP = re.compile(r"cup|pokal|copa|coppa|coupe|taça|taca|beker|kupa|puchar|pohár|pokalen|kypello|kupok|kup$", re.I)
-YOUTH = re.compile(r"u1\d|u2\d|women|youth|primavera|reserve|ii$|futsal|super ?cup|supercopa|supercoppa|trophée|shield|community", re.I)
+YOUTH = re.compile(r"premier league cup|u1\d|u2\d|women|youth|primavera|reserve|ii$|futsal|super ?cup|supercopa|supercoppa|trophée|shield|community", re.I)
 OLD_STATUSES = {"FT", "AET", "PEN"}
 calls = 0
 _last = 0.0
@@ -264,6 +264,7 @@ def main():
 
     # Odds (Bet365, ellers første bookmaker), opdateres hver 2. time
     odds = {}
+    want_ids = {f["id"] for f in fixtures}
     for i in range(DAYS):
         day = (today + dt.timedelta(days=i)).isoformat()
         if day in odds_c and now - odds_c[day]["t"] < 2 * 3600:
@@ -275,6 +276,8 @@ def main():
                 j = get("odds", date=day, bookmaker=8, page=page)
                 total = (j.get("paging") or {}).get("total") or 1
                 for o in j.get("response", []):
+                    if o["fixture"]["id"] not in want_ids:
+                        continue
                     bm = (o.get("bookmakers") or [None])[0]
                     if not bm:
                         continue
