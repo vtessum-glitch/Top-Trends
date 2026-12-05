@@ -996,7 +996,7 @@ const RAW_D10='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/
 let D10=null;
 async function loadD10(){D10=(await getJSON(RAW_D10))||(await getJSON('dagens10.json'));drawD10()}
 function drawD10(){const el=$('#cD10');if(!el)return;
-  if(!D10||!D10.picks||!D10.picks.length){el.innerHTML=emptyMsg('Dagens analyse er ikke klar endnu. Den laves hver morgen inden kl. 8.');$('#d10meta').textContent='';$('#d10sum').innerHTML='';return}
+  if(!D10||!D10.picks||!D10.picks.length){el.innerHTML=emptyMsg(D10&&D10.picks?`Ingen bets klarede kravene i dag. ${D10.note||''}`:'Dagens analyse er ikke klar endnu. Den laves hver morgen inden kl. 8.');$('#d10meta').textContent='';$('#d10sum').innerHTML='';return}
   const dn=dayName(D10.day),st=e=>{const H=HIST&&HIST.entries&&HIST.entries[`d10|${e.fid}|${e.mk}`];return H&&H.status};
   const P=D10.picks,done=P.filter(e=>['won','lost'].includes(st(e))),won=done.filter(e=>st(e)==='won').length;
   const pe=e=>e.est!=null?e.est:e.p,avgP=P.reduce((s,e)=>s+pe(e),0)/P.length,sg=v=>(v>0?'+':'')+Math.round(v*100)+' %';
