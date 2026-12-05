@@ -284,6 +284,12 @@ section.sec.folded h2{margin-bottom:0}
 <div class="mrow2"><label>Odds<input class="inp" id="mdO" inputmode="decimal" required placeholder="1,80"></label><label>Indsats (kr)<input class="inp" id="mdS" inputmode="decimal" placeholder="50"></label></div>
 <label>Kampstart<input class="inp" id="mdD" type="datetime-local"></label>
 <div class="row" style="margin-top:12px"><button class="btn" value="ok" id="mdOk">Gem</button><button class="btn ghost" value="cancel" formnovalidate>Annullér</button></div></form></dialog>
+<dialog id="parDlg" class="mdlg"><form method="dialog" id="parForm"><h3>Kombi til mine spil</h3>
+<div id="pdLegs" class="pdlegs"></div>
+<button class="btn ghost" type="button" id="pdAdd" style="margin-top:8px;min-height:36px;font-size:14px">+ Tilføj ben</button>
+<div class="mrow2"><label>Samlet odds<input class="inp" id="pdO" inputmode="decimal" required placeholder="3,50"></label><label>Indsats (kr)<input class="inp" id="pdS" inputmode="decimal" placeholder="50"></label></div>
+<p class="warn" style="margin:6px 0 0">Samlet odds udfyldes ud fra benene – ret det til Bet365's odds, hvis de er anderledes.</p>
+<div class="row" style="margin-top:12px"><button class="btn" value="ok" id="pdOk">Gem kombi</button><button class="btn ghost" value="cancel" formnovalidate>Annullér</button></div></form></dialog>
 <nav class="bnav" aria-label="Hurtigmenu">
   <a href="#dagens" data-nav="dagens"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Dagens 10</a>
   <a href="#top10" data-nav="top10"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Pr. dag</a>
@@ -904,15 +910,16 @@ const saveMine=()=>{try{localStorage.setItem('tt_mine',JSON.stringify(MINE))}cat
 function mineBtn(fx,lab,mk,o){const k=fx.id+'|'+mk,on=MINE.some(x=>x.k===k);return `<button class="addb mineb" type="button" data-mine="${esc(k)}" data-mm="${esc(fx.m||fx.hn+' – '+fx.an)}" data-ml="${esc(lab)}" data-md="${esc(fx.d)}" data-mo="${o||''}" aria-pressed="${on}">${on?'✓ Mit spil':'+ Mit spil'}</button>`}
 function mineDlg(p){const d=$('#mineDlg');d.dataset.k=p.k||'';d.dataset.d=p.d||'';$('#mdM').value=p.m||'';$('#mdL').value=p.lab||'';$('#mdD').value=p.d?new Date(Date.parse(p.d)-new Date(p.d).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';$('#mdO').value=p.o?String(p.o).replace('.',','):'';$('#mdS').value=p.s||'';
   $('#mdM').readOnly=$('#mdL').readOnly=!!p.k;$('#mdT').textContent=p.k?'Gem som mit spil':'Tilføj eget spil';d.showModal?d.showModal():d.setAttribute('open','');setTimeout(()=>$(p.k?'#mdS':'#mdM').focus(),50)}
-function mineRes(x){if(x.status!=='open')return x.status;if(!x.k||!HIST||!HIST.entries)return 'open';const[f,mk]=x.k.split('|');for(const e of Object.values(HIST.entries))if(String(e.fid)===f&&e.mk===mk&&['won','lost','void'].includes(e.status))return e.status;return 'open'}
+function legRes(l){if(l.st&&l.st!=='open')return l.st;return l.k?mineRes({k:l.k,status:'open'}):'open'}
+function mineRes(x){if(x.status!=='open')return x.status;if(x.type==='parlay'){const r=x.legs.map(legRes);return r.includes('lost')?'lost':r.every(v=>v==='won'||v==='void')?(r.every(v=>v==='void')?'void':'won'):'open'}if(!x.k||!HIST||!HIST.entries)return 'open';const[f,mk]=x.k.split('|');for(const e of Object.values(HIST.entries))if(String(e.fid)===f&&e.mk===mk&&['won','lost','void'].includes(e.status))return e.status;return 'open'}
 function mineHTML(){const L=MINE.slice().sort((a,b)=>Date.parse(b.d||b.t)-Date.parse(a.d||a.t)),R2=L.map(x=>({...x,st:mineRes(x)})),done=R2.filter(x=>x.st==='won'||x.st==='lost'),w=done.filter(x=>x.st==='won').length,
   ind=done.reduce((t,x)=>t+(+x.s||0),0),ret=done.reduce((t,x)=>t+(x.st==='won'?(+x.s||0)*x.o:0),0)+R2.filter(x=>x.st==='void').reduce((t,x)=>t+(+x.s||0),0)*0;
   const pr=done.reduce((t,x)=>t+(x.st==='won'?(+x.s||0)*(x.o-1):-(+x.s||0)),0);
-  return `<div class="minew"><div class="minehd"><h3 class="hh" style="margin:0">Mine spil på denne enhed</h3><button class="btn" type="button" id="mineAdd">+ Tilføj eget spil</button></div>
+  return `<div class="minew"><div class="minehd"><h3 class="hh" style="margin:0">Mine spil på denne enhed</h3><span class="row" style="margin:0;gap:8px"><button class="btn" type="button" id="mineAdd">+ Eget spil</button><button class="btn ghost" type="button" id="mineAddPar">+ Kombi</button></span></div>
   ${done.length?`<div class="kv"><div><span>Afgjort</span><b>${done.length}</b></div><div><span>Vundet</span><b class="tg">${w}</b></div><div><span>Træf</span><b>${pct(w/done.length)}</b></div><div><span>Indsat</span><b>${dk(ind.toFixed(0))} kr</b></div><div><span>Resultat</span><b style="color:${pr>=0?'var(--pos)':'var(--neg)'}">${pr>=0?'+':''}${dk(pr.toFixed(0))} kr</b></div></div>`:''}
-  ${R2.length?`<ul class="legs">${R2.map(x=>`<li><span><b>${esc(x.lab)}</b><br><span class="s">${esc(x.m)}${x.d?' · '+esc(fmtT(x.d)):''} · odds ${dk((+x.o).toFixed(2))}${x.s?' · '+dk(x.s)+' kr':''}${x.k?' · fra siden':''}</span>
+  ${R2.length?`<ul class="legs">${R2.map(x=>`<li><span>${x.type==='parlay'?`<b>${esc(x.m)} · odds ${dk((+x.o).toFixed(2))}</b>${x.s?` <span class="s">· ${dk(x.s)} kr</span>`:''}<span class="plegs">${x.legs.map(l=>{const r=legRes(l);return `<span class="pleg"><i class="${r==='won'?'tg':r==='lost'?'tr':''}">${r==='won'?'✓':r==='lost'?'✗':r==='void'?'–':'•'}</i>${esc(l.lab)} <span class="s">${esc(l.m)}${l.o?' · '+dk((+l.o).toFixed(2)):''}</span></span>`}).join('')}</span>`:`<b>${esc(x.lab)}</b><br><span class="s">${esc(x.m)}${x.d?' · '+esc(fmtT(x.d)):''} · odds ${dk((+x.o).toFixed(2))}${x.s?' · '+dk(x.s)+' kr':''}${x.k?' · fra siden':''}</span>`}
     ${x.st==='open'?`<span class="mact"><button type="button" data-mset="won" data-mid="${x.id}">✓ Vundet</button><button type="button" data-mset="lost" data-mid="${x.id}">✗ Tabt</button><button type="button" data-mdel="${x.id}">Slet</button></span>`:x.status!=='open'?`<span class="mact"><button type="button" data-mset="open" data-mid="${x.id}">Fortryd</button></span>`:''}</span>
-    <span class="o" style="color:${x.st==='won'?'var(--pos)':x.st==='lost'?'var(--neg)':'var(--mute)'}">${x.st==='won'?'✓ Vundet':x.st==='lost'?'✗ Tabt':x.st==='void'?'Void':'Afventer'}${x.st==='won'&&x.s?`<br><span class="s">+${dk(((+x.s)*(x.o-1)).toFixed(0))} kr</span>`:''}</span></li>`).join('')}</ul>`:emptyMsg('Ingen egne spil endnu. Tryk «+ Mit spil» på et bet, eller «+ Tilføj eget spil».')}
+    <span class="o" style="color:${x.st==='won'?'var(--pos)':x.st==='lost'?'var(--neg)':'var(--mute)'}">${x.st==='won'?'✓ Vundet':x.st==='lost'?'✗ Tabt':x.st==='void'?'Void':'Afventer'}${x.st==='won'&&x.s?`<br><span class="s">+${dk(((+x.s)*(x.o-1)).toFixed(0))} kr</span>`:''}</span></li>`).join('')}</ul>`:emptyMsg('Ingen egne spil endnu. Tryk «+ Mit spil» på et bet, «+ Eget spil» eller «+ Kombi». En kombi fra Kombi-byggeren gemmes med «Gem som mit spil».')}
   <p class="warn">Gemmes kun i denne browser. Spil fra siden afgøres automatisk; egne spil markerer du selv.</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mine]');if(b){e.preventDefault();e.stopPropagation();const k=b.dataset.mine,i=MINE.findIndex(x=>x.k===k);
     if(i>=0){if(confirm('Fjern fra mine spil?')){MINE.splice(i,1);saveMine();syncMine()}return}
@@ -920,6 +927,23 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mine]');if
   if(e.target.id==='mineAdd'){mineDlg({});return}
   const st=e.target.closest('[data-mset]');if(st){const x=MINE.find(x=>x.id===st.dataset.mid);if(x){x.status=st.dataset.mset;saveMine();syncMine()}return}
   const dl=e.target.closest('[data-mdel]');if(dl){if(confirm('Slet spillet?')){MINE=MINE.filter(x=>x.id!==dl.dataset.mdel);saveMine();syncMine()}return}},true);
+/* Kombier (parlays) i mine spil: ben fra siden afgøres automatisk; et tabt ben = tabt kombi */
+function legRow(l,i){return `<div class="pdl" data-i="${i}"><div class="pdlh"><b>Ben ${i+1}</b>${l.k?'<span class="muted">fra siden</span>':''}<button type="button" class="pdx" data-pdx="${i}" aria-label="Fjern ben">✕</button></div>
+  <input class="inp pm" placeholder="Kamp" value="${esc(l.m||'')}"${l.k?' readonly':''} required><input class="inp pl" placeholder="Spil" value="${esc(l.lab||'')}"${l.k?' readonly':''} required><input class="inp po" inputmode="decimal" placeholder="Odds" value="${l.o?String(l.o).replace('.',','):''}"></div>`}
+let PLEGS=[];
+function parDlg(legs){PLEGS=legs.map(l=>({...l}));drawPar();$('#pdS').value='';$('#parDlg').showModal?$('#parDlg').showModal():$('#parDlg').setAttribute('open','')}
+function readPar(){document.querySelectorAll('#pdLegs .pdl').forEach(r=>{const i=+r.dataset.i,l=PLEGS[i];if(!l)return;l.m=r.querySelector('.pm').value.trim();l.lab=r.querySelector('.pl').value.trim();const o=parseFloat(r.querySelector('.po').value.replace(',','.'));l.o=o>1?o:null})}
+function drawPar(){$('#pdLegs').innerHTML=PLEGS.map(legRow).join('');const t=PLEGS.every(l=>l.o)&&PLEGS.length?PLEGS.reduce((a,l)=>a*l.o,1):null;if(t)$('#pdO').value=dk(t.toFixed(2))}
+document.addEventListener('input',e=>{if(e.target.closest('#pdLegs')&&e.target.classList.contains('po')){readPar();const t=PLEGS.every(l=>l.o)&&PLEGS.length?PLEGS.reduce((a,l)=>a*l.o,1):null;if(t)$('#pdO').value=dk(t.toFixed(2))}});
+document.addEventListener('click',e=>{
+  if(e.target.id==='pdAdd'){readPar();PLEGS.push({});drawPar();return}
+  const x=e.target.closest('[data-pdx]');if(x){readPar();PLEGS.splice(+x.dataset.pdx,1);drawPar();return}
+  if(e.target.id==='mineAddPar'){parDlg([{},{}]);return}
+  if(e.target.id==='slipMine'){const legs=SLIP.map(l=>LEGS.get(l.k)||l).map(l=>({k:String(l.k).replace(':','|'),m:l.m,lab:l.lab,o:l.o,d:l.d}));if(legs.length)parDlg(legs);return}},true);
+document.addEventListener('submit',e=>{if(e.target.id!=='parForm')return;const btn=e.submitter;if(!btn||btn.value!=='ok')return;readPar();
+  const legs=PLEGS.filter(l=>l.m&&l.lab),o=parseFloat(String($('#pdO').value).replace(',','.')),sk=parseFloat(String($('#pdS').value).replace(',','.'));
+  if(legs.length<2){e.preventDefault();alert('En kombi skal have mindst 2 ben.');return}if(!(o>1)){e.preventDefault();alert('Skriv den samlede odds, fx 3,50');return}
+  const ds=legs.map(l=>l.d).filter(Boolean).sort();MINE.push({id:'p'+Date.now(),type:'parlay',legs,m:`${legs.length}-dobbelt`,lab:legs.map(l=>l.lab).join(' + '),o,s:isFinite(sk)?sk:null,d:ds.length?ds[ds.length-1]:null,t:new Date().toISOString(),status:'open'});saveMine();setTimeout(syncMine,0)});
 function syncMine(){document.querySelectorAll('[data-mine]').forEach(b=>{const on=MINE.some(x=>x.k===b.dataset.mine);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ Mit spil':'+ Mit spil'});if(typeof drawHist==='function'&&hMode==='mine')drawHist()}
 document.addEventListener('submit',e=>{if(e.target.id!=='mineForm')return;const btn=e.submitter;if(!btn||btn.value!=='ok')return;
   const o=parseFloat(String($('#mdO').value).replace(',','.')),sk=parseFloat(String($('#mdS').value).replace(',','.'));if(!(o>1)){e.preventDefault();alert('Skriv odds, fx 1,80');return}
@@ -934,7 +958,7 @@ function comboHTML(title,legs,sub,slip){
   <ul class="legs">${legs.map(l=>`<li><span><b>${esc(l.lab)}</b><br><span class="s">${esc(l.m)} · ${esc(fmtT(l.d))} · ${pct(l.p)}</span></span><span class="o">${l.o?dk(l.o.toFixed(2)):dk(l.fair.toFixed(2))+'<span class="s" style="font:400 11px Barlow"> fair</span>'}${slip?`<br><button type="button" data-rm="${esc(l.k)}">Fjern</button>`:''}</span></li>`).join('')}</ul>
   ${s.ev!=null&&s.ev>.5?'<p class="warn" style="margin:0;color:var(--acc2)">Meget høj værdi betyder oftere, at modellen overvurderer benene, end at bookmakeren tager fejl. Tjek hvert ben.</p>':''}
   <div class="sum"><span>Samlet odds <b>${dk(s.o.toFixed(2))}</b>${s.all?'':' <span class="s">(delvis fair odds)</span>'}</span><span>Sandsynlighed <b>${pct(s.p)}</b></span>${s.ev!=null?`<span>Værdi <b style="color:${evc}">${s.ev>=0?'+':''}${Math.round(s.ev*100)} %</b></span>`:''}</div>
-  ${slip?`<div class="row" style="margin:0"><button class="btn ghost" type="button" id="cpSlip">Kopiér kombi</button><button class="btn ghost" type="button" id="clrSlip">Ryd</button></div>`:`<div class="row" style="margin:0"><button class="btn ghost" type="button" data-take="${esc(legs.map(l=>l.k).join(','))}">Brug som min kombi</button></div>`}</article>`}
+  ${slip?`<div class="row" style="margin:0"><button class="btn" type="button" id="slipMine">Gem som mit spil</button><button class="btn ghost" type="button" id="cpSlip">Kopiér kombi</button><button class="btn ghost" type="button" id="clrSlip">Ryd</button></div>`:`<div class="row" style="margin:0"><button class="btn ghost" type="button" data-take="${esc(legs.map(l=>l.k).join(','))}">Brug som min kombi</button></div>`}</article>`}
 let LEGS=new Map();
 function drawKombi(){
   LEGS=new Map();const cands=[];
@@ -1779,6 +1803,12 @@ details.concl[open]{padding-bottom:14px}
 .minew{display:grid;gap:12px;margin-bottom:18px}.minehd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.minehd .btn{min-height:38px;padding:6px 14px;border-radius:999px;font-size:14px}
 .mact{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mact button{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink)}
 .mact button[data-mset=won]{color:var(--pos)}.mact button[data-mset=lost]{color:var(--neg)}.mact button[data-mdel],.mact button[data-mset=open]{color:var(--mute)}
+</style>
+<style id="v7">
+.pdlegs{display:grid;gap:10px;max-height:46vh;overflow:auto}.pdl{display:grid;gap:6px;padding:10px;border-radius:12px;background:var(--chip)}
+.pdlh{display:flex;align-items:center;gap:8px;font-size:13px}.pdlh .pdx{all:unset;cursor:pointer;margin-left:auto;color:var(--mute);padding:2px 8px}
+.pdl .inp{min-height:38px;font-size:15px}
+.plegs{display:grid;gap:3px;margin-top:6px}.pleg{font-size:13px;display:grid;grid-template-columns:14px 1fr;column-gap:4px;line-height:1.3}.pleg>.s{grid-column:2;display:block}.pleg i{font-style:normal;font-weight:800;width:12px;color:var(--mute)}.pleg i.tg{color:var(--pos)}.pleg i.tr{color:var(--neg)}
 </style>
 </body>
 </html>
