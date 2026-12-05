@@ -344,6 +344,8 @@ def parse_odds(bets):
                 key = name[0] + ("co" if mm.group(1) == "over" else "cu") + mm.group(2)
             elif name in ("cards over/under", "cards over under") and mm:
                 key = ("ko" if mm.group(1) == "over" else "ku") + mm.group(2)
+            elif name in ("total - home", "total - away") and mm and mm.group(1) == "over" and mm.group(2) in ("0.5", "1.5"):
+                key = ("h" if name.endswith("home") else "a") + ("s" if mm.group(2) == "0.5" else "15")
             elif name == "match winner":
                 key = {"home": "w1", "draw": "wx", "away": "w2"}.get(lab)
             if key and key not in m:
