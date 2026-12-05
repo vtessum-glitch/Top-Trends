@@ -302,10 +302,10 @@ out.sort(key=lambda z: -z["q"])
 if DAY == "all":
     # To adskilte strategier (docs/strategier.md):
     #  VALUE: EV ≥ +3 % ved Bet365, estimat ≥ 50 %, EV stadig ≥ 0 når estimatet sænkes med usikkerheden, datagrundlag mindst «God».
-    #  HIGH PROBABILITY: estimat ≥ 80 %, odds ≥ 1,20, estimat minus usikkerhed ≥ 75 %, datagrundlag mindst «God». EV vises, også når den er negativ.
+    #  HIGH PROBABILITY: estimat ≥ 75 %, odds ≥ 1,20, estimat minus usikkerhed ≥ 70 %, datagrundlag mindst «God». EV vises, også når den er negativ.
     #  Fælles hårde regler: odds ≥ 1,20, nok kampe, spillere ≥ 70 min. Pinnacle-reglen gælder kun Value.
     #  Højst 10 pr. dag pr. kategori, ét bet pr. kamp pr. kategori. Ingen opfyldning.
-    MAXDAY, VAL_EV, VAL_P, HP_P, HP_LOW = 10, 0.03, 0.50, 0.80, 0.75
+    MAXDAY, VAL_EV, VAL_P, HP_P, HP_LOW = 10, 0.03, 0.50, 0.75, 0.70  # HP sænket fra 80 % til 75 % efter Viktors valg 5. dec.
     def dkey(z): return _dt.datetime.fromisoformat(z["d"].replace("Z", "+00:00")).astimezone(_dt.timezone(_dt.timedelta(hours=1))).date().isoformat()
     def qual_val(z):
         hard = [n for n in z["nobet"] if n != "EV under +3 %"]
@@ -342,7 +342,7 @@ if DAY == "all":
                 e["q"] = max(e["q"], round(sc_, 1))
     perday = {cat_: {d_: len(L) for d_, L in days.items()} for cat_, days in picked.items()}
     json.dump({"generated": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
-               "rules": {"value": "EV ≥ +3 % ved Bet365, estimat ≥ 50 %, EV ≥ 0 også når estimatet sænkes med halv usikkerhed, datagrundlag mindst God, Bet365 højst 3 % under Pinnacle", "hp": "Estimat ≥ 80 %, odds ≥ 1,20 (helst 1,30+), estimat minus usikkerhed ≥ 75 %, datagrundlag mindst God, modeller højst 15 point uenige", "fælles": "odds ≥ 1,20, nok kampe, spillere ≥ 70 min, højst 10 pr. dag pr. kategori, ét pr. kamp"},
+               "rules": {"value": "EV ≥ +3 % ved Bet365, estimat ≥ 50 %, EV ≥ 0 også når estimatet sænkes med halv usikkerhed, datagrundlag mindst God, Bet365 højst 3 % under Pinnacle", "hp": "Estimat ≥ 75 %, odds ≥ 1,20 (helst 1,30+), estimat minus usikkerhed ≥ 70 %, datagrundlag mindst God, modeller højst 15 point uenige", "fælles": "odds ≥ 1,20, nok kampe, spillere ≥ 70 min, højst 10 pr. dag pr. kategori, ét pr. kamp"},
                "perday": {k: len(v) for k, v in perday.items()},
                "bets": good}, open("good.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"good.json: {len(good)} bets ud af {len(out)} kandidater · pr. dag {perday}")

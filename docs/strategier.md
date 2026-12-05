@@ -31,9 +31,9 @@ Indført 5. dec. 2026. Reglerne ligger i `scripts/deep.py`. Resultatet skrives t
 - Rangering: EV (loft 15 %), sandsynlighed, datastyrke og enighed mellem modeller. Der trækkes fra for kilder, der peger imod. En meget høj EV på svagt grundlag kommer derfor ikke automatisk øverst.
 
 ## HIGH PROBABILITY BETS
-- Estimat ≥ 80 %.
+- Estimat ≥ 75 % (sænket fra 80 % den 5. dec. 2026 efter Viktors valg, fordi 80 % gav 0 bets).
 - Odds ≥ 1,20 (1,30+ giver bonus i rangeringen).
-- Estimat minus usikkerhed ≥ 75 %.
+- Estimat minus usikkerhed ≥ 70 %.
 - Datastyrke mindst «God».
 - Modellerne må højst være 15 point uenige.
 - EV vises altid, også når den er negativ. Er EV negativ, står der også: "Du betaler for sikkerheden".
