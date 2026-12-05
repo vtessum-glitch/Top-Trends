@@ -1,5 +1,5 @@
 {
- "genereret": "2026-12-05T22:50:31+01:00",
+ "genereret": "2026-12-05T23:24:06+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
@@ -224,27 +224,27 @@
    "navn": "Standard",
    "samlet": {
     "bets": 3,
-    "afgjort": 2,
-    "vundet": 0,
+    "afgjort": 3,
+    "vundet": 1,
     "tabt": 2,
     "annulleret": 0,
-    "afventer": 1,
-    "hitrate": 0.0,
-    "units": -2.0,
-    "roi": -1.0,
-    "snitodds": 1.61
+    "afventer": 0,
+    "hitrate": 0.333,
+    "units": -1.5,
+    "roi": -0.5,
+    "snitodds": 1.58
    },
    "spillerbets": {
     "bets": 1,
-    "afgjort": 0,
-    "vundet": 0,
+    "afgjort": 1,
+    "vundet": 1,
     "tabt": 0,
     "annulleret": 0,
-    "afventer": 1,
-    "hitrate": null,
-    "units": 0,
-    "roi": null,
-    "snitodds": null
+    "afventer": 0,
+    "hitrate": 1.0,
+    "units": 0.5,
+    "roi": 0.5,
+    "snitodds": 1.5
    },
    "holdbets": {
     "bets": 2,
@@ -297,15 +297,15 @@
     },
     "Spiller: skud": {
      "bets": 1,
-     "afgjort": 0,
-     "vundet": 0,
+     "afgjort": 1,
+     "vundet": 1,
      "tabt": 0,
      "annulleret": 0,
-     "afventer": 1,
-     "hitrate": null,
-     "units": 0,
-     "roi": null,
-     "snitodds": null
+     "afventer": 0,
+     "hitrate": 1.0,
+     "units": 0.5,
+     "roi": 0.5,
+     "snitodds": 1.5
     }
    }
   },
