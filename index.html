@@ -223,6 +223,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 <style>
 .mview{position:fixed;inset:0;z-index:40;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 0 calc(90px + env(safe-area-inset-bottom))}
 .mview[hidden]{display:none}
+#mvBody{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 .mvtop{position:sticky;top:-12px;z-index:2;display:flex;align-items:center;gap:10px;padding:10px 0;background:var(--bg)}
 .mvback{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-weight:600}
 .mvback:focus-visible{outline:2px solid var(--acc)}
@@ -1024,7 +1025,7 @@ function drawD10(){const el=$('#cD10');if(!el)return;
   const P=D10.picks,done=P.filter(e=>['won','lost'].includes(st(e))),won=done.filter(e=>st(e)==='won').length;
   const pe=e=>e.est!=null?e.est:e.p,avgP=P.reduce((s,e)=>s+pe(e),0)/P.length,sg=v=>(v>0?'+':'')+Math.round(v*100)+' %';
   $('#d10meta').innerHTML=`<b>${esc(dn.n)} ${esc(dn.d)}</b> · analyseret ${esc(fmtNow(D10.generated))} · ${P.length} spil · gns. estimeret sandsynlighed ${pct(avgP)}${done.length?` · indtil nu <b>${won} af ${done.length}</b> gået hjem`:''}<br><span style="color:var(--mute)">Kilder: ${esc(D10.data||'')}</span>${D10.note?`<br><span style="color:var(--mute)">${esc(D10.note)}</span>`:''}`;
-  const S=D10.summary,byR=r=>P.find(e=>e.rank===r),lnk=(t,r)=>{const e=byR(r);return e?`<li><span><b>${t}</b><br><span class="s">#${e.rank} ${esc(e.m)} · ${esc(e.lab)} · odds ${e.o?dk(e.o.toFixed(2)):'–'}${e.ev!=null?' · EV '+sg(e.ev):''}</span></span></li>`:''};
+  const S=D10.summary,byR=r=>P.find(e=>e.rank===r),lnk=(t,r)=>{const e=byR(r);return e?`<li data-open="${e.fid}" role="link" tabindex="0" style="cursor:pointer"><span><b>${t}</b><br><span class="s">#${e.rank} ${esc(e.m)} · ${esc(e.lab)} · odds ${e.o?dk(e.o.toFixed(2)):'–'}${e.ev!=null?' · EV '+sg(e.ev):''}</span></span><span class="o" aria-hidden="true">›</span></li>`:''};
   $('#d10sum').innerHTML=S?`<article class="combo"><h3>Konklusion</h3><ul class="legs">${(S.top3||[]).map((r,i)=>lnk(`Top ${i+1}`,r)).join('')}${lnk('Højeste sandsynlighed',S.maxp)}${lnk('Højeste forventede værdi',S.maxev)}${lnk('Bedste over/under',S.ou)}${lnk('Bedste Asian Handicap',S.ah)}${lnk('Bedste begge hold scorer',S.btts)}${lnk('Mest interessante value-bet',S.value)}</ul>${S.learn?`<p class="warn" style="margin:8px 0 0"><b>Vigtigste læring/risiko:</b> ${esc(S.learn)}</p>`:''}${S.text?`<p class="warn" style="margin:8px 0 0">${esc(S.text)}</p>`:''}</article>`:'';
   el.innerHTML=P.map(e=>{const s=st(e),stTxt=s==='won'?'<span class="hr h4">✓ Gik hjem</span>':s==='lost'?'<span class="hr h1">✗ Tabt</span>':s==='void'?'<span class="tag">Annulleret</span>':'';
     const M=e.mod||{};
@@ -1196,6 +1197,7 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
   <section class="mvsec"><h3>Fravær og dommer</h3>${absent(fx)||'<p class="warn">Ingen oplysninger.</p>'}</section>`;
 }
 function syncMatch(){const mt=location.hash.match(/^#kamp-(\d+)/),v=$('#mview');
+  if(mt&&!(ALL&&ALL.length)){$('#mvBody').innerHTML=`<div class="mvtop"><button class="mvback" type="button" data-close>← Tilbage</button></div><div class="empty">Henter kampdata … kampsiden åbner af sig selv om et øjeblik.</div>`;v.hidden=false;document.body.classList.add('mvopen');return}
   if(mt&&ALL&&ALL.length){renderMatch(mt[1]);v.hidden=false;document.body.classList.add('mvopen');v.scrollTop=0;const b=$('#mvBody .mvback');if(b)b.focus({preventScroll:true})}
   else if(!v.hidden){v.hidden=true;document.body.classList.remove('mvopen')}}
 window.addEventListener('hashchange',syncMatch);
@@ -1342,7 +1344,7 @@ $('#chk').addEventListener('click',check);
 $('#clr').addEventListener('click',()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('fa_')&&k!=='fa_cfg').forEach(k=>localStorage.removeItem(k))}catch(e){}state=null;location.reload()});
 if(state&&(state.src||'af')!==cfg.src)state=null;
 $('#setDet').open=cfg.src==='fd'?false:!cfg.key;
-if(state)render();
+try{if(state)render()}catch(e){console.error('Gemte data kunne ikke vises – henter forfra',e);state=null;try{localStorage.removeItem('fa_last')}catch(_){}}
 if(cfg.src==='fd')scanGH();
 }
 </script>
