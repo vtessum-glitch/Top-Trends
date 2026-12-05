@@ -95,7 +95,7 @@ nav.tabs a{padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:
 nav.tabs a:hover{background:var(--chip)}
 @media(max-width:900px){nav.tabs{position:static}}
 </style>
-<nav class="tabs scroll"><div class="in"><a href="#top10">Pr. dag</a><a href="#board">Trend-board</a><a href="#alle">Alle kampe</a><a href="#metode">Metode</a></div></nav>
+<nav class="tabs scroll"><div class="in"><a href="#top10">Pr. dag</a><a href="#kombi">Kombi</a><a href="#board">Trend-board</a><a href="#alle">Alle kampe</a><a href="#metode">Metode</a></div></nav>
 
 <style>
 .sec h2{margin-bottom:6px}.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
@@ -169,6 +169,33 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 .chh{display:flex;justify-content:space-between;gap:8px;font-size:14px}
 @media(max-width:520px){.xl span{font-size:0}.xl span::first-letter{font-size:12px}}
 </style>
+<style>
+.combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.combo{background:linear-gradient(180deg,#141b16,#101511);border:1px solid var(--line);border-radius:18px;padding:18px 20px;display:grid;gap:10px}
+.combo h3{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:22px}
+.combo .sum{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}.combo .sum b{color:var(--acc2);font:600 20px "Barlow Condensed",sans-serif}
+.legs{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.legs li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 10px;border-radius:10px;background:var(--chip);font-size:14px}
+.legs li b{font-weight:600}.legs li .s{color:var(--mute);font-size:13px}.legs li .o{text-align:right;font:600 16px "Barlow Condensed",sans-serif;color:var(--acc2)}
+.legs li button{all:unset;cursor:pointer;color:var(--neg);font-size:13px;justify-self:end}
+.addb{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--acc2);font-weight:600;cursor:pointer}
+.addb[aria-pressed=true]{background:var(--acc);color:#14130f}
+.slip{border-color:#c9a96e88}
+.fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:20;display:none;align-items:center;gap:8px;padding:12px 18px;border-radius:999px;background:linear-gradient(180deg,#d8bd86,#b8965a);color:#14130f;font-weight:700;text-decoration:none;box-shadow:0 10px 30px -8px #000}
+.fab.on{display:inline-flex}
+.warn{font-size:13px;color:var(--mute);line-height:1.45}
+</style>
+<section class="band sec" id="kombi"><div class="wrap">
+  <h2>Kombi-bygger</h2>
+  <p class="lead">Færdige kombier af de stærkeste spil – højst ét spil pr. kamp. Tryk «+ Kombi» på et spil for at bygge din egen.</p>
+  <div class="filters scroll" id="kday" role="group" aria-label="Vælg dag for kombi" style="margin-bottom:14px"></div>
+  <div class="combos" id="cAuto"></div>
+  <h3 style="font-family:Fraunces,Georgia,serif;font-weight:500;font-size:26px;margin:28px 0 10px">Din kombi</h3>
+  <div id="slip"></div>
+  <p class="warn" style="margin-top:14px">Den samlede sandsynlighed er spillenes sandsynligheder ganget sammen og forudsætter, at kampene er uafhængige. Hvert ekstra spil gør kombien mindre sandsynlig, og bookmakerens margin ganges også med for hvert ben. En kombi har kun positiv værdi, hvis benene selv har det. Spil ansvarligt.</p>
+</div></section>
+<a class="fab" id="fab" href="#kombi"></a>
+
 <section class="band sec" id="board" style="background:var(--card)"><div class="wrap">
   <h2>Trend-board</h2>
   <p class="lead">Alle spil fra de analyserede kampe med hit-rates. Grøn = tendensen rammer ofte, gul = middel, rød = sjældent. Tryk på en kolonne for at sortere og på et spil for at se kamp for kamp.</p>
@@ -204,6 +231,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <p><b>Score 1–100</b> = 50 % hvor langt modellens sandsynlighed ligger over basisraten (målt i standardafvigelser), 30 % hvor mange kilder der peger samme vej, 20 % datamængde. Hver kilde der klart går imod (under basisraten, eller langt under modellens bud) trækker 12 % fra. Et spil anbefales kun ved score mindst 60, modelsandsynlighed mindst 60 % og mindst 3 kilder med 4+ kampe, der støtter – så én stærk streak aldrig er nok.</p>
   <p><b>Med API-Football (aktiv når nøglen ligger på GitHub).</b> Holdenes seneste 15 kampe i alle turneringer – også pokal og Europa – med hjørnespark, kort, skud, xG og første målscorer. Tabeller med hjemme/ude-mål til målmodellen, skader og karantæner, startopstillinger op til 90 min før kampstart samt Bet365-odds. Værdi = modellens sandsynlighed × odds − 1; positiv værdi betyder, at oddsen er højere end statistikken tilsiger. Spil med mere end 5 % negativ værdi anbefales ikke, selv om statistikken er stærk – bookmakeren har så ofte information, som tallene ikke fanger.</p>
   <p><b>Målmodel.</b> Ud over trends regner siden en Poisson-model for hver ligakamp: hvor mange mål holdene scorer og lukker ind hjemme og ude i forhold til ligaens snit. Det giver forventede mål og en sandsynlighed for over/under, BTTS og 1X/X2, som indgår som sjette kilde med 22 % vægt. Basisraten regnes nu pr. liga, ikke på tværs af alle ligaer.</p>
+  <p><b>Kombi-bygger.</b> De færdige kombier bruger kun spil, der klarer alle krav, og højst ét spil pr. kamp. Samlet sandsynlighed = benenes sandsynligheder ganget sammen; samlet odds = Bet365-odds ganget sammen (fair odds hvor Bet365 mangler). Værdien vises kun, når alle ben har rigtige odds.</p>
   <p><b>Fair odds og form.</b> Fair odds er 1 delt med modellens sandsynlighed. Er bookmakerens odds lavere, betaler spillet for lidt i forhold til statistikken. Formkurven viser de seneste 5 kampe: V = vundet, U = uafgjort, T = tabt. Inspireret af hvad sider som Forebet og FootyStats viser.</p>
   <p><b>Begrænsninger.</b> Siden henter ikke odds, så den kan ikke sige, om prisen er god. Bookmakerne kender de samme tal. Skader, rotation og motivation indgår ikke. Kort tælles som gule + røde.</p>
   <p><b>Spil ansvarligt.</b> 18+. Sæt en grænse og spil kun for penge, du har råd til at tabe. Hjælp: StopSpillet, tlf. 70 22 28 25, <a href="https://www.stopspillet.dk">stopspillet.dk</a>. Udeluk dig selv via <a href="https://www.spillemyndigheden.dk/rofus">ROFUS</a>.</p>
@@ -696,13 +724,66 @@ function signals(r){
   if(r.valid<4)li.push(`<li class="w">Kun ${r.valid} kilder med 4+ kampe</li>`);
   return `<ul class="sig">${li.join('')}</ul>`;
 }
+// ---------- kombi ----------
+let SLIP=[],kDay='all';try{SLIP=JSON.parse(localStorage.getItem('fa_slip')||'[]')}catch(e){SLIP=[]}
+const saveSlip=()=>{try{localStorage.setItem('fa_slip',JSON.stringify(SLIP))}catch(e){}};
+const legKey=(fx,r)=>fx.id+':'+r.id;
+function addBtn(fx,r){const on=SLIP.some(l=>l.k===legKey(fx,r));return `<button class="addb" type="button" data-leg="${esc(legKey(fx,r))}" aria-pressed="${on}">${on?'✓ I kombi':'+ Kombi'}</button>`}
+function legOf(fx,r){const o=oddFor(fx,r);return {k:legKey(fx,r),fid:fx.id,d:fx.d,m:`${fx.hn} – ${fx.an}`,lab:r.label,p:r.p,o:o||null,fair:1/Math.max(.01,r.p),b:fx.odds&&fx.odds.b||null}}
+function comboSum(legs){const p=legs.reduce((s,l)=>s*l.p,1),all=legs.every(l=>l.o),o=legs.reduce((s,l)=>s*(l.o||l.fair),1);return {p,o,all,ev:all?p*o-1:null}}
+function comboHTML(title,legs,sub,slip){
+  if(!legs.length)return '';const s=comboSum(legs);
+  const evc=s.ev==null?'':s.ev>=.03?'var(--pos)':s.ev<=-.03?'var(--neg)':'var(--mute)';
+  return `<article class="combo${slip?' slip':''}"><h3>${esc(title)}</h3>${sub?`<p class="warn" style="margin:0">${sub}</p>`:''}
+  <ul class="legs">${legs.map(l=>`<li><span><b>${esc(l.lab)}</b><br><span class="s">${esc(l.m)} · ${esc(fmtT(l.d))} · ${pct(l.p)}</span></span><span class="o">${l.o?dk(l.o.toFixed(2)):dk(l.fair.toFixed(2))+'<span class="s" style="font:400 11px Barlow"> fair</span>'}${slip?`<br><button type="button" data-rm="${esc(l.k)}">Fjern</button>`:''}</span></li>`).join('')}</ul>
+  ${s.ev!=null&&s.ev>.5?'<p class="warn" style="margin:0;color:var(--acc2)">Meget høj værdi betyder oftere, at modellen overvurderer benene, end at bookmakeren tager fejl. Tjek hvert ben.</p>':''}
+  <div class="sum"><span>Samlet odds <b>${dk(s.o.toFixed(2))}</b>${s.all?'':' <span class="s">(delvis fair odds)</span>'}</span><span>Sandsynlighed <b>${pct(s.p)}</b></span>${s.ev!=null?`<span>Værdi <b style="color:${evc}">${s.ev>=0?'+':''}${Math.round(s.ev*100)} %</b></span>`:''}</div>
+  ${slip?`<div class="row" style="margin:0"><button class="btn ghost" type="button" id="cpSlip">Kopiér kombi</button><button class="btn ghost" type="button" id="clrSlip">Ryd</button></div>`:`<div class="row" style="margin:0"><button class="btn ghost" type="button" data-take="${esc(legs.map(l=>l.k).join(','))}">Brug som min kombi</button></div>`}</article>`}
+let LEGS=new Map();
+function drawKombi(){
+  LEGS=new Map();const cands=[];
+  for(const a of ALL){const fx=a.it.fx;const ok=a.res.filter(r=>r.elig&&okVal(fx,r));for(const r of ok)LEGS.set(legKey(fx,r),legOf(fx,r));
+    if(ok.length&&(kDay==='all'||dayKey(fx.d)===kDay))cands.push({fx,ok})}
+  const days=[...new Set(ALL.map(a=>dayKey(a.it.fx.d)))].sort();
+  $('#kday').innerHTML=[['all','Alle dage'],...days.map(k=>[k,dayName(k).n])].map(([k,l])=>`<button class="fb" type="button" data-kd="${k}" aria-pressed="${kDay===k}">${esc(l)}</button>`).join('');
+  const pickBy=(n,f,filter)=>{const per=cands.map(c=>{const l=c.ok.filter(r=>!filter||filter(c.fx,r)).map(r=>legOf(c.fx,r)).sort((x,y)=>f(y)-f(x))[0];return l}).filter(Boolean);
+    return per.sort((x,y)=>f(y)-f(x)).slice(0,n).sort((x,y)=>Date.parse(x.d)-Date.parse(y.d))};
+  const byP=l=>l.p,byEV=l=>l.o?l.p*l.o-1:-9;
+  const hasO=(fx,r)=>{const o=oddFor(fx,r);return o&&o>=1.15};
+  const pb=(n,f)=>{const a=pickBy(n,f,hasO);return a.length===n?a:pickBy(n,f)};
+  const safe2=pb(2,byP),three=pb(3,byP),five=pb(5,byP),val=pickBy(3,byEV,(fx,r)=>{const o=oddFor(fx,r);return o&&r.p*o-1>0});
+  let html='';
+  if(safe2.length===2)html+=comboHTML('Sikker dobbelt',safe2,'De to spil med højest sandsynlighed.');
+  if(three.length===3)html+=comboHTML('Tre-mands',three,'De tre mest sandsynlige spil fra forskellige kampe.');
+  if(val.length>=2)html+=comboHTML('Værdi-kombi',val,'Kun spil hvor Bet365-oddsen er højere end modellens fair odds.');
+  if(five.length===5)html+=comboHTML('Lang kombi',five,'Fem ben – højere gevinst, men lav sandsynlighed.');
+  $('#cAuto').innerHTML=html||emptyMsg('Ikke nok spil der klarer kravene til en kombi for den valgte dag.');
+  // slip
+  SLIP=SLIP.filter(l=>Date.parse(l.d)>Date.now());
+  const legs=SLIP.map(l=>LEGS.get(l.k)||l);
+  const dup=new Set(),same=legs.some(l=>dup.size===dup.add(l.fid).size);
+  $('#slip').innerHTML=legs.length?comboHTML(`${legs.length} ben`,legs,same?'<span style="color:var(--neg)">To spil fra samme kamp hænger sammen – sandsynligheden er ikke pålidelig, og mange bookmakere afviser det.</span>':'',true):emptyMsg('Tryk «+ Kombi» på et spil under «Bedste spil pr. dag», eller tryk «Brug som min kombi» ovenfor.');
+  const s=legs.length?comboSum(legs):null;
+  $('#fab').className='fab'+(legs.length?' on':'');$('#fab').textContent=legs.length?`Kombi · ${legs.length} ben · ${dk(s.o.toFixed(2))}`:'';
+  document.querySelectorAll('[data-leg]').forEach(b=>{const on=SLIP.some(l=>l.k===b.dataset.leg);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ I kombi':'+ Kombi'});
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-leg]');if(a){const k=a.dataset.leg,i=SLIP.findIndex(l=>l.k===k);if(i>=0)SLIP.splice(i,1);else{const l=LEGS.get(k);if(l)SLIP.push(l)}saveSlip();drawKombi();return}
+  const rm=e.target.closest('[data-rm]');if(rm){SLIP=SLIP.filter(l=>l.k!==rm.dataset.rm);saveSlip();drawKombi();return}
+  const tk=e.target.closest('[data-take]');if(tk){SLIP=tk.dataset.take.split(',').map(k=>LEGS.get(k)).filter(Boolean);saveSlip();drawKombi();document.getElementById('slip').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const kd=e.target.closest('[data-kd]');if(kd){kDay=kd.dataset.kd;drawKombi();return}
+  if(e.target.id==='clrSlip'){SLIP=[];saveSlip();drawKombi();return}
+  if(e.target.id==='cpSlip'){const legs=SLIP.map(l=>LEGS.get(l.k)||l),s=comboSum(legs);
+    const txt=legs.map(l=>`${l.m} (${fmtT(l.d)}): ${l.lab} @ ${dk((l.o||l.fair).toFixed(2))}`).join('\n')+`\nSamlet odds ${dk(s.o.toFixed(2))} · sandsynlighed ${pct(s.p)}`;
+    const b=e.target;navigator.clipboard.writeText(txt).then(()=>{b.textContent='Kopieret ✓'},()=>{b.textContent='Kunne ikke kopiere'});setTimeout(()=>{b.textContent='Kopiér kombi'},2000)}
+});
 function card(x,i,full){
   const {fx,r}=x;
   return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}${soon(fx.d)}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div>
   <div class="mk">${esc(r.label)}</div>
   <div class="nums"><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span>${valueTag(fx,r)}</div>
   ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}`:''}
-  ${chips(r)}${signals(r)}<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600">Vis alle tal og streaks</summary>${compTable(r)}</details></article>`;
+  ${chips(r)}${signals(r)}<div class="row" style="margin-top:10px">${addBtn(fx,r)}</div><details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600">Vis alle tal og streaks</summary>${compTable(r)}</details></article>`;
 }
 const hcls=v=>v==null?'h0':v>=.8?'h4':v>=.65?'h3':v>=.5?'h2':'h1';
 const hr=(v,kn)=>`<span class="hr ${hcls(v)}"${kn?` title="${kn}"`:''}>${v==null?'–':pct(v)}</span>`;
@@ -798,7 +879,7 @@ function render(){
   const best=all.map(a=>({fx:a.it.fx,it:a.it,r:a.res.find(r=>r.elig&&okVal(a.it.fx,r))})).filter(x=>x.r);
   PICKS=new Map();for(const x of best.sort((a,b)=>Date.parse(a.fx.d)-Date.parse(b.fx.d))){const k=dayKey(x.fx.d);if(!PICKS.has(k))PICKS.set(k,[]);PICKS.get(k).push(x)}
   for(const [k,l] of PICKS)PICKS.set(k,l.sort((a,b)=>b.r.score-a.r.score).slice(0,10));
-  drawTop();drawBoard();
+  drawTop();drawBoard();drawKombi();
   $('#bNote').innerHTML=state.statNote?emptyMsg(esc(state.statNote)):'';
   const sortedItems=state.items.slice().sort((a,b)=>Date.parse(a.fx.d)-Date.parse(b.fx.d));
   $('#cAll').innerHTML=sortedItems.length?sortedItems.map((it,ix)=>{
