@@ -154,6 +154,8 @@ def main():
     tab_c = cache.get("tables", {})
     inj_c = cache.get("injuries", {})
     odds_c = cache.get("odds", {})
+    pl_c = cache.get("players", {})
+    pm_c = old.get("pmatch", {})
     now = time.time()
     errors = []
 
@@ -274,6 +276,65 @@ def main():
             except RuntimeError as e:
                 errors.append(str(e))
 
+    # Spillere: sæsonstatistik og stats fra holdenes seneste 6 kampe (kun kampe inden for 48 timer)
+    players = {}
+    soon_teams = {}
+    for f in fixtures:
+        if dt.datetime.fromisoformat(f["d"]) <= horizon:
+            soon_teams[f["h"]] = seasons.get(f["code"])
+            soon_teams[f["a"]] = seasons.get(f["code"])
+    for t, season in soon_teams.items():
+        key = str(t)
+        if season and (key not in pl_c or now - pl_c[key]["t"] > 24 * 3600):
+            try:
+                agg, page, total = {}, 1, 1
+                while page <= total and page <= 4:
+                    j = get("players", team=t, season=season, page=page)
+                    total = (j.get("paging") or {}).get("total") or 1
+                    for row in j.get("response", []):
+                        pl = row["player"]
+                        a = agg.setdefault(pl["id"], {"id": pl["id"], "n": pl["name"], "pos": None, "app": 0, "min": 0, "g": 0, "sh": 0, "sot": 0, "yc": 0, "rc": 0})
+                        for s in row.get("statistics") or []:
+                            if (s.get("team") or {}).get("id") != t:
+                                continue
+                            gm = s.get("games") or {}
+                            a["pos"] = a["pos"] or gm.get("position")
+                            a["app"] += gm.get("appearences") or 0
+                            a["min"] += gm.get("minutes") or 0
+                            a["g"] += (s.get("goals") or {}).get("total") or 0
+                            a["sh"] += (s.get("shots") or {}).get("total") or 0
+                            a["sot"] += (s.get("shots") or {}).get("on") or 0
+                            a["yc"] += (s.get("cards") or {}).get("yellow") or 0
+                            a["rc"] += (s.get("cards") or {}).get("red") or 0
+                    page += 1
+                pl_c[key] = {"t": now, "p": [a for a in agg.values() if a["min"] > 0]}
+            except RuntimeError as e:
+                errors.append(str(e))
+                continue
+        if key in pl_c:
+            players[key] = pl_c[key]["p"]
+    for t in soon_teams:
+        for fid in (teams_c.get(str(t), {}).get("ids") or [])[:6]:
+            if str(fid) in pm_c:
+                continue
+            try:
+                rows = {}
+                for tm in get("fixtures/players", fixture=fid).get("response", []):
+                    lst = []
+                    for p in tm.get("players") or []:
+                        s = (p.get("statistics") or [{}])[0]
+                        gm = s.get("games") or {}
+                        if not gm.get("minutes"):
+                            continue
+                        lst.append({"id": p["player"]["id"], "min": gm.get("minutes") or 0, "sub": bool(gm.get("substitute")),
+                                    "g": (s.get("goals") or {}).get("total") or 0, "sh": (s.get("shots") or {}).get("total") or 0,
+                                    "sot": (s.get("shots") or {}).get("on") or 0,
+                                    "c": ((s.get("cards") or {}).get("yellow") or 0) + ((s.get("cards") or {}).get("red") or 0)})
+                    rows[str(tm["team"]["id"])] = lst
+                pm_c[str(fid)] = rows
+            except RuntimeError as e:
+                errors.append(str(e))
+
     # Odds (Bet365, ellers første bookmaker), opdateres hver 2. time
     odds = {}
     want_ids = {f["id"] for f in fixtures}
@@ -293,13 +354,14 @@ def main():
                     bm = (o.get("bookmakers") or [None])[0]
                     if not bm:
                         continue
-                    got[str(o["fixture"]["id"])] = {"b": bm["name"], "m": parse_odds(bm.get("bets") or [])}
+                    got[str(o["fixture"]["id"])] = {"b": bm["name"], "m": parse_odds(bm.get("bets") or []), "p": player_odds(bm.get("bets") or [])}
                 page += 1
             odds_c[day] = {"t": now, "o": got}
             odds.update(got)
         except RuntimeError as e:
             errors.append(str(e))
 
+    keep_pm = {str(fid) for t in soon_teams for fid in (teams_c.get(str(t), {}).get("ids") or [])[:6]}
     keep_ids = {fid for v in teams_c.values() for fid in v.get("ids", [])} | {m["id"] for v in h2h_c.values() for m in v["m"]}
     out = {
         "generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -309,15 +371,36 @@ def main():
         "teams": {k: v["ids"] for k, v in teams_c.items()},
         "results": sorted((r for r in results.values() if r["id"] in keep_ids), key=lambda r: r["d"]),
         "stats": {k: v for k, v in stats.items() if int(k) in keep_ids},
+        "players": players, "pmatch": {k: v for k, v in pm_c.items() if k in keep_pm},
         "h2h": h2h, "table": table, "injuries": injuries, "lineups": lineups, "odds": odds,
         "errors": errors[:30], "calls": calls,
-        "cache": {"teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c},
+        "cache": {"players": pl_c, "teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c},
     }
     with open("data_af.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     print(f"{calls} kald, {len(out['results'])} resultater, {len(out['stats'])} med statistik, {len(injuries)} skadelister, {len(odds)} kampe med odds, {len(errors)} fejl")
     for e in errors[:10]:
         print("Fejl:", e)
+
+
+PLAYER_BET = re.compile(r"scorer|to score|booked|card|shots", re.I)
+
+
+def player_odds(bets):
+    out = {}
+    for b in bets:
+        name = b.get("name") or ""
+        if not PLAYER_BET.search(name) or re.search(r"team|home|away|total|first half|second half|corners|over/under", name, re.I) and not re.search(r"player", name, re.I):
+            continue
+        vals = {}
+        for v in b.get("values") or []:
+            try:
+                vals[str(v.get("value"))] = float(v.get("odd"))
+            except (TypeError, ValueError):
+                pass
+        if vals:
+            out[name] = vals
+    return out
 
 
 def parse_odds(bets):
