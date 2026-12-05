@@ -214,6 +214,12 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 </div></section>
 <a class="fab" id="fab" href="#kombi"></a>
 <style>
+.sectog{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px}
+.sectog svg{flex:0 0 26px;width:26px;height:26px;fill:none;stroke:var(--acc2);stroke-width:2;transition:transform .2s}
+.sectog[aria-expanded=false] svg{transform:rotate(-90deg)}
+.sectog:focus-visible{outline:2px solid var(--acc);outline-offset:4px;border-radius:6px}
+section.sec.folded{padding-top:18px;padding-bottom:18px}
+section.sec.folded h2{margin-bottom:0}
 .bnav{display:none}
 .sheet{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:31;background:#0f1512f5;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #c9a96e55;border-radius:18px 18px 0 0;padding:14px max(16px,env(safe-area-inset-left)) 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sheet[hidden]{display:none}
@@ -1055,6 +1061,18 @@ $('#bTab').addEventListener('click',e=>{
   tr.hidden=!tr.hidden;b.setAttribute('aria-expanded',String(!tr.hidden));
 });
 let aSort='p';
+/* Sammenfoldelige sektioner: tryk på overskriften for at folde ind/ud */
+{const KEY='tt_fold';let st={};try{st=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+  document.querySelectorAll('section.sec').forEach(sec=>{const w=sec.querySelector('.wrap'),h2=w&&w.querySelector(':scope>h2');if(!h2)return;
+    const body=document.createElement('div');body.className='secbody';body.id=sec.id+'-body';
+    while(h2.nextSibling)body.appendChild(h2.nextSibling);w.appendChild(body);
+    const b=document.createElement('button');b.type='button';b.className='sectog';b.setAttribute('aria-controls',body.id);
+    b.innerHTML='<span>'+h2.innerHTML+'</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';h2.innerHTML='';h2.appendChild(b);
+    const set=open=>{body.hidden=!open;sec.classList.toggle('folded',!open);b.setAttribute('aria-expanded',String(open))};
+    set(!st[sec.id]);b.addEventListener('click',()=>{const open=body.hidden;set(open);st[sec.id]=!open;save()});
+    sec._open=()=>{if(body.hidden){set(true);delete st[sec.id];save()}}});
+  document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const s=document.getElementById(a.getAttribute('href').slice(1));if(s&&s._open)s._open()},true);}
 {const sh=$('#sheet'),mb=$('#moreBtn');mb.addEventListener('click',()=>{sh.hidden=!sh.hidden;mb.setAttribute('aria-expanded',String(!sh.hidden))});
   sh.addEventListener('click',e=>{if(e.target.closest('a')){sh.hidden=true;mb.setAttribute('aria-expanded','false');if(e.target.closest('a').getAttribute('href')==='#setup')$('#setDet').open=true}});
   const ids=['top10','spillere','historik','kombi','finder','board','alle','metode'],links=[...document.querySelectorAll('.bnav [data-nav]')];
