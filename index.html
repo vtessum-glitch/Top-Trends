@@ -561,6 +561,8 @@ const FDC=[['PL','England: Premier League'],['PD','Spanien: La Liga'],['SA','Ita
 if(!cfg.fdComps)cfg.fdComps=FDC.map(c=>c[0]);
 if(!cfg.src)cfg.src='fd';
 if(cfg.v<3){cfg.v=3;cfg.days=3;cfg.max=45;LS.set('fa_cfg',cfg)}
+/* v4: analysér alle kommende kampe i alle ligaer, så alle gode bets og kampsider altid har data */
+if(cfg.v<4){cfg.v=4;cfg.days=3;cfg.max=200;cfg.cups=true;cfg.leagues=LEAGUES.map(l=>l[0]);LS.set('fa_cfg',cfg)}
 if(!cfg.mode)cfg.mode='loose';
 if(!cfg.g2){cfg.mode='loose';cfg.g2=1;LS.set('fa_cfg',cfg)}
 const MODES={strict:{n:'Skrappest',p:.75,o:1.2,h2h:3,st:9,g:10,sc:75,sup:4,ag:0,ev:.03,hits:4},
