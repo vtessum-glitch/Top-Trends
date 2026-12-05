@@ -162,7 +162,7 @@ import datetime as _dt
 NOW = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=1))).isoformat()
 rng = random.Random(7)
 out = []
-for x in c["loose"]:
+for x in c.get("wide") or c["loose"]:
     if DAY != "all" and x["d"][:10] != DAY:
         continue
     if DAY == "all" and x["d"] < NOW:
@@ -246,7 +246,7 @@ for x in c["loose"]:
     # Indsats: 1/10 Kelly i units (1 unit = 1 % af bankroll), højst 2 units; ingen indsats uden mindst +3 % EV
     # (forsigtig brøk, fordi modellens sandsynligheder endnu ikke er kalibreret mod mange afgjorte spil)
     stake = 0.0
-    if o and o > 1 and ev is not None and ev >= 0.03:
+    if o and o > 1 and ev is not None and ev >= 0:
         stake = round(min(2.0, max(0.25, 100 * 0.10 * (p_est * o - 1) / (o - 1))) * 4) / 4
     avg_min = None
     if player and x.get("pid"):
@@ -289,10 +289,22 @@ for x in c["loose"]:
 out.sort(key=lambda z: -z["q"])
 if DAY == "all":
     # good.json: de bets, som siden må vise (alle sektioner). Samme krav som «Dagens 10».
-    good = {f"{z['fid']}|{z['mk']}": {"est": z["p_est"], "ev": z["ev"], "pm": z["p_mkt"], "pms": z["mkt_src"], "stake": z["stake"], "q": z["q"], "sharp": z["sharp"]}
-            for z in out if not z["nobet"] and z["p_est"] >= 0.60 and z["p_site"] >= 0.70}
+    # Gode bets: alle hårde regler bestået, estimat ≥ 60 %, EV ≥ 0 (stærkt ved ≥ +3 %). Højst 10 pr. dag, de bedste først. Ingen opfyldning med dårlige bets.
+    MAXDAY = 10
+    perday = {}
+    for z in out:  # out er sorteret efter kvalitet
+        hard = [n for n in z["nobet"] if n != "EV under +3 %"]
+        if hard or z["ev"] is None or z["ev"] < 0 or z["p_est"] < 0.60:
+            continue
+        day = _dt.datetime.fromisoformat(z["d"].replace("Z", "+00:00")).astimezone(_dt.timezone(_dt.timedelta(hours=1))).date().isoformat()
+        L = perday.setdefault(day, [])
+        if len(L) < MAXDAY and not any(y["fid"] == z["fid"] for y in L):  # ét bet pr. kamp
+            L.append(z)
+    good = {f"{z['fid']}|{z['mk']}": {"est": z["p_est"], "ev": z["ev"], "pm": z["p_mkt"], "pms": z["mkt_src"], "stake": z["stake"], "q": z["q"], "sharp": z["sharp"], "strong": z["ev"] >= 0.03}
+            for L in perday.values() for z in L}
     json.dump({"generated": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
-               "rules": "Markedsforankret estimat ≥ 60 %, streak-model ≥ 70 %, EV ≥ +3 %, odds ≥ 1,20, Bet365 højst 3 % under Pinnacles fair pris, nok data, spillere ≥ 70 min.",
+               "rules": "Højst 10 pr. dag, ét pr. kamp. Markedsforankret estimat ≥ 60 %, EV ≥ 0 (stærkt ved ≥ +3 %), odds ≥ 1,20, Bet365 højst 3 % under Pinnacles fair pris, nok data, spillere ≥ 70 min.",
+               "perday": {k: len(v) for k, v in perday.items()},
                "bets": good}, open("good.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"good.json: {len(good)} gode bets ud af {len(out)} kandidater")
 json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

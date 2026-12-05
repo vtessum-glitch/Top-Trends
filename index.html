@@ -332,7 +332,7 @@ section.sec.folded h2{margin-bottom:0}
 <section class="band sec meth" id="metode"><div class="wrap">
   <h2>Sådan virker analysen</h2>
   <div class="combo" id="calib" style="margin:0 0 18px"><h3>Modeltest: rammer sandsynlighederne?</h3><p class="warn">Henter testresultat …</p></div>
-  <p><b>Estimeret sandsynlighed (vigtigst).</b> Markedet er udgangspunktet: Pinnacles sandsynlighed uden margin (ellers Bet365's uden margin). Siden flytter kun estimatet en brøkdel af vejen mod sine egne modeller – 30 % af afstanden med Pinnacle-linje, 40 % uden – og aldrig mere end 8 procentpoint. Modellerne (streaks og Dixon-Coles) kalibreres først efter testen ovenfor, fordi de er for selvsikre. Et bet vises kun, hvis estimatet er mindst 60 %, streak-modellen mindst 70 %, den forventede værdi mindst +3 % ved Bet365-odds på mindst 1,20, og Bet365 ikke betaler mere end 3 % under Pinnacles fair pris. Derfor er der ofte få bets – det er meningen.</p>
+  <p><b>Estimeret sandsynlighed (vigtigst).</b> Markedet er udgangspunktet: Pinnacles sandsynlighed uden margin (ellers Bet365's uden margin). Siden flytter kun estimatet en brøkdel af vejen mod sine egne modeller – 30 % af afstanden med Pinnacle-linje, 40 % uden – og aldrig mere end 8 procentpoint. Modellerne (streaks og Dixon-Coles) kalibreres først efter testen ovenfor, fordi de er for selvsikre. Siden viser kun gode bets – højst 10 om dagen og ét pr. kamp, de bedste først. Et bet er godt, hvis estimatet er mindst 60 %, oddsene er højere end chancen er værd (positiv forventet værdi ved Bet365-odds på mindst 1,20), der er nok data, og Bet365 ikke betaler mere end 3 % under Pinnacles fair pris. Ved mindst +3 % værdi kaldes det et stærkt bet. Er der færre end 10 gode bets en dag, vises færre – siden fylder aldrig op med dårlige.</p>
   <p><b>Data.</b> Standardkilden er football-data.org (gratis, nuværende sæson): kampprogram, alle afsluttede kampe i de valgte turneringer og indbyrdes opgør. Med API-Football (betalt plan) hentes også hjørnespark, kort og målhændelser. SofaScore udbyder ikke sine data via API, så siden bruger samme princip som SofaScores «Team streaks» – hvor mange af de seneste kampe en tendens er sket i – men på data fra football-data.org (eller API-Football). Intet tal på siden er indtastet manuelt.</p>
   <p><b>Trend og streak.</b> En <i>trend</i> er beregnet: andelen af kampe, hvor noget skete (fx 8/10). En <i>streak</i> er faktisk: antal kampe i træk fra den seneste kamp (fx «4 i træk»). Prikkerne viser kampene fra nyeste til ældste.</p>
   <p><b>Fem kilder pr. spil</b> med forskellig vægt:</p>
@@ -804,7 +804,7 @@ const RAW_G='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/go
 let GOOD=null;const goodOf=(fx,r)=>GOOD&&GOOD.bets?GOOD.bets[`${fx.id}|${r.id}`]:undefined;
 async function loadGH(){
   const [af,g]=await Promise.all([(async()=>(await getJSON(RAW_AF))||(await getJSON('data_af.json')))(),(async()=>(await getJSON(RAW_G))||(await getJSON('good.json')))()]);
-  GOOD=g&&g.bets?g:null;
+  GOOD=g&&g.bets?g:null;if(typeof drawD10==='function')try{drawD10()}catch(e){}
   if(af&&af.fixtures&&af.fixtures.length&&Date.now()-Date.parse(af.generated)<6*36e5)return af;
   const fd=(await getJSON(RAW))||(await getJSON('data.json'));
   if(fd)return fd;
@@ -1004,7 +1004,7 @@ function buildPlayers(){
         const hitF={g:x=>x.g>=1,sot:x=>x.sot>=1,sh:x=>x.sh>=2,card:x=>x.c>=1},pl5=played.slice(0,5);
         for(const [k,lab,desc] of PK){const L=lam[k];if(!(L>0))continue;const p=k==='sh'?1-Math.exp(-L)*(1+L):1-Math.exp(-L);
           const hits=pl5.filter(hitF[k]).length,od=pOdds(fx,k,pl.n),o=od?od.o:null,ev=o?p*o-1:null;
-          const mm=M(),pass=!!o&&o>=mm.o&&p>=mm.p&&ev>=mm.ev&&hits>=mm.hits&&p-1/o<=.25&&(!GOOD||!!GOOD.bets[`${fx.id}|P${pl.id}${k}`]);
+          const mm=M(),pass=GOOD?!!o&&!!GOOD.bets[`${fx.id}|P${pl.id}${k}`]:!!o&&o>=mm.o&&p>=mm.p&&ev>=mm.ev&&hits>=mm.hits&&p-1/o<=.25;
           const r={id:'P'+pl.id+k,label:`${pl.n} – ${lab}`,p,o,grp:'pl'};
           PLAY.push({fx,T,tn,pl,k,lab,desc,p,hits,n:pl5.length,expMin,rate:{g:pl.g,sot:pl.sot,sh:pl.sh,card:pl.yc+pl.rc}[k]/pl.min*90,o,ev,b:od&&od.b,pass,defF,r})}}}}
   PLAY.sort((x,y)=>(y.pass-x.pass)||y.p-x.p);
@@ -1030,16 +1030,16 @@ window.__TT={
   cands(mode){const save=cfg.mode;cfg.mode=mode;
     try{for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers();const out=[];
       for(const a of ALL){const fx=a.it.fx;if(fx.miss&&fx.miss.length)continue;
-        for(const r of a.res.filter(r=>r.elig&&okVal(fx,r)))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(3),base:+r.base.toFixed(3),o:oddFor(fx,r),sc:r.score,
+        for(const r of a.res.filter(r=>r.elig&&(mode==='wide'?!!oddFor(fx,r):okVal(fx,r))))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(3),base:+r.base.toFixed(3),o:oddFor(fx,r),sc:r.score,
           comps:r.comps.filter(c=>c.n).map(c=>`${c.label}: ${c.k}/${c.n}`+(c.key!=='E'&&c.key!=='P'&&c.key!=='R'&&c.seq&&c.seq.length>=5?` (seneste 5: ${c.seq.slice(0,5).filter(Boolean).length}/5)`:'')+(c.streak>=3?` · streak ${c.streak}`:'')),against:r.against.map(c=>c.label),h:fx.h,a:fx.a,hn:fx.hn,an:fx.an,
           inj:(fx.inj||[]).filter(x=>x.y!=='Questionable').map(x=>(x.t===fx.h?fx.hn:fx.an)+': '+x.n+' ('+x.r+')'),ref:fx.ref||null,refK:fx.refS?+fx.refS.k.toFixed(2):null})}
-      for(const x of PLAY)if(x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player',h:x.fx.h,a:x.fx.a,hn:x.fx.hn,an:x.fx.an});
+      for(const x of PLAY)if(mode==='wide'?x.o:x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player',h:x.fx.h,a:x.fx.a,hn:x.fx.hn,an:x.fx.an});
       return out}
     finally{cfg.mode=save;for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers()}},
   picks(mode){const save=cfg.mode;cfg.mode=mode;
     try{for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers();const out=[];
       for(const a of ALL){const fx=a.it.fx,r=a.res.find(r=>r.elig&&okVal(fx,r));if(r)out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(4),o:oddFor(fx,r),sc:r.score,t:'team'})}
-      for(const x of PLAY)if(x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(4),o:x.o,t:'player'});
+      for(const x of PLAY)if(mode==='wide'?x.o:x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(4),o:x.o,t:'player'});
       return out}
     finally{cfg.mode=save;for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers()}}};
 // ---------- historik ----------
@@ -1059,7 +1059,7 @@ async function loadD10(){D10=(await getJSON(RAW_D10))||(await getJSON('dagens10.
 function drawD10(){const el=$('#cD10');if(!el)return;
   if(!D10||!D10.picks||!D10.picks.length){el.innerHTML=emptyMsg(D10&&D10.picks?`Ingen bets klarede kravene i dag. ${D10.note||''}`:'Dagens analyse er ikke klar endnu. Den laves hver morgen inden kl. 8.');$('#d10meta').textContent='';$('#d10sum').innerHTML='';return}
   const dn=dayName(D10.day),st=e=>{const H=HIST&&HIST.entries&&HIST.entries[`d10|${e.fid}|${e.mk}`];return H&&H.status};
-  const P=D10.picks,done=P.filter(e=>['won','lost'].includes(st(e))),won=done.filter(e=>st(e)==='won').length;
+  const P=GOOD?D10.picks.filter(e=>Date.parse(e.d)<Date.now()||!!GOOD.bets[`${e.fid}|${e.mk}`]||(HIST&&HIST.entries&&HIST.entries[`d10|${e.fid}|${e.mk}`]&&HIST.entries[`d10|${e.fid}|${e.mk}`].status!=='open')):D10.picks;if(!P.length){el.innerHTML=emptyMsg('Ingen af dagens spil er gode nok længere. Nye spil kommer i morgen kl. 8.');$('#d10sum').innerHTML='';return}const done=P.filter(e=>['won','lost'].includes(st(e))),won=done.filter(e=>st(e)==='won').length;
   const pe=e=>e.est!=null?e.est:e.p,avgP=P.reduce((s,e)=>s+pe(e),0)/P.length,sg=v=>(v>0?'+':'')+Math.round(v*100)+' %';
   $('#d10meta').innerHTML=`<b>${esc(dn.n)} ${esc(dn.d)}</b> · analyseret ${esc(fmtNow(D10.generated))} · ${P.length} spil · gns. estimeret sandsynlighed ${pct(avgP)}${done.length?` · indtil nu <b>${won} af ${done.length}</b> gået hjem`:''}<br><span style="color:var(--mute)">Kilder: ${esc(D10.data||'')}</span>${D10.note?`<br><span style="color:var(--mute)">${esc(D10.note)}</span>`:''}`;
   const S=D10.summary,byR=r=>P.find(e=>e.rank===r),lnk=(t,r)=>{const e=byR(r);return e?`<li data-open="${e.fid}" role="link" tabindex="0" style="cursor:pointer"><span><b>${t}</b><br><span class="s">#${e.rank} ${esc(e.m)} · ${esc(e.lab)} · odds ${e.o?dk(e.o.toFixed(2)):'–'}${e.ev!=null?' · EV '+sg(e.ev):''}</span></span><span class="o" aria-hidden="true">›</span></li>`:''};
@@ -1127,7 +1127,7 @@ loadHist();loadD10();loadCal();
 function card(x,i,full){
   const {fx,r}=x;
   return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}${soon(fx.d)}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm" data-open="${fx.id}" role="link" tabindex="0">${esc(fx.hn)} – ${esc(fx.an)}</div>
-  <div class="mk">${esc(r.label)}</div><p class="how">${esc(mdesc(fx,r))}</p>${(()=>{const g=goodOf(fx,r);return g?plain({p:g.est,o:oddFor(fx,r)||r.o,ev:g.ev,stake:g.stake}):GOOD?plain({p:r.p,ok:false}):''})()}${mavg(x,r)}
+  <div class="mk">${esc(r.label)}</div><p class="how">${esc(mdesc(fx,r))}</p>${(()=>{const g=goodOf(fx,r);return g?plain({p:g.est,o:oddFor(fx,r)||r.o,ev:g.ev,stake:g.stake}):''})()}${mavg(x,r)}
   <details class="tech"><summary>Vis tallene bag (for øvede)</summary><div class="nums"><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span>${valueTag(fx,r)}</div>${gline(fx,r)}</details>
   ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}`:''}
   ${x.it&&fx.miss&&!fx.miss.length&&state.dsrc==='af'?`<div class="dck">Datatjek ✓ ${x.it.hh.length>=10&&x.it.ah.length>=10?'10/10 kampe':''} · H2H ${x.it.h2.filter(m=>Date.parse(fx.d)-Date.parse(m.d)<=3*31557600000).length} inden for 3 år · statistik ${x.it.hh.slice(0,10).filter(m=>SS[m.id]&&SS[m.id].c!=null).length}/10 og ${x.it.ah.slice(0,10).filter(m=>SS[m.id]&&SS[m.id].c!=null).length}/10 · skader hentet${fx.refS&&fx.refS.n>=5?` · dommer ${fx.refS.n} kampe`:''}${fx.lu?' · opstillinger':''}</div>`:''}
@@ -1209,7 +1209,7 @@ function reasonFor(fx,r,g,a){const out=[],sup=r.comps.filter(c=>c.n>=4&&c.rate>=
   return out}
 function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),B=$('#mvBody');
   if(!a){B.innerHTML=`<div class="mvtop"><button class="mvback" type="button" data-close>← Tilbage</button></div>${emptyMsg('Kampen findes ikke i de nuværende data.')}`;return}
-  const it=a.it,fx=it.fx,S=SS,good=(GOOD?a.res.filter(r=>r.elig&&goodOf(fx,r)).sort((x,y)=>goodOf(fx,y).q-goodOf(fx,x).q):a.res.filter(r=>r.elig&&okVal(fx,r))),top=good[0]||null,R=top||a.res.find(r=>r.elig)||null,g=R&&goodOf(fx,R);
+  const it=a.it,fx=it.fx,S=SS,good=(GOOD?a.res.filter(r=>r.elig&&goodOf(fx,r)).sort((x,y)=>goodOf(fx,y).q-goodOf(fx,x).q):a.res.filter(r=>r.elig&&okVal(fx,r))),top=good[0]||null,R=top,g=R&&goodOf(fx,R);
   const d10=D10&&D10.picks&&D10.picks.find(e=>String(e.fid)===String(fx.id));
   const H=tstat(it.hh,fx.h,S),A=tstat(it.ah,fx.a,S),HH=tstat(it.hh.filter(m=>m.h===fx.h),fx.h,S),AA=tstat(it.ah.filter(m=>m.a===fx.a),fx.a,S);
   const row=(lab,fh,fa,bt)=>`<tr><td>${lab}</td><td${bt?' class="bt"':''}>${fh}</td><td${bt?' class="bt"':''}>${fa}</td></tr>`,t=(x,f)=>x?f(x):'–';
@@ -1225,7 +1225,7 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
     ${top?'':'<p class="warn" style="margin:8px 0 0">Kampens stærkeste statistiske spil vises herunder, men det klarer ikke kravene (fx for lav værdi eller for lidt data) og anbefales derfor ikke.</p>'}
     <h4 style="margin:14px 0 6px;font-size:16px">Hvorfor</h4><ul class="why">${reasonFor(fx,R,g,a).map(x=>`<li>${x}</li>`).join('')}</ul>
     ${d10?`<h4 style="margin:14px 0 6px;font-size:16px">Claudes analyse – Dagens 10 #${d10.rank}: ${esc(d10.lab)}</h4><ul class="why">${(d10.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${d10.risk?`<p class="warn" style="margin:8px 0 0"><b>Risiko:</b> ${esc(d10.risk)}</p>`:''}`:''}
-    <details style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Alle tal og streaks bag spillet</summary>${compTable(R)}</details></article>`:emptyMsg('Ingen spil har nok data i denne kamp.')}
+    <details style="margin-top:10px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Alle tal og streaks bag spillet</summary>${compTable(R)}</details></article>`:emptyMsg('Ingen gode bets i denne kamp. Statistikken står herunder.')}
   ${others.length?`<p style="margin:14px 0 6px;font-weight:600">Andre gode bets i kampen</p><ul class="legs">${others.map(o=>{const gg=goodOf(fx,o),od=o.o||oddFor(fx,o);return `<li><span><b>${esc(o.label)}</b><br><span class="s">${pct(gg?gg.est:o.p)}${gg?' · EV +'+Math.round(gg.ev*100)+' %':''}</span></span><span class="o">${od?dk(od.toFixed(2)):'–'}</span></li>`}).join('')}</ul>`:''}</section>
   <section class="mvsec"><h3>Form</h3><div class="forms">${formRow(fx.hn,it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,it.ah,fx.a,fx.pa,fx.ra)}</div></section>
   <section class="mvsec"><h3>Kampstatistik (seneste 10)</h3><div style="overflow-x:auto"><table class="stt"><thead><tr><th></th><th>${esc(fx.hn)}</th><th>${esc(fx.an)}</th></tr></thead><tbody>
@@ -1315,7 +1315,7 @@ function dataCheck(it,S){const fx=it.fx,miss=[],af=state&&state.dsrc==='af';
   return miss}
 const okVal=(fx,r)=>{const o=oddFor(fx,r),af=state&&state.dsrc==='af';
   if(af){if(fx.miss&&fx.miss.length)return false;
-    if(GOOD&&!goodOf(fx,r))return false;
+    if(GOOD)return !!goodOf(fx,r)&&!!o;
     const mm=M();if(!o||o<mm.o||r.p<mm.p)return false;
     if(/^k[ou]/.test(r.id)&&!(fx.refS&&fx.refS.n>=5))return false;
     if(r.grp==='hk'){const A=r.comps.find(c=>c.key==='A'),B=r.comps.find(c=>c.key==='B');if(!A||!B||A.n<8||B.n<8)return false}
@@ -1324,7 +1324,7 @@ const okVal=(fx,r)=>{const o=oddFor(fx,r),af=state&&state.dsrc==='af';
   return !o||r.p*o-1>=-.05};
 function pdots(p){const n=Math.max(0,Math.min(10,Math.round(p*10)));return dots(Array.from({length:10},(_,i)=>i<n))}
 function plain(o){const p=o.p,ok=o.ok!==false,n=Math.round(p*10);
-  const vd=!ok?`<span class="vd no">✗ Spring over</span>`:(o.ev!=null&&o.ev>=.08&&p>=.7)?`<span class="vd ok">✓✓ Stærkt bet</span>`:`<span class="vd ok">✓ Godt bet</span>`;
+  const vd=!ok?`<span class="vd no">✗ Spring over</span>`:(o.ev!=null&&o.ev>=.03)?`<span class="vd ok">✓✓ Stærkt bet</span>`:`<span class="vd ok">✓ Godt bet</span>`;
   const risk=p>=.75?'lav':p>=.62?'middel':'høj';
   return `<div class="plain">${vd}<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">${pdots(p)} <span class="pl">Går hjem ca. <b>${n} af 10</b> gange</span></div>
   ${ok?`<div class="pl">${o.o?`Odds <b>${dk(o.o.toFixed(2))}</b> · `:''}${o.ev!=null?(o.ev>0?`Oddsene er <b>højere end chancen er værd</b> – derfor et godt spil`:`Oddsene er for lave til chancen`):''}</div>
@@ -1378,7 +1378,7 @@ function render(){
   $('#bNote').innerHTML=state.statNote?emptyMsg(esc(state.statNote)):'';
   const topOf=it=>{if(it.fail||(it.fx.miss&&it.fx.miss.length&&state.dsrc==='af'))return null;const a=all.find(z=>z.it===it);return a?a.res.find(r=>r.elig&&okVal(it.fx,r)):null};
   const sk=it=>{const t=topOf(it);return t?(aSort==='p'?t.p:aSort==='score'?t.score:-Date.parse(it.fx.d)):-1e15};
-  const sortedItems=state.items.slice().sort((a,b)=>dayKey(a.fx.d).localeCompare(dayKey(b.fx.d))||(aSort==='time'?Date.parse(a.fx.d)-Date.parse(b.fx.d):(sk(b)-sk(a))||Date.parse(a.fx.d)-Date.parse(b.fx.d)));
+  const sortedItems=state.items.filter(it=>!GOOD||!!topOf(it)).sort((a,b)=>dayKey(a.fx.d).localeCompare(dayKey(b.fx.d))||(aSort==='time'?Date.parse(a.fx.d)-Date.parse(b.fx.d):(sk(b)-sk(a))||Date.parse(a.fx.d)-Date.parse(b.fx.d)));
   $('#asort').innerHTML=[['p','Mest sandsynlig'],['score','Højest score'],['time','Kampstart']].map(([k,l])=>`<button class="fb" type="button" data-as="${k}" aria-pressed="${aSort===k}">${l}</button>`).join('');
   $('#cAll').innerHTML=sortedItems.length?sortedItems.map((it,ix)=>{
     const dk0=dayKey(it.fx.d),hdr=ix===0||dayKey(sortedItems[ix-1].fx.d)!==dk0?`<div class="dh">${esc(dayName(dk0).n)} <span>${esc(dayName(dk0).d)}</span></div>`:'';

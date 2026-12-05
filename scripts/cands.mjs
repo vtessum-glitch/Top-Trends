@@ -8,5 +8,5 @@ const dom=new JSDOM(html,{url:'https://vtessum-glitch.github.io/Top-Trends/',run
 const w=dom.window;const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 for(let i=0;i<100&&!w.__TT;i++)await sleep(100);
 await w.__TT.scanAll();
-const out={};for(const m of ['strict','std','loose'])out[m]=w.__TT.cands(m);
+const out={};for(const m of ['strict','std','loose','wide'])out[m]=w.__TT.cands(m);
 fs.writeFileSync(process.argv[3],JSON.stringify(out,null,1));console.log(Object.entries(out).map(([k,v])=>k+'='+v.length).join(' '));process.exit(0);
