@@ -207,7 +207,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 <style>.hh{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:24px;margin:26px 0 10px}</style>
 <section class="band sec" id="historik"><div class="wrap">
   <h2>Historik</h2>
-  <p class="lead">Alle anbefalede bets – afgjort automatisk efter kampen.</p>
+  <p class="lead">Alle bets fra «Bedste spil pr. dag» – afgjort automatisk efter kampen. Så kan du se, om de bedste spil faktisk går hjem.</p>
   <div class="filters scroll" id="hflt" role="group" aria-label="Kravniveau" style="margin-bottom:14px"></div>
   <div id="cHist"></div>
 </div></section>
@@ -1040,10 +1040,10 @@ window.__TT={
       for(const x of PLAY)if(mode==='wide'?x.o:x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player',h:x.fx.h,a:x.fx.a,hn:x.fx.hn,an:x.fx.an});
       return out}
     finally{cfg.mode=save;for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers()}},
-  picks(mode){const save=cfg.mode;cfg.mode=mode;
+  picks(mode){const save=cfg.mode;cfg.mode=mode==='best'?'loose':mode;const G=(fid,mk)=>{const g=GOOD&&GOOD.bets&&GOOD.bets[`${fid}|${mk}`];return g?{est:g.est,ev:g.ev,pm:g.pm,pms:g.pms,stake:g.stake}:{}};
     try{for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers();const out=[];
-      for(const a of ALL){const fx=a.it.fx,r=a.res.find(r=>r.elig&&okVal(fx,r));if(r)out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(4),o:oddFor(fx,r),sc:r.score,t:'team'})}
-      for(const x of PLAY)if(mode==='wide'?x.o:x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(4),o:x.o,t:'player'});
+      for(const a of ALL){const fx=a.it.fx,r=a.res.find(r=>r.elig&&okVal(fx,r));if(r&&(mode!=='best'||goodOf(fx,r)))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(4),o:oddFor(fx,r),sc:r.score,t:'team',...G(fx.id,r.id)})}
+      for(const x of PLAY)if(mode==='wide'?x.o:mode==='best'?x.pass&&!!(GOOD&&GOOD.bets[`${x.fx.id}|${x.r.id}`]):x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(4),o:x.o,t:'player',...G(x.fx.id,x.r.id)});
       return out}
     finally{cfg.mode=save;for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers()}}};
 // ---------- historik ----------
@@ -1062,8 +1062,8 @@ let D10=null;
 async function loadD10(){D10=(await getJSON(RAW_D10))||(await getJSON('dagens10.json'));drawD10()}
 function drawD10(){const el=$('#cD10');if(!el)return;
   if(!D10||!D10.picks||!D10.picks.length){el.innerHTML=emptyMsg(D10&&D10.picks?`Ingen bets klarede kravene i dag. ${D10.note||''}`:'Dagens analyse er ikke klar endnu. Den laves hver morgen inden kl. 8.');$('#d10meta').textContent='';$('#d10sum').innerHTML='';return}
-  const dn=dayName(D10.day),st=e=>{const H=HIST&&HIST.entries&&HIST.entries[`d10|${e.fid}|${e.mk}`];return H&&H.status};
-  const P=GOOD?D10.picks.filter(e=>Date.parse(e.d)<Date.now()||!!GOOD.bets[`${e.fid}|${e.mk}`]||(HIST&&HIST.entries&&HIST.entries[`d10|${e.fid}|${e.mk}`]&&HIST.entries[`d10|${e.fid}|${e.mk}`].status!=='open')):D10.picks;if(!P.length){el.innerHTML=emptyMsg('Ingen af dagens spil er gode nok længere. Nye spil kommer i morgen kl. 8.');$('#d10sum').innerHTML='';return}const done=P.filter(e=>['won','lost'].includes(st(e))),won=done.filter(e=>st(e)==='won').length;
+  const dn=dayName(D10.day),HE=e=>HIST&&HIST.entries&&(HIST.entries[`best|${e.fid}|${e.mk}`]||HIST.entries[`d10|${e.fid}|${e.mk}`]),st=e=>{const H=HE(e);return H&&H.status};
+  const P=GOOD?D10.picks.filter(e=>Date.parse(e.d)<Date.now()||!!GOOD.bets[`${e.fid}|${e.mk}`]||(HE(e)&&HE(e).status!=='open')):D10.picks;if(!P.length){el.innerHTML=emptyMsg('Ingen af dagens spil er gode nok længere. Nye spil kommer i morgen kl. 8.');$('#d10sum').innerHTML='';return}const done=P.filter(e=>['won','lost'].includes(st(e))),won=done.filter(e=>st(e)==='won').length;
   const GV=e=>GOOD&&GOOD.bets&&GOOD.bets[`${e.fid}|${e.mk}`],pe=e=>GV(e)?GV(e).est:e.est!=null?e.est:e.p,EV=e=>GV(e)?GV(e).ev:e.ev,SK=e=>GV(e)?GV(e).stake:e.stake,avgP=P.reduce((s,e)=>s+pe(e),0)/P.length,sg=v=>(v>0?'+':'')+Math.round(v*100)+' %';
   $('#d10meta').innerHTML=`<span><b>${esc(dn.n)} ${esc(dn.d)}</b> · ${P.length} ${P.length===1?'bet':'bets'}${done.length?` · <b>${won} af ${done.length}</b> gået hjem`:''}</span><details class="src"><summary>Kilder</summary>Analyseret ${esc(fmtNow(D10.generated))}. ${esc(D10.data||'')}${D10.note?`<br>${esc(D10.note)}`:''}</details>`;
   const S=D10.summary,byR=r=>P.find(e=>e.rank===r),lnk=(t,r)=>{const e=byR(r);return e?`<li data-open="${e.fid}" role="link" tabindex="0" style="cursor:pointer"><span><b>${t}</b><br><span class="s">#${e.rank} ${esc(e.m)} · ${esc(e.lab)} · odds ${e.o?dk(e.o.toFixed(2)):'–'}${e.ev!=null?' · EV '+sg(e.ev):''}</span></span><span class="o" aria-hidden="true">›</span></li>`:''};
@@ -1082,7 +1082,7 @@ function drawD10(){const el=$('#cD10');if(!el)return;
     ${e.xg?`<p class="warn" style="margin:8px 0 0"><b>xG/xGA (seneste 10):</b> ${esc(e.xg)}</p>`:''}
     ${e.l510&&e.l510.length?`<div class="srows">${srowsFromText(e.l510)}</div>`:''}${W.length>2?`<ul class="pts">${W.slice(2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</details></article>`}).join('')}
 
-let HIST=null,hMode='mine';
+let HIST=null,hMode='best';
 async function loadHist(){HIST=(await getJSON(RAW_H))||(await getJSON('history.json'));drawHist();drawD10()}
 const HP=e=>e.est!=null?e.est:e.p,HC=e=>e.cp||e.cb||null,HPROF=(e,st)=>e.status==='won'?st*(e.o-1):e.status==='lost'?-st:0;
 function hstats(L){const d=L.filter(e=>(e.status==='won'||e.status==='lost')&&e.o),n=d.length,w=d.filter(e=>e.status==='won').length;
@@ -1100,7 +1100,7 @@ function histCSV(){const E=Object.values(HIST.entries).filter(e=>e.mode===hMode)
   const b=new Blob(['﻿'+cols.join(';')+'\n'+rows.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`top-trends-tracker-${hMode}.csv`;document.body.appendChild(a);a.click();a.remove()}
 function drawHist(){
   const el=$('#cHist');if(!el)return;
-  $('#hflt').innerHTML=[['mine','Mine spil'],['d10','Dagens 10'],['d10x','Fravalgte'],['strict','Skrappest'],['std','Standard']].map(([k,l])=>`<button class="fb" type="button" data-hm="${k}" aria-pressed="${hMode===k}">${l}</button>`).join('');
+  $('#hflt').innerHTML=[['best','Bedste spil pr. dag'],['mine','Mine spil']].map(([k,l])=>`<button class="fb" type="button" data-hm="${k}" aria-pressed="${hMode===k}">${l}</button>`).join('');
   if(!HIST||!HIST.entries){el.innerHTML=emptyMsg('Historikken starter nu. Anbefalede spil gemmes ved hver opdatering og afgøres automatisk efter kampene.');return}
   const E=Object.values(HIST.entries).filter(e=>e.mode===hMode&&!e.withdrawn),S=hstats(E);
   const done=E.filter(e=>e.status==='won'||e.status==='lost');

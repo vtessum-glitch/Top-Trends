@@ -137,7 +137,7 @@ def main():
             d10 = json.load(f)
     except (OSError, ValueError):
         d10 = None
-    if d10 and d10.get("picks"):
+    if False and d10 and d10.get("picks"):  # slået fra: historikken logger kun «Bedste spil pr. dag» (mode «best»)
         cur = cur or {"t": now.isoformat(), "picks": {}}
         cur["picks"]["d10"] = d10["picks"]
         # Analyserede, men fravalgte spil logges også (som sammenligningsgrundlag for udvælgelsen)

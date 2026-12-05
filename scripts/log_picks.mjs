@@ -28,7 +28,8 @@ await w.__TT.scanAll();
 const err = w.document.querySelector('#err')?.textContent;
 if (err) { console.error('Fejl fra siden:', err); process.exit(1); }
 const out = { t: new Date().toISOString(), picks: {} };
-for (const mode of ['strict', 'std']) out.picks[mode] = w.__TT.picks(mode);
+// Historikken logger kun «Bedste spil pr. dag» (= good.json-listen), med de tal siden viser
+out.picks.best = w.__TT.picks('best');
 fs.writeFileSync('picks_now.json', JSON.stringify(out));
 console.log('Anbefalinger:', Object.entries(out.picks).map(([k, v]) => `${k}=${v.length}`).join(' '));
 w.close();

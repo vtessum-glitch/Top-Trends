@@ -16,7 +16,7 @@ import sys
 from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Copenhagen")
-MODES = {"d10": "Dagens 10", "mine": "Mine spil", "std": "Standard", "strict": "Skrappest", "d10x": "Fravalgte (benchmark)"}
+MODES = {"best": "Bedste spil pr. dag", "d10": "Dagens 10", "mine": "Mine spil", "std": "Standard", "strict": "Skrappest", "d10x": "Fravalgte (benchmark)"}
 CAT = {"ou": "Over/under mål", "btts": "Begge hold scorer", "dc": "Dobbeltchance/1X2", "tg": "Holdmål", "corn": "Hjørnespark",
        "card": "Kort", "psh": "Spiller: skud", "psot": "Spiller: skud på mål", "pg": "Spiller: mål", "pcard": "Spiller: kort",
        "ah": "Asian Handicap", "ht": "Første halvleg", "andet": "Andet"}
@@ -100,7 +100,7 @@ def main():
     if "--day" in sys.argv:
         day = sys.argv[sys.argv.index("--day") + 1]
         now = dt.datetime.now(dt.timezone.utc)
-        rec = [e for e in E if e.get("mode") in ("d10", "mine", "std", "strict") and e.get("d") and local_day(e["d"]) == day]
+        rec = [e for e in E if e.get("mode") in ("best", "d10", "mine", "std", "strict") and e.get("d") and local_day(e["d"]) == day]
         late = [e for e in rec if e["status"] == "open" and dt.datetime.fromisoformat(e["d"].replace("Z", "+00:00")) < now - dt.timedelta(hours=2, minutes=30)]
         print(f"Dag {day}: {len(rec)} anbefalede/egne bets")
         for m in ("d10", "mine", "std", "strict"):
