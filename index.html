@@ -415,7 +415,7 @@ nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip)
 .abs{display:grid;gap:3px;margin:10px 0 2px;font-size:14px;line-height:1.4}
 .soon{color:var(--acc2);font-size:13px;margin-left:6px}
 </style>
-<script src="engine.js?v=1"></script>
+<script src="engine.js?v=2"></script>
 <script>
 {
 /* Analyse og udvælgelse af spil ligger i engine.js (window.TTE), som også bruges af scripts i GitHub Actions. */
@@ -1282,7 +1282,7 @@ const okVal=(fx,r)=>TTE.okVal(fx,r,{af:dsrcAF(),good:GOOD,mm:M()});
 const evC=ev=>ev==null?'':ev>=.03?'g':ev>=0?'y':'r',sgn=v=>(v>=0?'+':'')+Math.round(v*100)+' %';
 const CATN2={value:'Value bet',hp:'High probability'};
 function catBadge(g,ev){if(g&&g.cats&&g.cats.length)return g.cats.map(c=>`<span class="vb ${c==='value'?'cv':'ch'}">${CATN2[c]}</span>`).join('');return vbadge(ev)}
-function dataLine(g){return g&&g.str?`<div class="dl"><span class="${g.str==='Stærk'?'g':g.str==='God'?'y':'r'}">Data: <b>${esc(g.str)}</b></span><span>${g.n} kampe</span><span>usikkerhed ±${Math.round((g.unc||0)*100)} pt</span>${g.cats&&g.cats.length>1?'<span class="both">Begge kategorier</span>':''}</div>`:''}
+function dataLine(g){return g&&g.str?`<div class="dl"><span class="${g.str==='Stærk'||g.str==='Pinnacle'?'g':g.str==='God'?'y':'r'}">${g.str==='Pinnacle'?'Grundlag':'Data'}: <b>${esc(g.str)}</b></span>${g.n!=null?`<span>${g.n} kampe</span>`:''}<span>usikkerhed ±${Math.round((g.unc||0)*100)} pt</span>${g.cats&&g.cats.length>1?'<span class="both">Begge kategorier</span>':''}</div>`:''}
 function kpiFor(kind,o){if(kind!=='hp'&&kind!=='value')return kpiRow(o);const ev=o.ev,t=[];
   const evT=`<div class="kpi ${evC(ev)}${kind==='value'?' big':''}"><small>${kind==='value'?'Værdi (EV)':'EV'}</small><b>${ev!=null?sgn(ev):'–'}</b></div>`;
   const pT=`<div class="kpi${kind==='hp'?' big':''}"><small>Chance</small><b>${pct(o.p)}</b>${pdots(o.p)}</div>`;
@@ -1347,7 +1347,7 @@ function render(){
   if(!state){return}
   const ok=state.items.filter(x=>!x.fail);
   const S=state.dsrc==='af'?AFS:LS.get('fa_s',{});
-  const all=TTE.analyzeAll(ok,S,state.bases);
+  const all=TTE.analyzeAll(ok,S,state.bases,GOOD);
   const oldest=ok.length?Math.min(...ok.map(x=>x.t)):state.t;
   $('#meta b').textContent=state.dsrc==='af'||state.src==='af'?'API-Football (api-sports.io)':'football-data.org';
   $('#mUpd').innerHTML=`${state.src==='fd'?'Data opdateret':'Kampprogram hentet'} <b>${esc(fmtNow(state.t))}</b>${ok.length?` · holddata fra <b>${esc(fmtNow(oldest))}</b>`:''} · ${ok.length} af ${state.total} kampe analyseret`;

@@ -42,6 +42,17 @@ test('value/hp kommer kun fra good.json', () => {
     for (const p of E.picks(withGood, cat)) assert.ok(good.bets[`${p.fid}|${p.mk}`].cats.includes(cat));
 });
 
+test('value-bets fra Pinnacle-scannet i good.json vises, også når streak-kravene ikke er opfyldt', () => {
+  const now = Date.parse(exp.af.now), plain = load(FX, { now });
+  const a = plain.ALL.find((a) => a.res.some((r) => !r.elig && E.oddFor(a.it.fx, r)));
+  const r = a.res.find((r) => !r.elig && E.oddFor(a.it.fx, r)), key = `${a.it.fx.id}|${r.id}`;
+  const good = JSON.parse(fs.readFileSync(path.join(FX, 'good.json'), 'utf8'));
+  assert.ok(!E.picks(load(FX, { now, good: true }), 'value').some((p) => `${p.fid}|${p.mk}` === key));
+  good.bets[key] = { est: 0.5, ev: 0.05, str: 'Pinnacle', n: null, cats: ['value'] };
+  const ctx = E.run(JSON.parse(fs.readFileSync(path.join(FX, 'data_af.json'), 'utf8')), null, { now, good });
+  assert.ok(E.picks(ctx, 'value').some((p) => `${p.fid}|${p.mk}` === key));
+});
+
 test('valg af datakilde: frisk API-Football, ellers football-data.org, ellers gammel API-Football', () => {
   const t = Date.parse('2026-01-01T12:00:00Z');
   const af = { generated: '2026-01-01T07:00:00Z', fixtures: [{}] }, fd = { source: 'fd' };

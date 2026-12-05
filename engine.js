@@ -94,7 +94,7 @@ function evalRec(mk,m,S,c,H,A){
   return c.T===subj?P.own(m,S,c.T):P.mir(m,S,c.T);
 }
 
-function analyzeMatch(it,S,base){
+function analyzeMatch(it,S,base,good){
   const fx=it.fx,H=fx.h,A=fx.a,now=Date.parse(fx.d);
   const src=[
     {key:'A',label:`${fx.hn} – seneste 10`,recs:it.hh.slice(0,10),T:H},
@@ -136,7 +136,7 @@ function analyzeMatch(it,S,base){
     sc*=Math.max(.4,1-.12*against.length);
     if(valid.length<3)sc*=.7;
     const score=Math.max(1,Math.min(100,Math.round(sc)));
-    const elig=score>=60&&p>=.6&&support>=3&&z>=.2;
+    const gv=good&&good.bets&&good.bets[`${fx.id}|${mk.id}`],elig=(score>=60&&p>=.6&&support>=3&&z>=.2)||!!(gv&&gv.cats&&gv.cats.includes('value')); // value-bets fra Pinnacle-scannet (deep.py) vises også uden streak-krav
     out.push({id:mk.id,grp:mk.grp,label:mk.L(fx),p,base:b,score,elig,support,valid:valid.length,against,comps,N});
   }
   out.sort((a,b)=>b.score-a.score||b.p-a.p);
@@ -236,10 +236,10 @@ function prepare(d,o){
   if(d.errors&&d.errors.length)note+=' Nogle data kunne ikke hentes ved sidste opdatering.';
   return {gen,isAF,total:fx.length,items,byId,AFS,PD,bases,note:note.trim()};
 }
-// Analysér alle kampe med data (det render gjorde): [{it,res}]
-function analyzeAll(items,S,bases){
+// Analysér alle kampe med data (det render gjorde): [{it,res}]. good: good.json (value-bets herfra er altid med)
+function analyzeAll(items,S,bases,good){
   const ok=items.filter(x=>!x.fail),base=computeBase(ok,S);
-  return ok.map(it=>({it,res:analyzeMatch(it,S,(bases&&bases[it.fx.code])||base)}));
+  return ok.map(it=>({it,res:analyzeMatch(it,S,(bases&&bases[it.fx.code])||base,good)}));
 }
 
 /* ---------- krav og udvælgelse ---------- */
@@ -318,8 +318,8 @@ function picks(ctx,mode){const good=ctx.good,mm=modeOf(['best','value','hp'].inc
 function run(af,fd,o){o=o||{};const now=o.now!=null?o.now:Date.now();
   const d=pickSource(af,fd,now);if(!d)return null;
   const P=prepare(d,{now,days:o.days??3,max:o.max??500,cups:o.cups??true,leagues:o.leagues||LEAGUES.map(l=>l[0]),fdComps:o.fdComps||FDC.map(c=>c[0]),prio:o.prio||'rank'});
-  const S=P.isAF?P.AFS:{};
-  return {ALL:analyzeAll(P.items,S,P.bases),S,PD:P.PD,af:P.isAF,good:o.good&&o.good.bets?o.good:null,prep:P};
+  const S=P.isAF?P.AFS:{},good=o.good&&o.good.bets?o.good:null;
+  return {ALL:analyzeAll(P.items,S,P.bases,good),S,PD:P.PD,af:P.isAF,good,prep:P};
 }
 
 return {dk,gfor,gag,tot,sOf,firstOf,cornOf,cardOf,PROPS,MK,NOTE,tcOwn,tcOpp,W,YEAR,poissonModel,teamModel,computeBase,evalRec,analyzeMatch,teamStreaks,
