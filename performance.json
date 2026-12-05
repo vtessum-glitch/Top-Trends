@@ -1,8 +1,73 @@
 {
- "genereret": "2026-12-05T22:29:56+01:00",
+ "genereret": "2026-12-05T22:50:31+01:00",
  "tilstande": {
-  "best": {
-   "navn": "Bedste spil pr. dag",
+  "value": {
+   "navn": "Value bets",
+   "samlet": {
+    "bets": 2,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 2,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "spillerbets": {
+    "bets": 0,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 0,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "holdbets": {
+    "bets": 2,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 2,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "player_shots_on_target": {
+    "bets": 0,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 0,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "pr_marked": {
+    "Hjørnespark": {
+     "bets": 2,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 2,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    }
+   }
+  },
+  "hp": {
+   "navn": "High probability",
    "samlet": {
     "bets": 3,
     "afgjort": 0,
@@ -52,7 +117,7 @@
     "snitodds": null
    },
    "pr_marked": {
-    "Begge hold scorer": {
+    "Dobbeltchance/1X2": {
      "bets": 1,
      "afgjort": 0,
      "vundet": 0,
@@ -64,25 +129,13 @@
      "roi": null,
      "snitodds": null
     },
-    "Hjørnespark": {
-     "bets": 1,
+    "Over/under mål": {
+     "bets": 2,
      "afgjort": 0,
      "vundet": 0,
      "tabt": 0,
      "annulleret": 0,
-     "afventer": 1,
-     "hitrate": null,
-     "units": 0,
-     "roi": null,
-     "snitodds": null
-    },
-    "Holdmål": {
-     "bets": 1,
-     "afgjort": 0,
-     "vundet": 0,
-     "tabt": 0,
-     "annulleret": 0,
-     "afventer": 1,
+     "afventer": 2,
      "hitrate": null,
      "units": 0,
      "roi": null,
@@ -254,6 +307,21 @@
      "roi": null,
      "snitodds": null
     }
+   }
+  },
+  "strategier_samlet": {
+   "navn": "Value + high probability (unikke bets)",
+   "samlet": {
+    "bets": 5,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 5,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
    }
   }
  }
