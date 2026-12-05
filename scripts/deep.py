@@ -277,7 +277,19 @@ for x in c.get("wide") or c["loose"]:
         nobet.append("lille stikprøve")
     if sharp is not None and sharp < -0.03:
         nobet.append("Bet365 betaler under Pinnacles fair pris")
-    out.append({**x, "stake": stake, "cat": cat, "avg_min": avg_min, "nobet": nobet,
+    # Datagrundlag: antal unikke kampe bag tallene (seneste-10 for hvert hold + indbyrdes; hjemme/ude er delmængder og tælles ikke igen)
+    if player:
+        n_data = len(rows)
+    else:
+        n_data = 0
+        for s_ in x.get("comps", []):
+            m_ = re.search(r": (\d+)/(\d+)", s_)
+            if m_ and ("seneste" in s_.split(":")[0] or s_.startswith("Indbyrdes")):
+                n_data += int(m_.group(2))
+    # Usikkerhed på estimatet (procentpoint): afhænger af hvor godt markedet er kendt + hvor uenige modellerne er
+    unc = {"Pinnacle": 0.02, "Bet365 uden margin": 0.03, "Bet365 minus anslået margin": 0.06}.get(mkt_src, 0.08) + 0.25 * spread
+    strength = "Stærk" if (n_data >= 18 and spread <= 0.10 and mkt_src == "Pinnacle") else "God" if (n_data >= (5 if player else 14) and spread <= 0.15) else "Svag"
+    out.append({**x, "stake": stake, "cat": cat, "avg_min": avg_min, "nobet": nobet, "n_data": n_data, "unc": round(unc, 3), "strength": strength,
                 "elo": {"h": round(elo[h]), "a": round(elo[a]), "diff": round(elo[h] + 65 - elo[a]), "nh": games[h], "na": games[a]},
                 "xg": {"h": fh, "a": fa}, "lam": [round(lam_h, 2), round(lam_a, 2)],
                 "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_mc": p_mc and round(p_mc, 3),
@@ -288,25 +300,52 @@ for x in c.get("wide") or c["loose"]:
 
 out.sort(key=lambda z: -z["q"])
 if DAY == "all":
-    # good.json: de bets, som siden må vise (alle sektioner). Samme krav som «Dagens 10».
-    # Gode bets: alle hårde regler bestået, estimat ≥ 60 %, EV ≥ 0 (stærkt ved ≥ +3 %). Højst 10 pr. dag, de bedste først. Ingen opfyldning med dårlige bets.
-    MAXDAY = 10
-    perday = {}
-    for z in out:  # out er sorteret efter kvalitet
+    # To adskilte strategier (docs/strategier.md):
+    #  VALUE: EV ≥ +3 % ved Bet365, estimat ≥ 50 %, EV stadig ≥ 0 når estimatet sænkes med usikkerheden, datagrundlag mindst «God».
+    #  HIGH PROBABILITY: estimat ≥ 80 %, odds ≥ 1,20, estimat minus usikkerhed ≥ 75 %, datagrundlag mindst «God». EV vises, også når den er negativ.
+    #  Fælles hårde regler: odds ≥ 1,20, nok kampe, spillere ≥ 70 min. Pinnacle-reglen gælder kun Value.
+    #  Højst 10 pr. dag pr. kategori, ét bet pr. kamp pr. kategori. Ingen opfyldning.
+    MAXDAY, VAL_EV, VAL_P, HP_P, HP_LOW = 10, 0.03, 0.50, 0.80, 0.75
+    def dkey(z): return _dt.datetime.fromisoformat(z["d"].replace("Z", "+00:00")).astimezone(_dt.timezone(_dt.timedelta(hours=1))).date().isoformat()
+    def qual_val(z):
         hard = [n for n in z["nobet"] if n != "EV under +3 %"]
-        if hard or z["ev"] is None or z["ev"] < 0 or z["p_est"] < 0.60:
-            continue
-        day = _dt.datetime.fromisoformat(z["d"].replace("Z", "+00:00")).astimezone(_dt.timezone(_dt.timedelta(hours=1))).date().isoformat()
-        L = perday.setdefault(day, [])
-        if len(L) < MAXDAY and not any(y["fid"] == z["fid"] for y in L):  # ét bet pr. kamp
-            L.append(z)
-    good = {f"{z['fid']}|{z['mk']}": {"est": z["p_est"], "ev": z["ev"], "pm": z["p_mkt"], "pms": z["mkt_src"], "stake": z["stake"], "q": z["q"], "sharp": z["sharp"], "strong": z["ev"] >= 0.03}
-            for L in perday.values() for z in L}
+        if hard or z["ev"] is None or z["ev"] < VAL_EV or z["p_est"] < VAL_P or z["strength"] == "Svag":
+            return None
+        if (z["p_est"] - z["unc"] / 2) * z["o"] - 1 < 0:  # EV skal holde, også når estimatet sænkes med halvdelen af usikkerheden
+            return None
+        return min(z["ev"], 0.15) * 100 + z["p_est"] * 25 + {"Stærk": 8, "God": 4}.get(z["strength"], 0) - z["spread"] * 30 - 3 * len(z.get("against") or [])
+    def qual_hp(z):
+        hard = [n for n in z["nobet"] if n not in ("EV under +3 %", "Bet365 betaler under Pinnacles fair pris")]
+        if hard or not z["o"] or z["o"] < 1.20 or z["p_est"] < HP_P or z["p_est"] - z["unc"] < HP_LOW or z["strength"] == "Svag" or z["spread"] > 0.15:
+            return None
+        return z["p_est"] * 100 + (3 if z["o"] >= 1.30 else 0) + {"Stærk": 6, "God": 3}.get(z["strength"], 0) + max(-5, min(5, (z["ev"] or 0) * 50)) - z["spread"] * 30
+    picked = {"value": {}, "hp": {}}
+    for cat_, fn in (("value", qual_val), ("hp", qual_hp)):
+        scored = sorted(((fn(z), z) for z in out), key=lambda t: -(t[0] if t[0] is not None else -1e9))
+        for sc_, z in scored:
+            if sc_ is None:
+                break
+            L = picked[cat_].setdefault(dkey(z), [])
+            if len(L) < MAXDAY and not any(y["fid"] == z["fid"] for _, y in L):
+                L.append((sc_, z))
+    good = {}
+    for cat_, days in picked.items():
+        for L in days.values():
+            for rank, (sc_, z) in enumerate(L, 1):
+                k = f"{z['fid']}|{z['mk']}"
+                e = good.setdefault(k, {"est": z["p_est"], "ev": z["ev"], "pm": z["p_mkt"], "pms": z["mkt_src"], "pb": z["p_book"],
+                                         "stake": z["stake"] if (z["ev"] or 0) >= 0 else 0, "sharp": z["sharp"], "strong": (z["ev"] or 0) >= 0.03,
+                                         "spread": z["spread"], "unc": z["unc"], "n": z["n_data"], "str": z["strength"], "best": z["best"], "cats": [], "q": 0})
+                e["cats"].append(cat_)
+                e["q" + ("v" if cat_ == "value" else "h")] = round(sc_, 1)
+                e["r" + ("v" if cat_ == "value" else "h")] = rank
+                e["q"] = max(e["q"], round(sc_, 1))
+    perday = {cat_: {d_: len(L) for d_, L in days.items()} for cat_, days in picked.items()}
     json.dump({"generated": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
-               "rules": "Højst 10 pr. dag, ét pr. kamp. Markedsforankret estimat ≥ 60 %, EV ≥ 0 (stærkt ved ≥ +3 %), odds ≥ 1,20, Bet365 højst 3 % under Pinnacles fair pris, nok data, spillere ≥ 70 min.",
+               "rules": {"value": "EV ≥ +3 % ved Bet365, estimat ≥ 50 %, EV ≥ 0 også når estimatet sænkes med halv usikkerhed, datagrundlag mindst God, Bet365 højst 3 % under Pinnacle", "hp": "Estimat ≥ 80 %, odds ≥ 1,20 (helst 1,30+), estimat minus usikkerhed ≥ 75 %, datagrundlag mindst God, modeller højst 15 point uenige", "fælles": "odds ≥ 1,20, nok kampe, spillere ≥ 70 min, højst 10 pr. dag pr. kategori, ét pr. kamp"},
                "perday": {k: len(v) for k, v in perday.items()},
                "bets": good}, open("good.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    print(f"good.json: {len(good)} gode bets ud af {len(out)} kandidater")
+    print(f"good.json: {len(good)} bets ud af {len(out)} kandidater · pr. dag {perday}")
 json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"{len(out)} kandidater for {DAY}; Pinnacle-linjer: {sum(1 for z in out if z['mkt_src'] == 'Pinnacle')}")
 for z in out[:30]:

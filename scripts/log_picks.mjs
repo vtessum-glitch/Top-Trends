@@ -28,8 +28,9 @@ await w.__TT.scanAll();
 const err = w.document.querySelector('#err')?.textContent;
 if (err) { console.error('Fejl fra siden:', err); process.exit(1); }
 const out = { t: new Date().toISOString(), picks: {} };
-// Historikken logger kun «Bedste spil pr. dag» (= good.json-listen), med de tal siden viser
-out.picks.best = w.__TT.picks('best');
+// Historikken logger de to strategier hver for sig (value og high probability), med de tal siden viser
+out.picks.value = w.__TT.picks('value');
+out.picks.hp = w.__TT.picks('hp');
 fs.writeFileSync('picks_now.json', JSON.stringify(out));
 console.log('Anbefalinger:', Object.entries(out.picks).map(([k, v]) => `${k}=${v.length}`).join(' '));
 w.close();

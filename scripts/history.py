@@ -154,7 +154,7 @@ def main():
                 if e is None:
                     e = E[key] = {"mode": mode, "first": cur["t"], "status": "open"}
                 e.update({k: p.get(k) for k in ("fid", "d", "lg", "m", "mk", "lab", "p", "o", "sc", "t", "pid")})
-                e.update({k: p[k] for k in ("est", "ev", "pm", "pms", "stake", "cat", "reason", "conf") if p.get(k) is not None})
+                e.update({k: p[k] for k in ("est", "ev", "pm", "pms", "pb", "stake", "str", "n", "both", "cat", "reason", "conf") if p.get(k) is not None})
                 e["last"] = cur["t"]
                 e["withdrawn"] = False
         for key, e in E.items():
