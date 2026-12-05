@@ -112,6 +112,14 @@ jobs:
           git pull --rebase origin main
           git push
         continue-on-error: true
+      - name: Send dagens bedste bets til telefonen (ntfy)
+        id: notify
+        if: github.event_name != 'push'
+        env:
+          # Kanalnavnet i ntfy-appen. Kan skjules ved at oprette hemmeligheden NTFY_TOPIC i repoets indstillinger.
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'top-trends-a22219719b' }}
+        run: python3 scripts/notify.py
+        continue-on-error: true
       - name: Tjek at alt lykkedes og data er friske
         if: always()
         env:
@@ -123,5 +131,6 @@ jobs:
           STEP_HISTORY: ${{ steps.history.outcome }}
           STEP_TRACKER: ${{ steps.tracker.outcome }}
           STEP_COMMIT: ${{ steps.commit.outcome }}
+          STEP_NOTIFY: ${{ steps.notify.outcome }}
           MAX_AGE_HOURS: "20"
         run: python3 scripts/check_health.py
