@@ -12,6 +12,7 @@ Læser data_af.json og cands.json (fra scripts/cands.mjs) og beriger hvert kandi
     spiller < 70 min. i snit, lille stikprøve)
 
 Brug: python3 scripts/deep.py YYYY-MM-DD [cands.json] [deep.json]
+      python3 scripts/deep.py all cands.json deep_all.json   (alle kommende kampe + skriver good.json til siden)
 Alle tal kommer fra datafilerne; intet opfindes. Mangler data, står feltet som null.
 """
 import json
@@ -150,10 +151,14 @@ def novig(mk, book):
     return None
 
 
+import datetime as _dt
+NOW = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=1))).isoformat()
 rng = random.Random(7)
 out = []
 for x in c["loose"]:
-    if x["d"][:10] != DAY:
+    if DAY != "all" and x["d"][:10] != DAY:
+        continue
+    if DAY == "all" and x["d"] < NOW:
         continue
     fx = fx_by.get(x["fid"]) or {}
     od = odds.get(str(x["fid"])) or {}
@@ -252,6 +257,14 @@ for x in c["loose"]:
                 "q": round(q, 1)})
 
 out.sort(key=lambda z: -z["q"])
+if DAY == "all":
+    # good.json: de bets, som siden må vise (alle sektioner). Samme krav som «Dagens 10».
+    good = {f"{z['fid']}|{z['mk']}": {"est": z["p_est"], "ev": z["ev"], "pm": z["p_mkt"], "pms": z["mkt_src"], "stake": z["stake"], "q": z["q"]}
+            for z in out if not z["nobet"] and z["p_est"] >= 0.65 and z["p_site"] >= 0.70}
+    json.dump({"generated": _dt.datetime.now(_dt.timezone.utc).isoformat(timespec="seconds"),
+               "rules": "EV ≥ +3 %, estimeret ≥ 65 %, streak-model ≥ 70 %, odds ≥ 1,20, nok data, spillere ≥ 70 min.",
+               "bets": good}, open("good.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"good.json: {len(good)} gode bets ud af {len(out)} kandidater")
 json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"{len(out)} kandidater for {DAY}; Pinnacle-linjer: {sum(1 for z in out if z['mkt_src'] == 'Pinnacle')}")
 for z in out[:30]:

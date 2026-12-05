@@ -4,7 +4,7 @@ import { JSDOM } from 'jsdom';
 import fs from 'node:fs';
 
 const html = fs.readFileSync('index.html', 'utf8');
-const files = { 'data_af.json': 'data_af.json', 'data.json': 'data.json', 'history.json': 'history.json' };
+const files = { 'data_af.json': 'data_af.json', 'data.json': 'data.json', 'history.json': 'history.json', 'good.json': 'good.json' };
 const dom = new JSDOM(html, {
   url: 'https://vtessum-glitch.github.io/Top-Trends/',
   runScripts: 'dangerously',
