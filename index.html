@@ -140,6 +140,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <h2>Dagens 10</h2>
   <p class="lead">Ti håndplukkede spil til én dag, udvalgt af Claude efter en dyb gennemgang: statistikken her på siden, Bet365-odds og de seneste nyheder om opstillinger, skader og form. Hvert spil har en begrundelse og en risiko. Opdateres hver morgen inden kl. 8.</p>
   <div id="d10meta" class="dck" style="margin:0 0 14px"></div>
+  <div id="d10sum" class="combos" style="margin-bottom:16px"></div>
   <div class="cards" id="cD10"><div class="empty">Henter dagens analyse …</div></div>
 </div></section>
 <section class="band sec" id="top10"><div class="wrap">
@@ -978,9 +979,9 @@ window.__TT={
     try{for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers();const out=[];
       for(const a of ALL){const fx=a.it.fx;if(fx.miss&&fx.miss.length)continue;
         for(const r of a.res.filter(r=>r.elig&&okVal(fx,r)))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(3),base:+r.base.toFixed(3),o:oddFor(fx,r),sc:r.score,
-          comps:r.comps.filter(c=>c.n).map(c=>`${c.label}: ${c.k}/${c.n}`),against:r.against.map(c=>c.label),
+          comps:r.comps.filter(c=>c.n).map(c=>`${c.label}: ${c.k}/${c.n}`+(c.key!=='E'&&c.key!=='P'&&c.key!=='R'&&c.seq&&c.seq.length>=5?` (seneste 5: ${c.seq.slice(0,5).filter(Boolean).length}/5)`:'')+(c.streak>=3?` · streak ${c.streak}`:'')),against:r.against.map(c=>c.label),h:fx.h,a:fx.a,hn:fx.hn,an:fx.an,
           inj:(fx.inj||[]).filter(x=>x.y!=='Questionable').map(x=>(x.t===fx.h?fx.hn:fx.an)+': '+x.n+' ('+x.r+')'),ref:fx.ref||null,refK:fx.refS?+fx.refS.k.toFixed(2):null})}
-      for(const x of PLAY)if(x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player'});
+      for(const x of PLAY)if(x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player',h:x.fx.h,a:x.fx.a,hn:x.fx.hn,an:x.fx.an});
       return out}
     finally{cfg.mode=save;for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers()}},
   picks(mode){const save=cfg.mode;cfg.mode=mode;
@@ -995,15 +996,21 @@ const RAW_D10='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/
 let D10=null;
 async function loadD10(){D10=(await getJSON(RAW_D10))||(await getJSON('dagens10.json'));drawD10()}
 function drawD10(){const el=$('#cD10');if(!el)return;
-  if(!D10||!D10.picks||!D10.picks.length){el.innerHTML=emptyMsg('Dagens analyse er ikke klar endnu. Den laves hver morgen inden kl. 8.');$('#d10meta').textContent='';return}
+  if(!D10||!D10.picks||!D10.picks.length){el.innerHTML=emptyMsg('Dagens analyse er ikke klar endnu. Den laves hver morgen inden kl. 8.');$('#d10meta').textContent='';$('#d10sum').innerHTML='';return}
   const dn=dayName(D10.day),st=e=>{const H=HIST&&HIST.entries&&HIST.entries[`d10|${e.fid}|${e.mk}`];return H&&H.status};
-  const done=D10.picks.filter(e=>['won','lost'].includes(st(e))),won=done.filter(e=>st(e)==='won').length;
-  const avgP=D10.picks.reduce((s,e)=>s+e.p,0)/D10.picks.length;
-  $('#d10meta').innerHTML=`<b>${esc(dn.n)} ${esc(dn.d)}</b> · analyseret ${esc(fmtNow(D10.generated))} · gns. sandsynlighed ${pct(avgP)}${done.length?` · indtil nu <b>${won} af ${done.length}</b> gået hjem`:''}<br><span style="color:var(--mute)">Kilder: ${esc(D10.data||'')}</span>${D10.note?`<br><span style="color:var(--mute)">${esc(D10.note)}</span>`:''}`;
-  el.innerHTML=D10.picks.map(e=>{const s=st(e),stTxt=s==='won'?'<span class="hr h4">✓ Gik hjem</span>':s==='lost'?'<span class="hr h1">✗ Tabt</span>':s==='void'?'<span class="tag">Annulleret</span>':'';
-    return `<article class="pick${e.rank===1?' first':''}">${e.rank===1?'<span class="crown">Dagens sikreste</span>':''}<div class="ph"><span class="rk">#${e.rank}</span><div class="when"><b>kl. ${esc(fmtHM(e.d))}</b><span>${esc(e.lg)}</span></div>${stTxt}</div>
+  const P=D10.picks,done=P.filter(e=>['won','lost'].includes(st(e))),won=done.filter(e=>st(e)==='won').length;
+  const pe=e=>e.est!=null?e.est:e.p,avgP=P.reduce((s,e)=>s+pe(e),0)/P.length,sg=v=>(v>0?'+':'')+Math.round(v*100)+' %';
+  $('#d10meta').innerHTML=`<b>${esc(dn.n)} ${esc(dn.d)}</b> · analyseret ${esc(fmtNow(D10.generated))} · ${P.length} spil · gns. estimeret sandsynlighed ${pct(avgP)}${done.length?` · indtil nu <b>${won} af ${done.length}</b> gået hjem`:''}<br><span style="color:var(--mute)">Kilder: ${esc(D10.data||'')}</span>${D10.note?`<br><span style="color:var(--mute)">${esc(D10.note)}</span>`:''}`;
+  const S=D10.summary,byR=r=>P.find(e=>e.rank===r),lnk=(t,r)=>{const e=byR(r);return e?`<li><span><b>${t}</b><br><span class="s">#${e.rank} ${esc(e.m)} · ${esc(e.lab)} · odds ${e.o?dk(e.o.toFixed(2)):'–'}${e.ev!=null?' · EV '+sg(e.ev):''}</span></span></li>`:''};
+  $('#d10sum').innerHTML=S?`<article class="combo"><h3>Konklusion</h3><ul class="legs">${(S.top3||[]).map((r,i)=>lnk(`Top ${i+1}`,r)).join('')}${lnk('Højeste sandsynlighed',S.maxp)}${lnk('Højeste forventede værdi',S.maxev)}${lnk('Bedste over/under',S.ou)}${lnk('Bedste begge hold scorer',S.btts)}${lnk('Mest interessante value-bet',S.value)}</ul>${S.text?`<p class="warn" style="margin:8px 0 0">${esc(S.text)}</p>`:''}</article>`:'';
+  el.innerHTML=P.map(e=>{const s=st(e),stTxt=s==='won'?'<span class="hr h4">✓ Gik hjem</span>':s==='lost'?'<span class="hr h1">✗ Tabt</span>':s==='void'?'<span class="tag">Annulleret</span>':'';
+    const M=e.mod||{};
+    return `<article class="pick${e.rank===1?' first':''}">${e.rank===1?'<span class="crown">Dagens stærkeste bet</span>':''}<div class="ph"><span class="rk">#${e.rank}</span><div class="when"><b>kl. ${esc(fmtHM(e.d))}</b><span>${esc(e.lg)}</span></div>${stTxt}</div>
     <div class="tm">${esc(e.m)}</div><div class="mk">${esc(e.lab)}</div>
-    <div class="nums"><span>Sandsynlighed <b>${pct(e.p)}</b></span><span>Bet365 <b>${e.o?dk(e.o.toFixed(2)):'–'}</b></span><span>Fair odds <b>${fairOdds(e.p)}</b></span><span>Tillid <b>${esc(e.conf||'')}</b></span></div>
+    <div class="nums"><span>Estimeret <b>${pct(pe(e))}</b></span><span>Bet365 <b>${e.o?dk(e.o.toFixed(2)):'–'}</b>${e.pb!=null?` (${pct(e.pb)})`:''}</span>${e.pm!=null?`<span title="${esc(e.pms||'')}">Marked uden margin <b>${pct(e.pm)}</b></span>`:''}${e.ev!=null?`<span>EV <b style="color:${e.ev>=0?'var(--pos)':'var(--neg)'}">${sg(e.ev)}</b></span>`:''}${e.best&&e.best[0]?`<span>Bedste odds <b>${dk(e.best[0].toFixed(2))}</b> ${esc(e.best[1]||'')}</span>`:''}${e.o0&&e.o&&e.o0!==e.o?`<span>Odds bevæget <b>${dk(e.o0.toFixed(2))} → ${dk(e.o.toFixed(2))}</b></span>`:''}<span>Tillid <b>${esc(e.conf||'')}</b></span></div>
+    ${M.site!=null||M.dc!=null?`<div class="nums" style="margin-top:6px"><span>Streak-model <b>${M.site!=null?pct(M.site):'–'}</b></span>${M.dc!=null?`<span>Dixon-Coles <b>${pct(M.dc)}</b></span>`:''}${M.mc!=null?`<span>Monte Carlo 10.000 <b>${pct(M.mc)}</b></span>`:''}${M.elo?`<span>Elo-forskel <b>${esc(M.elo)}</b></span>`:''}</div>`:''}
+    ${e.xg?`<p class="warn" style="margin:8px 0 0"><b>xG/xGA (seneste 10):</b> ${esc(e.xg)}</p>`:''}
+    ${e.l510&&e.l510.length?`<details style="margin-top:6px"><summary style="cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:14px;font-weight:600">Seneste 5 og 10 kampe og streaks</summary><ul class="why">${e.l510.map(w=>`<li>${esc(w)}</li>`).join('')}</ul></details>`:''}
     <ul class="why">${(e.why||[]).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>${e.risk?`<p class="warn" style="margin:8px 0 0"><b>Risiko:</b> ${esc(e.risk)}</p>`:''}</article>`}).join('')}
 
 let HIST=null,hMode='d10';

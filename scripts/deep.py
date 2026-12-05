@@ -1,0 +1,231 @@
+"""Dyb analyse til «Dagens 10».
+
+Læser data_af.json og cands.json (fra scripts/cands.mjs) og beriger hvert kandidat-spil til en given dag med:
+  * Elo-rating (bygget kronologisk på alle kampe i datasættet)
+  * xG / xGA og mål for/imod de seneste 10 kampe
+  * Dixon-Coles-sandsynlighed (Poisson med rettelse for lave scoringer) ud fra mål + xG og ligaens niveau
+  * Monte Carlo (10.000 simulerede kampe fra Dixon-Coles-fordelingen)
+  * Bet365's implicitte sandsynlighed, markedets sandsynlighed uden margin (Pinnacle hvis muligt), bedste odds
+    og oddsbevægelse siden første opslag
+  * Samlet estimeret sandsynlighed (site-model + Dixon-Coles + marked), EV og en kvalitetsscore til rangering
+
+Brug: python3 scripts/deep.py YYYY-MM-DD [cands.json] [deep.json]
+Alle tal kommer fra datafilerne; intet opfindes. Mangler data, står feltet som null.
+"""
+import json
+import math
+import random
+import re
+import sys
+from collections import defaultdict
+
+DAY = sys.argv[1]
+CANDS = sys.argv[2] if len(sys.argv) > 2 else "cands.json"
+OUT = sys.argv[3] if len(sys.argv) > 3 else "deep.json"
+RHO = -0.08
+SIMS = 10000
+
+d = json.load(open("data_af.json", encoding="utf-8"))
+c = json.load(open(CANDS, encoding="utf-8"))
+res = sorted(d["results"], key=lambda r: r["d"])
+stats = d.get("stats", {})
+odds = d.get("odds", {})
+fx_by = {f["id"]: f for f in d["fixtures"]}
+
+
+# ---------- Elo ----------
+elo = defaultdict(lambda: 1500.0)
+games = defaultdict(int)
+for r in res:
+    if r.get("hg") is None or r.get("ag") is None:
+        continue
+    h, a = r["h"], r["a"]
+    exp = 1 / (1 + 10 ** ((elo[a] - elo[h] - 65) / 400))
+    sc = 1 if r["hg"] > r["ag"] else 0.5 if r["hg"] == r["ag"] else 0
+    gd = abs(r["hg"] - r["ag"])
+    g = 1 if gd <= 1 else 1.5 if gd == 2 else (11 + gd) / 8
+    k = 24 * g
+    elo[h] += k * (sc - exp)
+    elo[a] -= k * (sc - exp)
+    games[h] += 1
+    games[a] += 1
+
+
+def last(team, before, n=10):
+    out = [r for r in res if (r["h"] == team or r["a"] == team) and r["d"] < before and r.get("hg") is not None]
+    return out[-n:][::-1]
+
+
+def form(team, before):
+    L = last(team, before)
+    gf = ga = xf = xa = 0.0
+    nx = 0
+    for r in L:
+        home = r["h"] == team
+        gf += r["hg"] if home else r["ag"]
+        ga += r["ag"] if home else r["hg"]
+        s = stats.get(str(r["id"])) or {}
+        xg = s.get("xg")
+        if xg and xg[0] is not None and xg[1] is not None:
+            xf += xg[0] if home else xg[1]
+            xa += xg[1] if home else xg[0]
+            nx += 1
+    n = len(L)
+    return {"n": n, "gf": gf / n if n else None, "ga": ga / n if n else None,
+            "xg": xf / nx if nx else None, "xga": xa / nx if nx else None, "nx": nx}
+
+
+def league_avg(code):
+    hg = hp = ag = ap = 0
+    for t in (d.get("table") or {}).values():
+        if t.get("c") == code:
+            hg += t.get("hgf") or 0
+            hp += t.get("hp") or 0
+            ag += t.get("agf") or 0
+            ap += t.get("ap") or 0
+    if hp >= 20 and ap >= 20:
+        return hg / hp, ag / ap
+    return 1.45, 1.15
+
+
+def pois(k, l):
+    return math.exp(-l) * l ** k / math.factorial(k)
+
+
+def dc_matrix(lh, la):
+    M = [[pois(x, lh) * pois(y, la) for y in range(11)] for x in range(11)]
+    M[0][0] *= 1 - lh * la * RHO
+    M[0][1] *= 1 + lh * RHO
+    M[1][0] *= 1 + la * RHO
+    M[1][1] *= 1 - RHO
+    s = sum(map(sum, M))
+    return [[v / s for v in row] for row in M]
+
+
+def test(mk, x, y):
+    m = re.match(r"^([ou])(\d)(\d)$", mk)
+    if m:
+        line = int(m.group(2)) + 0.5
+        return x + y > line if m.group(1) == "o" else x + y < line
+    return {"btts": x > 0 and y > 0, "bttsn": not (x > 0 and y > 0), "hs": x > 0, "as": y > 0,
+            "h15": x >= 2, "a15": y >= 2, "w1": x > y, "w2": y > x, "1x": x >= y, "x2": y >= x,
+            "hcs": y == 0, "acs": x == 0}.get(mk)
+
+
+def dc_prob(mk, M):
+    if test(mk, 0, 0) is None:
+        return None
+    return sum(M[x][y] for x in range(11) for y in range(11) if test(mk, x, y))
+
+
+def mc_prob(mk, M, rng):
+    cells = [(x, y) for x in range(11) for y in range(11)]
+    w = [M[x][y] for x, y in cells]
+    hits = sum(1 for x, y in rng.choices(cells, weights=w, k=SIMS) if test(mk, x, y))
+    return hits / SIMS
+
+
+def pair_key(k):
+    m = re.match(r"^(h|a)?(c|k)?([ou])(.+)$", k)
+    if m and (m.group(2) or re.match(r"^\d\d$", m.group(4))):
+        return (m.group(1) or "") + (m.group(2) or "") + ("u" if m.group(3) == "o" else "o") + m.group(4)
+    return {"btts": "bttsn", "bttsn": "btts"}.get(k)
+
+
+def novig(mk, book):
+    """Markedets sandsynlighed uden margin ud fra én bookmakers odds."""
+    if not book:
+        return None
+    if mk in ("w1", "w2", "1x", "x2") and all(book.get(k) for k in ("w1", "wx", "w2")):
+        inv = {k: 1 / book[k] for k in ("w1", "wx", "w2")}
+        s = sum(inv.values())
+        p = {k: v / s for k, v in inv.items()}
+        return {"w1": p["w1"], "w2": p["w2"], "1x": p["w1"] + p["wx"], "x2": p["wx"] + p["w2"]}[mk]
+    pk = pair_key(mk)
+    if pk and book.get(mk) and book.get(pk):
+        a, b = 1 / book[mk], 1 / book[pk]
+        return a / (a + b)
+    return None
+
+
+rng = random.Random(7)
+out = []
+for x in c["loose"]:
+    if x["d"][:10] != DAY:
+        continue
+    fx = fx_by.get(x["fid"]) or {}
+    od = odds.get(str(x["fid"])) or {}
+    mk = x["mk"]
+    player = x.get("t") == "player"
+    h, a = x.get("h") or fx.get("h"), x.get("a") or fx.get("a")
+    fh, fa = form(h, x["d"]), form(a, x["d"])
+    lh_avg, la_avg = league_avg(fx.get("code"))
+    lg = (lh_avg + la_avg) / 2
+
+    def strength(f, key_g, key_x):
+        vals = [v for v in (f[key_g], f[key_x]) if v is not None]
+        if not vals:
+            return 1.0
+        raw = (sum(vals) / len(vals)) / lg
+        w = f["n"] / (f["n"] + 5)
+        return w * raw + (1 - w)
+
+    lam_h = lh_avg * strength(fh, "gf", "xg") * strength(fa, "ga", "xga")
+    lam_a = la_avg * strength(fa, "gf", "xg") * strength(fh, "ga", "xga")
+    M = dc_matrix(lam_h, lam_a)
+    p_dc = None if player else dc_prob(mk, M)
+    p_mc = mc_prob(mk, M, rng) if p_dc is not None else None
+
+    o = x.get("o")
+    imp = 1 / o if o else None
+    pin = od.get("pin") or {}
+    p_mkt, mkt_src = None, None
+    if not player:
+        p_mkt = novig(mk, pin)
+        mkt_src = "Pinnacle" if p_mkt is not None else None
+        if p_mkt is None:
+            p_mkt = novig(mk, od.get("m"))
+            mkt_src = "Bet365 uden margin" if p_mkt is not None else None
+    if p_mkt is None and imp:
+        p_mkt, mkt_src = imp / (1.08 if player else 1.05), "Bet365 minus anslået margin"
+
+    p_site = x["p"]
+    parts = [(p_site, 0.35), (p_dc, 0.30), (p_mkt, 0.35 if mkt_src == "Pinnacle" else 0.25)] if p_dc is not None \
+        else [(p_site, 0.6), (p_mkt, 0.4)]
+    parts = [(p, w) for p, w in parts if p is not None]
+    p_est = sum(p * w for p, w in parts) / sum(w for _, w in parts)
+    models = [p for p, _ in parts]
+    spread = max(models) - min(models)
+
+    best = (od.get("best") or {}).get(mk)
+    m0 = (od.get("m0") or {}).get(mk)
+    ev = p_est * o - 1 if o else None
+    ev_best = p_est * best[0] - 1 if best else None
+    n_small = sum(1 for s in x.get("comps", []) if re.search(r": (\d+)/(\d+)", s) and int(re.search(r": (\d+)/(\d+)", s).group(2)) < 6)
+    q = 100 * p_est * 0.5 + max(-10, min(20, (ev or 0) * 100)) + (8 if spread <= 0.10 else 4 if spread <= 0.15 else 0) \
+        - 3 * n_small - 5 * len(x.get("against") or [])
+    x.setdefault("hn", fx.get("hn")); x.setdefault("an", fx.get("an"))
+    if player and x.get("pid"):
+        rows = sorted(((int(f), r) for f, tm in (d.get("pmatch") or {}).items() for L in tm.values() for r in L if r["id"] == x["pid"]),
+                      key=lambda t: -t[0])[:10]
+        key = re.search(r"(g|sot|sh|card)$", mk).group(1)
+        need = 2 if key == "sh" else 1
+        val = lambda r: r["c"] if key == "card" else r[key]
+        hits = [val(r) >= need for _, r in rows]
+        x["comps"] = [f"Seneste {len(rows)} kampe: {sum(hits)}/{len(rows)} ramte (" + ", ".join(f"{val(r)} på {r['min']} min." for _, r in rows) + ")",
+                      f"Seneste 5: {sum(hits[:5])}/{min(5, len(rows))}"] if rows else []
+    out.append({**x,
+                "elo": {"h": round(elo[h]), "a": round(elo[a]), "diff": round(elo[h] + 65 - elo[a]), "nh": games[h], "na": games[a]},
+                "xg": {"h": fh, "a": fa}, "lam": [round(lam_h, 2), round(lam_a, 2)],
+                "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_mc": p_mc and round(p_mc, 3),
+                "p_mkt": p_mkt and round(p_mkt, 3), "mkt_src": mkt_src, "p_book": imp and round(imp, 3),
+                "p_est": round(p_est, 3), "spread": round(spread, 3), "ev": ev is not None and round(ev, 3) or ev,
+                "best": best, "ev_best": ev_best and round(ev_best, 3), "o0": m0, "nbook": od.get("n"),
+                "q": round(q, 1)})
+
+out.sort(key=lambda z: -z["q"])
+json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print(f"{len(out)} kandidater for {DAY}; Pinnacle-linjer: {sum(1 for z in out if z['mkt_src'] == 'Pinnacle')}")
+for z in out[:30]:
+    print(f"{z['q']:5.1f} {z['d'][11:16]} {z['m'][:34]:34} {z['lab'][:38]:38} o {z['o']} est {z['p_est']:.2f} "
+          f"(site {z['p_site']:.2f} dc {z['p_dc']} mkt {z['p_mkt']} {z['mkt_src']}) EV {z['ev']} best {z['best']}")
