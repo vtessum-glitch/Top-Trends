@@ -39,7 +39,7 @@ button,input,select{font:inherit;font-size:16px}
 <header class="band top"><div class="wrap">
   <h1>Kampanalyse</h1>
   <p>Scanner dagens og de kommende kampe, sammenligner form, hjemme/ude, indbyrdes opgør og streaks, og udvælger de spil, hvor statistikken giver bred støtte.</p>
-  <div class="meta" id="meta"><span>Datakilde: <b>API-Football (api-sports.io)</b></span><span id="mUpd">Ingen data hentet endnu</span><span id="mUsed"></span></div>
+  <div class="meta" id="meta"><span>Datakilde: <b>football-data.org</b></span><span id="mUpd">Ingen data hentet endnu</span><span id="mUsed"></span></div>
 </div></header>
 
 <style>
@@ -58,22 +58,29 @@ label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
 .bar{height:8px;border-radius:9px;background:var(--chip);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
 .err{margin-top:12px;padding:12px 14px;border-radius:10px;background:light-dark(#fde9e4,#3a1a12);color:var(--neg);font-size:15px}
 .err:empty{display:none}
+[data-src=fd] .afOnly,[data-src=af] .fdOnly{display:none}
 </style>
 <section class="band setup" id="setup"><div class="wrap">
   <details id="setDet" open><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center"><h2 style="font-size:24px">Indstillinger og scanning</h2></summary>
+  <div style="margin-top:12px;max-width:640px"><label class="f" for="src">Datakilde</label><select class="inp" id="src">
+    <option value="fd">football-data.org – gratis, nuværende sæson (9 turneringer, mål-spil)</option>
+    <option value="af">API-Football – 20 ligaer + hjørne/kort (nuværende sæson kræver betalt plan)</option></select></div>
   <div class="grid" style="margin-top:12px">
-    <div><label class="f" for="key">API-Football nøgle</label><input class="inp" id="key" type="password" autocomplete="off" placeholder="Din nøgle fra dashboard.api-football.com">
+    <div class="fdOnly"><label class="f" for="fdkey">football-data.org nøgle</label><input class="inp" id="fdkey" type="password" autocomplete="off" placeholder="Din token fra football-data.org">
+      <p class="hint">Gratis token: registrér på football-data.org/client/register – den sendes på mail. Gemmes kun i din egen browser. Hjørnespark og kort findes ikke i denne kilde.</p></div>
+    <div class="afOnly"><label class="f" for="key">API-Football nøgle</label><input class="inp" id="key" type="password" autocomplete="off" placeholder="Din nøgle fra dashboard.api-football.com">
       <p class="hint">Gratis konto giver 100 kald pr. dag. Nøglen gemmes kun i din egen browser.</p></div>
     <div><label class="f" for="days">Periode</label><select class="inp" id="days"><option value="1">I dag</option><option value="2">I dag og i morgen</option><option value="3">De næste 3 dage</option></select>
       <label class="f" for="max" style="margin-top:12px">Maks. kampe at analysere</label><select class="inp" id="max"><option>6</option><option>10</option><option>12</option><option>16</option><option>20</option><option>30</option></select>
       <label class="f" for="prio" style="margin-top:12px">Prioritér når der er flere kampe end maks.</label><select class="inp" id="prio"><option value="rank">Højest rangerede ligaer først</option><option value="time">Tidligste kampe først</option></select></div>
-    <div><label class="f" for="plan">Abonnement</label><select class="inp" id="plan"><option value="free">Gratis (10 kald/min – langsom)</option><option value="paid">Betalt (hurtig)</option></select>
+    <div class="afOnly"><label class="f" for="plan">Abonnement</label><select class="inp" id="plan"><option value="free">Gratis (10 kald/min – langsom)</option><option value="paid">Betalt (hurtig)</option></select>
       <p class="hint" id="cost">Ca. 4 kald pr. kamp. Allerede hentede holddata genbruges i 12 timer.</p></div>
   </div>
-  <label class="f" style="margin-top:16px">Turneringer – Europas 20 bedste ligaer (UEFA's landerangering) + europæiske turneringer</label>
+  <div class="fdOnly"><label class="f" style="margin-top:16px">Turneringer i football-data.orgs gratisplan</label><div class="lg" id="fdlgs"></div></div>
+  <div class="afOnly"><label class="f" style="margin-top:16px">Turneringer – Europas 20 bedste ligaer (UEFA's landerangering) + europæiske turneringer</label>
   <div class="row" style="margin:0 0 8px"><button class="btn ghost" id="lgAll" type="button">Vælg alle</button><button class="btn ghost" id="lgNone" type="button">Fravælg alle</button></div>
   <div class="lg" id="lgs"></div>
-  <div id="seen"></div>
+  <div id="seen"></div></div>
   </details>
   <div class="row"><button class="btn" id="go">Scan kampe</button><button class="btn ghost" id="chk">Tjek nøgle og kvote</button><button class="btn ghost" id="clr">Ryd gemte data</button></div>
   <div class="bar"><i id="pb"></i></div><p class="hint" id="pt">Klar.</p><div class="err" id="err"></div>
@@ -173,7 +180,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 <style>.meth p,.meth li{max-width:72ch}.meth li{margin-bottom:6px}</style>
 <section class="band sec meth" id="metode"><div class="wrap">
   <h2>Sådan virker analysen</h2>
-  <p><b>Data.</b> Kampprogram, holdenes seneste 20 kampe, indbyrdes opgør og kampstatistik (hjørnespark, kort, målhændelser) hentes fra API-Football. SofaScore udbyder ikke sine data via API, så siden bruger samme princip som SofaScores «Team streaks» – hvor mange af de seneste kampe en tendens er sket i – men på data fra API-Football. Intet tal på siden er indtastet manuelt.</p>
+  <p><b>Data.</b> Standardkilden er football-data.org (gratis, nuværende sæson): kampprogram, alle afsluttede kampe i de valgte turneringer og indbyrdes opgør. Med API-Football (betalt plan) hentes også hjørnespark, kort og målhændelser. SofaScore udbyder ikke sine data via API, så siden bruger samme princip som SofaScores «Team streaks» – hvor mange af de seneste kampe en tendens er sket i – men på data fra API-Football. Intet tal på siden er indtastet manuelt.</p>
   <p><b>Trend og streak.</b> En <i>trend</i> er beregnet: andelen af kampe, hvor noget skete (fx 8/10). En <i>streak</i> er faktisk: antal kampe i træk fra den seneste kamp (fx «4 i træk»). Prikkerne viser kampene fra nyeste til ældste.</p>
   <p><b>Fem kilder pr. spil</b> med forskellig vægt:</p>
   <ul><li>Hjemmeholdets seneste 10 kampe – 22 %</li><li>Udeholdets seneste 10 kampe – 22 %</li><li>Hjemmeholdets hjemmekampe – 20 %</li><li>Udeholdets udekampe – 20 %</li><li>Indbyrdes opgør (maks. 8) – 16 %, og ældre opgør tæller mindre (halveringstid ca. 1,4 år)</li></ul>
@@ -319,8 +326,12 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 const LEAGUES=[[39,'Premier League','England'],[135,'Serie A','Italien'],[140,'La Liga','Spanien'],[78,'Bundesliga','Tyskland'],[61,'Ligue 1','Frankrig'],[94,'Primeira Liga','Portugal'],[144,'Pro League','Belgien'],[88,'Eredivisie','Holland'],[203,'Süper Lig','Tyrkiet'],[345,'Chance Liga','Tjekkiet'],[106,'Ekstraklasa','Polen'],[197,'Super League','Grækenland'],[103,'Eliteserien','Norge'],[119,'Superligaen','Danmark'],[318,'1. Division','Cypern'],[207,'Super League','Schweiz'],[218,'Bundesliga','Østrig'],[271,'NB I','Ungarn'],[179,'Premiership','Skotland'],[210,'HNL','Kroatien'],[2,'Champions League','UEFA'],[3,'Europa League','UEFA'],[848,'Conference League','UEFA']];
 const RANK=new Map(LEAGUES.map(([id],i)=>[id,i]));
 const EU=new Set(['England','Italy','Spain','Germany','France','Portugal','Belgium','Netherlands','Turkey','Czech-Republic','Poland','Greece','Norway','Denmark','Cyprus','Switzerland','Austria','Hungary','Scotland','Croatia','Sweden','Romania','Ukraine','Israel','Azerbaijan','Serbia','Slovakia','Slovenia','Bulgaria','Wales','Ireland','Northern-Ireland','Finland','Iceland','World']);
-const cfg=Object.assign({key:'',days:2,max:12,plan:'free',prio:'rank',extra:[]},LS.get('fa_cfg',{}));
+const cfg=Object.assign({key:'',fdKey:'',src:'fd',days:2,max:12,plan:'free',prio:'rank',extra:[]},LS.get('fa_cfg',{}));
 if(cfg.v!==2){cfg.v=2;cfg.leagues=LEAGUES.map(l=>l[0]);cfg.prio='rank';cfg.extra=cfg.extra||[]}
+const FDC=[['PL','England: Premier League'],['PD','Spanien: La Liga'],['SA','Italien: Serie A'],['BL1','Tyskland: Bundesliga'],['FL1','Frankrig: Ligue 1'],['PPL','Portugal: Primeira Liga'],['DED','Holland: Eredivisie'],['ELC','England: Championship'],['CL','Champions League']];
+if(!cfg.fdComps)cfg.fdComps=FDC.map(c=>c[0]);
+if(!cfg.src)cfg.src='fd';
+const FDRANK=new Map(FDC.map(([c],i)=>[c,i]));
 const BASE='https://v3.football.api-sports.io/';
 const FIN=['FT','AET','PEN'];
 const TZ='Europe/Copenhagen';
@@ -332,20 +343,24 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let lastCall=0,used=0,busy=false;
 
 // settings UI
-$('#key').value=cfg.key;$('#days').value=cfg.days;$('#max').value=cfg.max;$('#plan').value=cfg.plan;$('#prio').value=cfg.prio;
+$('#key').value=cfg.key;$('#fdkey').value=cfg.fdKey||'';$('#src').value=cfg.src;$('#setup').dataset.src=cfg.src;
+$('#fdlgs').innerHTML=FDC.map(([c,n])=>`<label><input type="checkbox" value="${c}" ${cfg.fdComps.includes(c)?'checked':''}>${esc(n)}</label>`).join('');
+$('#fdlgs').addEventListener('change',()=>save());
+$('#days').value=cfg.days;$('#max').value=cfg.max;$('#plan').value=cfg.plan;$('#prio').value=cfg.prio;
 const drawLgs=()=>{const cnt=(state&&state.seen)||{};const all=[...LEAGUES,...cfg.extra.map(e=>[e.id,e.n,e.c])];
   $('#lgs').innerHTML=all.map(([id,n,c])=>`<label><input type="checkbox" value="${+id}" ${cfg.leagues.includes(+id)?'checked':''}>${esc(c)}: ${esc(n)}${state&&state.seen?` <span class="tag">${cnt[id]?cnt[id].n:0}</span>`:''}</label>`).join('');
-  const known=new Set(all.map(l=>+l[0])),other=Object.entries(cnt).filter(([id])=>!known.has(+id)).sort((a,b)=>b[1].n-a[1].n);
+  const known=new Set(all.map(l=>+l[0])),other=Object.entries(cnt).filter(([id])=>!known.has(+id)).sort((a,b)=>b[1].n-a[1].n).slice(0,15);
   $('#seen').innerHTML=other.length?`<p class="hint" style="margin-top:14px">Andre europæiske turneringer med kampe i perioden – tryk for at tilføje:</p><div class="lg">${other.map(([id,o])=>`<label><input type="checkbox" data-add="${+id}" data-n="${esc(o.name)}" data-c="${esc(o.country)}">${esc(o.country)}: ${esc(o.name)} <span class="tag">${o.n}</span></label>`).join('')}</div>`:''};
 let state=LS.get('fa_last',null);
 drawLgs();
 $('#seen').addEventListener('change',e=>{const i=e.target;if(!i.dataset.add)return;const id=+i.dataset.add;cfg.extra.push({id,n:i.dataset.n,c:i.dataset.c});cfg.leagues.push(id);LS.set('fa_cfg',cfg);drawLgs()});
 $('#lgAll').addEventListener('click',()=>{document.querySelectorAll('#lgs input').forEach(i=>i.checked=true);save()});
 $('#lgNone').addEventListener('click',()=>{document.querySelectorAll('#lgs input').forEach(i=>i.checked=false);save()});
-const save=()=>{cfg.key=$('#key').value.trim();cfg.days=+$('#days').value;cfg.max=+$('#max').value;cfg.plan=$('#plan').value;cfg.prio=$('#prio').value;cfg.leagues=[...document.querySelectorAll('#lgs input:checked')].map(i=>+i.value);LS.set('fa_cfg',cfg);costHint()};
-const costHint=()=>{const n=cfg.max*4+cfg.days,mins=cfg.plan==='free'?Math.ceil(n*6.5/60):1;$('#cost').textContent=`Op til ca. ${n} kald (${cfg.days} til kampprogram + ca. 4 pr. kamp). Gemte holddata genbruges i 12 timer. Varighed: op til ${mins} min.`};
-for(const el of ['#key','#days','#max','#plan','#prio'])$(el).addEventListener('change',save);
-$('#lgs').addEventListener('change',save);costHint();
+const save=()=>{cfg.key=$('#key').value.trim();cfg.fdKey=$('#fdkey').value.trim();cfg.src=$('#src').value;$('#setup').dataset.src=cfg.src;cfg.fdComps=[...document.querySelectorAll('#fdlgs input:checked')].map(i=>i.value);cfg.days=+$('#days').value;cfg.max=+$('#max').value;cfg.plan=$('#plan').value;cfg.prio=$('#prio').value;cfg.leagues=[...document.querySelectorAll('#lgs input:checked')].map(i=>+i.value);LS.set('fa_cfg',cfg);costHint()};
+const fdHint=()=>{$('#pt').textContent=cfg.src==='fd'?`Ca. ${2+FDC.length} kald + 1 pr. kamp, maks. 10 pr. minut (ingen dagsgrænse). ${cfg.max} kampe tager ca. ${Math.ceil((cfg.max+3+cfg.fdComps.length)*6.5/60)} min.`:'Klar.'};
+const costHint=()=>{if(cfg.src==='fd'){$('#cost').textContent='';return}const n=cfg.max*4+cfg.days,mins=cfg.plan==='free'?Math.ceil(n*6.5/60):1;$('#cost').textContent=`Op til ca. ${n} kald (${cfg.days} til kampprogram + ca. 4 pr. kamp). Gemte holddata genbruges i 12 timer. Varighed: op til ${mins} min.`};
+for(const el of ['#key','#fdkey','#src','#days','#max','#plan','#prio'])$(el).addEventListener('change',save);
+$('#lgs').addEventListener('change',save);costHint();fdHint();$('#src').addEventListener('change',fdHint);
 const prog=(f,t)=>{$('#pb').style.width=Math.round(f*100)+'%';$('#pt').textContent=t};
 const setErr=t=>{$('#err').textContent=t||''};
 const setUsed=()=>{$('#mUsed').textContent=used?`Kald i denne scanning: ${used}`:''};
@@ -419,6 +434,7 @@ async function stats(ids,S){
 
 async function scan(){
   if(busy)return;save();setErr('');statNote='';
+  if(cfg.src==='fd')return scanFD();
   if(!cfg.key){setErr('Indtast din API-Football nøgle først.');return}
   if(!cfg.leagues.length){setErr('Vælg mindst én turnering.');return}
   busy=true;used=0;$('#go').disabled=true;scanFrac=0;
@@ -455,11 +471,78 @@ async function scan(){
 function pruneCache(){try{const S=LS.get('fa_s',{}),k=Object.keys(S);if(k.length>4000){for(const id of k.slice(0,k.length-2500))delete S[id];LS.set('fa_s',S)}}catch(e){}}
 
 async function check(){
-  save();setErr('');if(!cfg.key){setErr('Indtast din nøgle først.');return}
+  save();setErr('');
+  if(cfg.src==='fd'){if(!cfg.fdKey){setErr('Indtast din football-data.org token først.');return}
+    try{await fd('competitions/PL',{});prog(0,'Token virker. football-data.org gratisplan: 10 kald pr. minut, ingen dagsgrænse.')}catch(e){setErr(e.message)}return}if(!cfg.key){setErr('Indtast din nøgle først.');return}
   try{const r=await fetch(BASE+'status',{headers:{'x-apisports-key':cfg.key}});const j=await r.json();
     const errs=j.errors&&Object.values(j.errors);if(errs&&errs.length){setErr(errs.join(' · '));return}
     const q=j.response.requests,s=j.response.subscription;prog(0,`Nøglen virker. Abonnement: ${s.plan}. Brugt i dag: ${q.current} af ${q.limit_day} kald.`)}
   catch(e){setErr('Kunne ikke kontakte API-Football. Åbn siden i en almindelig browser.')}
+}
+
+// ---------- football-data.org ----------
+const FDB='https://api.football-data.org/v4/';
+async function fd(path,params){
+  for(let tryN=0;tryN<2;tryN++){
+    const w=lastCall+6500-Date.now();if(w>0)await sleep(w);
+    lastCall=Date.now();used++;setUsed();
+    let r;
+    try{r=await fetch(FDB+path+(params&&Object.keys(params).length?'?'+new URLSearchParams(params):''),{headers:{'X-Auth-Token':cfg.fdKey}})}
+    catch(e){throw new Error('Kunne ikke kontakte football-data.org (netværk eller blokeret).')}
+    if(r.status===429&&tryN===0){prog(scanFrac,'Minutgrænsen er nået – venter 65 sekunder …');await sleep(65000);continue}
+    let j=null;try{j=await r.json()}catch(e){}
+    if(!r.ok){const e=new Error('football-data.org: '+((j&&j.message)||('HTTP '+r.status)));e.fatal=r.status===400||r.status===401;throw e}
+    return j;
+  }
+}
+const fdc=m=>{const s=m.score||{},t=(s.duration&&s.duration!=='REGULAR'&&s.regularTime)?s.regularTime:s.fullTime||{};
+  return {id:m.id,d:m.utcDate,lg:m.competition?m.competition.name:'',h:m.homeTeam.id,a:m.awayTeam.id,hn:m.homeTeam.shortName||m.homeTeam.name,an:m.awayTeam.shortName||m.awayTeam.name,hg:t.home,ag:t.away}};
+async function fdComp(code){
+  const ck='fd_c:'+code,c=LS.get(ck,null);if(c&&Date.now()-c.t<216e5)return c;
+  const j=await fd(`competitions/${code}/matches`,{status:'FINISHED'});
+  const v={t:Date.now(),m:(j.matches||[]).map(fdc).filter(m=>m.hg!=null&&m.ag!=null)};LS.set(ck,v);return v;
+}
+async function fdH2H(id){
+  const ck='fd_x:'+id,c=LS.get(ck,null);if(c&&Date.now()-c.t<432e5)return c;
+  const j=await fd(`matches/${id}/head2head`,{limit:10});
+  const v={t:Date.now(),m:(j.matches||[]).filter(m=>m.status==='FINISHED').map(fdc).filter(m=>m.hg!=null&&m.ag!=null).sort((a,b)=>Date.parse(b.d)-Date.parse(a.d))};LS.set(ck,v);return v;
+}
+async function scanFD(){
+  if(!cfg.fdKey){setErr('Indtast din football-data.org token først.');return}
+  if(!cfg.fdComps.length){setErr('Vælg mindst én turnering.');return}
+  busy=true;used=0;$('#go').disabled=true;scanFrac=0;
+  try{
+    prog(.02,'Henter kampprogram …');
+    const j=await fd('matches',{dateFrom:ymd(0),dateTo:ymd(cfg.days)});
+    const end=Date.now()+cfg.days*864e5,seen={};
+    const fx=(j.matches||[]).filter(m=>['SCHEDULED','TIMED'].includes(m.status)&&Date.parse(m.utcDate)>Date.now()&&Date.parse(m.utcDate)<end&&m.competition&&cfg.fdComps.includes(m.competition.code))
+      .map(m=>{seen[m.competition.code]=(seen[m.competition.code]||0)+1;return {id:m.id,d:m.utcDate,code:m.competition.code,lg:(FDC.find(c=>c[0]===m.competition.code)||[0,m.competition.name])[1],h:m.homeTeam.id,a:m.awayTeam.id,hn:m.homeTeam.shortName||m.homeTeam.name,an:m.awayTeam.shortName||m.awayTeam.name}});
+    const rk=f=>FDRANK.has(f.code)?FDRANK.get(f.code):50;
+    fx.sort((a,b)=>cfg.prio==='rank'?(rk(a)-rk(b)||Date.parse(a.d)-Date.parse(b.d)):Date.parse(a.d)-Date.parse(b.d));
+    const pickFx=fx.slice(0,cfg.max).sort((a,b)=>Date.parse(a.d)-Date.parse(b.d));
+    if(!pickFx.length){prog(1,'Ingen kommende kampe i de valgte turneringer i perioden.');state={t:Date.now(),items:[],total:0,src:'fd'};LS.set('fa_last',state);render();return}
+    // sæsonresultater for alle valgte turneringer (holdenes form på tværs af liga + CL)
+    const pool=new Map();let oldest=Date.now();
+    for(let i=0;i<cfg.fdComps.length;i++){const code=cfg.fdComps[i];scanFrac=.05+.35*i/cfg.fdComps.length;
+      prog(scanFrac,`Henter sæsonresultater: ${(FDC.find(c=>c[0]===code)||[0,code])[1]}`);
+      try{const c=await fdComp(code);oldest=Math.min(oldest,c.t);for(const m of c.m)pool.set(m.id,m)}catch(e){if(e.fatal)throw e;statNote=(statNote?statNote+' ':'')+`${code}: ${e.message}.`}}
+    const byTeam=T=>[...pool.values()].filter(m=>m.h===T||m.a===T).sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).slice(0,20);
+    const items=[],fxT=Date.now();
+    for(let i=0;i<pickFx.length;i++){
+      const f=pickFx[i];scanFrac=.4+.6*i/pickFx.length;
+      prog(scanFrac,`Analyserer ${i+1}/${pickFx.length}: ${f.hn} – ${f.an}`);
+      let x={t:Date.now(),m:[]};
+      try{x=await fdH2H(f.id)}catch(e){if(e.fatal)throw e}
+      const hh=byTeam(f.h),ah=byTeam(f.a);
+      if(hh.length<4||ah.length<4)items.push({fx:f,fail:'For få afsluttede kampe i de hentede turneringer til en analyse.'});
+      else items.push({fx:f,hh,ah,h2:x.m,t:Math.min(oldest,x.t)});
+      state={t:fxT,items,total:fx.length,statNote,src:'fd'};LS.set('fa_last',state);render();
+    }
+    state={t:fxT,items,total:fx.length,statNote:(statNote?statNote+' ':'')+'football-data.org leverer ikke hjørnespark, kort eller første målscorer, så de spil vurderes ikke.',src:'fd'};
+    if(!LS.set('fa_last',state)){pruneCache();LS.set('fa_last',state)}
+    prog(1,`Færdig. ${items.filter(x=>!x.fail).length} kampe analyseret med ${used} kald.`);render();
+  }catch(e){setErr(e.message);prog(0,'Scanningen stoppede.')}
+  finally{busy=false;$('#go').disabled=false}
 }
 
 // rendering
@@ -542,13 +625,14 @@ function render(){
   const base=computeBase(ok,S);
   const all=ok.map(it=>({it,res:analyzeMatch(it,S,base)}));
   const oldest=ok.length?Math.min(...ok.map(x=>x.t)):state.t;
+  $('#meta b').textContent=state.src==='fd'?'football-data.org':'API-Football (api-sports.io)';
   $('#mUpd').innerHTML=`Kampprogram hentet <b>${esc(fmtNow(state.t))}</b>${ok.length?` · holddata fra <b>${esc(fmtNow(oldest))}</b>`:''} · ${ok.length} af ${state.total} kampe analyseret`;
   const best=all.map(a=>({fx:a.it.fx,r:a.res.find(r=>r.elig)})).filter(x=>x.r).sort((a,b)=>b.r.score-a.r.score).slice(0,10);
   $('#cTop').innerHTML=best.length?best.map((x,i)=>card(x,i,true)).join(''):emptyMsg(ok.length?'Ingen kampe har i dag et spil, der klarer alle krav. Det er et gyldigt resultat – se «Alle kampe» for detaljer.':'Ingen data endnu.');
   ALL=all;SS=S;drawBoard();
   $('#bNote').innerHTML=state.statNote?emptyMsg(esc(state.statNote)):'';
   $('#cAll').innerHTML=state.items.length?state.items.map(it=>{
-    if(it.fail)return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="tag">Fejl</span></summary><div class="body"><p>${esc(it.fail)}</p></div></details>`;
+    if(it.fail)return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="tag">Fejl</span></summary><div class="body"><p>${esc(it.fail)}</p>${/Free plans/.test(it.fail)?'<p class="hint">API-Footballs gratisplan dækker ikke den nuværende sæson. Skift datakilde til football-data.org øverst.</p>':''}</div></details>`;
     const a=all.find(z=>z.it===it),top=a.res.find(r=>r.elig);
     const mk=a.res.filter(r=>r.valid>=2).sort((x,y)=>(y.elig-x.elig)||y.score-x.score).slice(0,12);
     return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="sub">${esc(it.fx.lg)} · ${esc(fmtT(it.fx.d))}</span>${top?`<span class="hr ${scls(top.score)}">${esc(top.label)} · ${top.score}</span>`:'<span class="tag">Intet klart spil</span>'}</summary><div class="body">
