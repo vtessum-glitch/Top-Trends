@@ -70,7 +70,7 @@ label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
     <div class="afOnly"><label class="f" for="key">API-Football nøgle</label><input class="inp" id="key" type="password" autocomplete="off" placeholder="Din nøgle fra dashboard.api-football.com">
       <p class="hint">Gratis konto giver 100 kald pr. dag. Nøglen gemmes kun i din egen browser.</p></div>
     <div><label class="f" for="days">Periode</label><select class="inp" id="days"><option value="1">I dag</option><option value="2">I dag og i morgen</option><option value="3">De næste 3 dage</option></select>
-      <label class="f" for="max" style="margin-top:12px">Maks. kampe at analysere</label><select class="inp" id="max"><option>6</option><option>10</option><option>12</option><option>16</option><option>20</option><option>30</option><option>45</option></select>
+      <label class="f" for="max" style="margin-top:12px">Maks. kampe at analysere</label><select class="inp" id="max"><option>6</option><option>10</option><option>12</option><option>16</option><option>20</option><option>30</option><option>45</option><option value="200">Alle</option></select>
       <label class="f" for="prio" style="margin-top:12px">Prioritér når der er flere kampe end maks.</label><select class="inp" id="prio"><option value="rank">Højest rangerede ligaer først</option><option value="time">Tidligste kampe først</option></select></div>
     <div class="afOnly"><label class="f" for="plan">Abonnement</label><select class="inp" id="plan"><option value="free">Gratis (10 kald/min – langsom)</option><option value="paid">Betalt (hurtig)</option></select>
       <p class="hint" id="cost">Ca. 4 kald pr. kamp. Allerede hentede holddata genbruges i 12 timer.</p></div>
@@ -92,7 +92,7 @@ nav.tabs a{padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:
 nav.tabs a:hover{background:var(--chip)}
 @media(max-width:900px){nav.tabs{position:static}}
 </style>
-<nav class="tabs scroll"><div class="in"><a href="#top10">Top 10</a><a href="#board">Trend-board</a><a href="#alle">Alle kampe</a><a href="#metode">Metode</a></div></nav>
+<nav class="tabs scroll"><div class="in"><a href="#top10">Pr. dag</a><a href="#board">Trend-board</a><a href="#alle">Alle kampe</a><a href="#metode">Metode</a></div></nav>
 
 <style>
 .sec h2{margin-bottom:6px}.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
@@ -117,12 +117,25 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 .hr{display:inline-block;min-width:50px;padding:4px 6px;border-radius:6px;font-weight:600;font-size:14px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
 .h4{background:var(--g4);color:var(--g4t)}.h3{background:var(--g3);color:var(--g3t)}.h2{background:var(--g2);color:var(--g2t)}.h1{background:var(--g1);color:var(--g1t)}.h0{background:var(--chip);color:var(--mute)}
 .hc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:12px}.hc div{display:grid;gap:3px;text-align:center}.hc small{font-size:12px;color:var(--mute)}.hc .hr{min-width:0}
+.days{display:flex;gap:8px;padding:2px 2px 14px}
+.dt{flex:none;min-width:132px;min-height:64px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-align:left;cursor:pointer;display:grid;gap:2px}
+.dt b{font:700 22px/1 "Barlow Condensed",sans-serif}.dt span{font-size:13px;color:var(--mute)}
+.dt[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#fff}.dt[aria-selected=true] span{color:#ffe6df}
+.dt:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pick{position:relative;overflow:hidden}
+.pick.first{grid-column:1/-1;background:linear-gradient(150deg,color-mix(in srgb,var(--pitch) 55%,var(--card)) 0%,var(--card) 70%);border:2px solid var(--acc)}
+.pick.first .tm{font-size:clamp(26px,5vw,36px)}.pick.first .mk{font-size:24px;background:var(--acc)}
+.crown{display:inline-block;margin-bottom:10px;padding:3px 10px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;font-size:13px}
+.when{flex:1;display:grid}.when b{font:700 28px/1 "Barlow Condensed",sans-serif}.when span{font-size:14px;color:var(--mute)}
+.pick .tm{margin-top:10px}
+.dh{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:22px 0 4px;font:700 24px "Barlow Condensed",sans-serif}.dh span{font:400 14px Barlow,sans-serif;color:var(--mute)}
 .empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
 .tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:6px;background:var(--chip);color:var(--mute);white-space:nowrap}
 </style>
 <section class="band sec" id="top10"><div class="wrap">
-  <h2>Dagens bedste forslag</h2>
-  <p class="lead">Ét spil pr. kamp, rangeret efter score (1–100). Kun spil der klarer alle krav vises, så der kan være færre end 10.</p>
+  <h2>Bedste spil pr. dag</h2>
+  <p class="lead">Vælg en dag. Det stærkeste spil står øverst. Ét spil pr. kamp, og kun spil der klarer alle krav – derfor kan der være færre end 10.</p>
+  <div class="days scroll" id="dTabs" role="tablist" aria-label="Vælg dag"></div>
   <div class="cards" id="cTop"><div class="empty">Henter kampdata …</div></div>
 </div></section>
 
@@ -156,6 +169,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 <section class="band sec" id="board" style="background:var(--card)"><div class="wrap">
   <h2>Trend-board</h2>
   <p class="lead">Alle spil fra de analyserede kampe med hit-rates. Grøn = tendensen rammer ofte, gul = middel, rød = sjældent. Tryk på en kolonne for at sortere og på et spil for at se kamp for kamp.</p>
+  <div class="filters scroll" id="dflt" role="group" aria-label="Filtrér dag" style="margin-bottom:8px"></div>
   <div class="filters scroll" id="flt" role="group" aria-label="Filtrér spiltype"></div>
   <label class="tog"><input type="checkbox" id="onlyRec" checked>Kun spil der opfylder kravene</label>
   <div id="bNote"></div>
@@ -326,10 +340,11 @@ const LEAGUES=[[39,'Premier League','England'],[135,'Serie A','Italien'],[140,'L
 const RANK=new Map(LEAGUES.map(([id],i)=>[id,i]));
 const EU=new Set(['England','Italy','Spain','Germany','France','Portugal','Belgium','Netherlands','Turkey','Czech-Republic','Poland','Greece','Norway','Denmark','Cyprus','Switzerland','Austria','Hungary','Scotland','Croatia','Sweden','Romania','Ukraine','Israel','Azerbaijan','Serbia','Slovakia','Slovenia','Bulgaria','Wales','Ireland','Northern-Ireland','Finland','Iceland','World']);
 const cfg=Object.assign({key:'',fdKey:'',src:'fd',days:2,max:12,plan:'free',prio:'rank',extra:[]},LS.get('fa_cfg',{}));
-if(cfg.v!==2){cfg.v=2;cfg.leagues=LEAGUES.map(l=>l[0]);cfg.prio='rank';cfg.extra=cfg.extra||[]}
+if(!cfg.v||cfg.v<2){cfg.v=2;cfg.leagues=LEAGUES.map(l=>l[0]);cfg.prio='rank';cfg.extra=cfg.extra||[]}
 const FDC=[['PL','England: Premier League'],['PD','Spanien: La Liga'],['SA','Italien: Serie A'],['BL1','Tyskland: Bundesliga'],['FL1','Frankrig: Ligue 1'],['PPL','Portugal: Primeira Liga'],['DED','Holland: Eredivisie'],['ELC','England: Championship'],['CL','Champions League']];
 if(!cfg.fdComps)cfg.fdComps=FDC.map(c=>c[0]);
 if(!cfg.src)cfg.src='fd';
+if(cfg.v<3){cfg.v=3;cfg.days=3;cfg.max=45;LS.set('fa_cfg',cfg)}
 const FDRANK=new Map(FDC.map(([c],i)=>[c,i]));
 const BASE='https://v3.football.api-sports.io/';
 const FIN=['FT','AET','PEN'];
@@ -590,7 +605,7 @@ function signals(r){
 }
 function card(x,i,full){
   const {fx,r}=x;
-  return `<article class="pick${full&&i===0?' first':''}"><div class="ph"><span class="rk">${i+1}</span><div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div><div class="sub">${esc(fx.lg)} · ${esc(fmtT(fx.d))}</div></div>${ring(r.score)}</div>
+  return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div>
   <div class="mk">${esc(r.label)}</div>
   <div class="nums"><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span></div>
   ${chips(r)}${signals(r)}<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600">Vis alle tal og streaks</summary>${compTable(r)}</details></article>`;
@@ -606,7 +621,7 @@ const COLS=[['hl5','H L5','Hjemmeholdet, seneste 5'],['hl10','H L10','Hjemmehold
 const chips=r=>{const h=heat(r);return `<div class="hc">${COLS.map(([k,l,t])=>`<div title="${t}"><small>${l}</small>${hr(h[k],h.kn[k])}</div>`).join('')}</div>`};
 const scls=s=>s>=80?'h4':s>=65?'h3':s>=50?'h2':'h1';
 const GROUPS=[['all','Alle'],['ou','Over/under'],['btts','BTTS'],['maal','Hold scorer'],['hk','Hjørne og kort'],['res','1X/X2']];
-let ALL=[],SS={},bS={g:'all',rec:true,sort:'score',dir:-1},ROWS=[];
+let ALL=[],SS={},bS={g:'all',day:'all',rec:true,sort:'score',dir:-1},ROWS=[];
 const lineOf=mk=>({o15:1.5,o25:2.5,u25:2.5,u35:3.5})[mk.id]??(/^[ck][ou]/.test(mk.id)?parseFloat(mk.id.slice(2)):(mk.prop==='sc'?.5:null));
 function numOf(mk,m,S,T,H,A){
   if(mk.grp==='ou'||mk.grp==='btts')return tot(m);
@@ -629,13 +644,17 @@ function chart(a,r,key){
 function drawBoard(){
   const cnt={};for(const a of ALL)for(const r of a.res){if(bS.rec?!r.elig:r.valid<3)continue;cnt[r.grp]=(cnt[r.grp]||0)+1;cnt.all=(cnt.all||0)+1}
   $('#flt').innerHTML=GROUPS.map(([g,l])=>`<button class="fb" type="button" data-g="${g}" aria-pressed="${bS.g===g}">${l}<span>${cnt[g]||0}</span></button>`).join('');
-  ROWS=[];for(const a of ALL)for(const r of a.res){if(bS.rec?!r.elig:r.valid<3)continue;if(bS.g!=='all'&&r.grp!==bS.g)continue;ROWS.push({a,r,h:heat(r)})}
+  const days=[...new Set(ALL.map(a=>dayKey(a.it.fx.d)))].sort();
+  if(bS.day!=='all'&&!days.includes(bS.day))bS.day='all';
+  $('#dflt').innerHTML=[['all','Alle dage'],...days.map(k=>[k,dayName(k).n])].map(([k,l])=>`<button class="fb" type="button" data-bd="${k}" aria-pressed="${bS.day===k}">${esc(l)}</button>`).join('');
+  ROWS=[];for(const a of ALL)for(const r of a.res){if(bS.rec?!r.elig:r.valid<3)continue;if(bS.g!=='all'&&r.grp!==bS.g)continue;if(bS.day!=='all'&&dayKey(a.it.fx.d)!==bS.day)continue;ROWS.push({a,r,h:heat(r),k:dayKey(a.it.fx.d)})}
   const val=x=>bS.sort==='score'?x.r.score:(x.h[bS.sort]??-1);
-  ROWS.sort((x,y)=>bS.dir<0?val(y)-val(x)||y.r.score-x.r.score:val(x)-val(y));ROWS=ROWS.slice(0,80);
+  ROWS.sort((x,y)=>(bS.sort==='score'&&bS.day==='all'?x.k.localeCompare(y.k):0)||(bS.dir<0?val(y)-val(x)||y.r.score-x.r.score:val(x)-val(y)));ROWS=ROWS.slice(0,120);
   const th=(k,l,t)=>`<th scope="col"><button type="button" data-s="${k}" title="${t}"${bS.sort===k?` aria-sort="${bS.dir<0?'descending':'ascending'}"`:''}>${l}${bS.sort===k?(bS.dir<0?' ↓':' ↑'):''}</button></th>`;
-  $('#bTab').innerHTML=ROWS.length?`<thead><tr><th scope="col" class="stk">Spil</th>${th('score','Score','Samlet score 1–100')}${COLS.map(([k,l,t])=>th(k,l,t)).join('')}<th scope="col">Streak H/U</th></tr></thead><tbody>${ROWS.map((x,i)=>`<tr class="br"><th scope="row" class="stk"><button class="rb" type="button" data-i="${i}" aria-expanded="false"><span class="ml">${esc(x.r.label)}</span><span class="sub">${esc(x.a.it.fx.hn)} – ${esc(x.a.it.fx.an)} · ${esc(fmtT(x.a.it.fx.d))}</span></button></th><td><span class="sc ${scls(x.r.score)}">${x.r.score}</span></td>${COLS.map(([k])=>`<td>${hr(x.h[k],x.h.kn[k])}</td>`).join('')}<td class="n">${x.h.hs} / ${x.h.as}</td></tr><tr class="det" hidden><td colspan="10"></td></tr>`).join('')}</tbody>`
+  $('#bTab').innerHTML=ROWS.length?`<thead><tr><th scope="col" class="stk">Spil</th>${th('score','Score','Samlet score 1–100')}${COLS.map(([k,l,t])=>th(k,l,t)).join('')}<th scope="col">Streak H/U</th></tr></thead><tbody>${ROWS.map((x,i)=>`${bS.sort==='score'&&bS.day==='all'&&(i===0||ROWS[i-1].k!==x.k)?`<tr><td colspan="10" class="stk" style="text-align:left;font:700 20px 'Barlow Condensed',sans-serif;padding-top:16px">${esc(dayName(x.k).n)} <span class="sub" style="font:400 13px Barlow,sans-serif">${esc(dayName(x.k).d)}</span></td></tr>`:''}<tr class="br"><th scope="row" class="stk"><button class="rb" type="button" data-i="${i}" aria-expanded="false"><span class="ml">${esc(x.r.label)}</span><span class="sub">${esc(x.a.it.fx.hn)} – ${esc(x.a.it.fx.an)} · ${esc(fmtT(x.a.it.fx.d))}</span></button></th><td><span class="sc ${scls(x.r.score)}">${x.r.score}</span></td>${COLS.map(([k])=>`<td>${hr(x.h[k],x.h.kn[k])}</td>`).join('')}<td class="n">${x.h.hs} / ${x.h.as}</td></tr><tr class="det" hidden><td colspan="10"></td></tr>`).join('')}</tbody>`
     :`<tbody><tr><td>${ALL.length?'Ingen spil i denne kategori.':'Ingen data endnu – scan kampe først.'}</td></tr></tbody>`;
 }
+$('#dflt').addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;bS.day=b.dataset.bd;drawBoard()});
 $('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;bS.g=b.dataset.g;drawBoard()});
 $('#onlyRec').addEventListener('change',e=>{bS.rec=e.target.checked;drawBoard()});
 $('#bTab').addEventListener('click',e=>{
@@ -645,6 +664,19 @@ $('#bTab').addEventListener('click',e=>{
   tr.hidden=!tr.hidden;b.setAttribute('aria-expanded',String(!tr.hidden));
 });
 const emptyMsg=t=>`<div class="empty">${t}</div>`;
+const fmtHM=d=>new Intl.DateTimeFormat('da-DK',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+const dayKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
+const dayName=k=>{const d=new Date(k+'T12:00:00Z');const n=k===ymd(0)?'I dag':k===ymd(1)?'I morgen':new Intl.DateTimeFormat('da-DK',{weekday:'long',timeZone:'UTC'}).format(d);
+  return {n:n.charAt(0).toUpperCase()+n.slice(1),d:new Intl.DateTimeFormat('da-DK',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'}).format(d)}};
+let selDay=null,PICKS=new Map();
+function drawTop(){
+  const keys=[...PICKS.keys()];
+  if(!keys.length){$('#dTabs').innerHTML='';$('#cTop').innerHTML=emptyMsg(ALL.length?'Ingen kampe i perioden har et spil, der klarer alle krav. Det er et gyldigt resultat – se «Alle kampe» for detaljer.':'Ingen data endnu.');return}
+  if(!PICKS.has(selDay))selDay=keys[0];
+  $('#dTabs').innerHTML=keys.map(k=>{const dn=dayName(k),l=PICKS.get(k);return `<button class="dt" type="button" role="tab" data-day="${k}" aria-selected="${k===selDay}"><b>${esc(dn.n)}</b><span>${esc(dn.d)} · ${l.length} spil · top ${l[0].r.score}</span></button>`}).join('');
+  $('#cTop').innerHTML=PICKS.get(selDay).map((x,i)=>card(x,i,true)).join('');
+}
+$('#dTabs').addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;selDay=b.dataset.day;drawTop();bS.day=selDay;drawBoard()});
 function render(){
   if(!state){return}
   const ok=state.items.filter(x=>!x.fail);
@@ -654,15 +686,19 @@ function render(){
   const oldest=ok.length?Math.min(...ok.map(x=>x.t)):state.t;
   $('#meta b').textContent=state.src==='fd'?'football-data.org':'API-Football (api-sports.io)';
   $('#mUpd').innerHTML=`${state.src==='fd'?'Data opdateret':'Kampprogram hentet'} <b>${esc(fmtNow(state.t))}</b>${ok.length?` · holddata fra <b>${esc(fmtNow(oldest))}</b>`:''} · ${ok.length} af ${state.total} kampe analyseret`;
-  const best=all.map(a=>({fx:a.it.fx,r:a.res.find(r=>r.elig)})).filter(x=>x.r).sort((a,b)=>b.r.score-a.r.score).slice(0,10);
-  $('#cTop').innerHTML=best.length?best.map((x,i)=>card(x,i,true)).join(''):emptyMsg(ok.length?'Ingen kampe har i dag et spil, der klarer alle krav. Det er et gyldigt resultat – se «Alle kampe» for detaljer.':'Ingen data endnu.');
-  ALL=all;SS=S;drawBoard();
+  ALL=all;SS=S;
+  const best=all.map(a=>({fx:a.it.fx,r:a.res.find(r=>r.elig)})).filter(x=>x.r);
+  PICKS=new Map();for(const x of best.sort((a,b)=>Date.parse(a.fx.d)-Date.parse(b.fx.d))){const k=dayKey(x.fx.d);if(!PICKS.has(k))PICKS.set(k,[]);PICKS.get(k).push(x)}
+  for(const [k,l] of PICKS)PICKS.set(k,l.sort((a,b)=>b.r.score-a.r.score).slice(0,10));
+  drawTop();drawBoard();
   $('#bNote').innerHTML=state.statNote?emptyMsg(esc(state.statNote)):'';
-  $('#cAll').innerHTML=state.items.length?state.items.map(it=>{
-    if(it.fail)return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="tag">Fejl: ${esc(String(it.fail).slice(0,60))}</span></summary><div class="body"><p>${esc(it.fail)}</p>${/Free plans/.test(it.fail)?'<p class="hint">API-Footballs gratisplan dækker ikke den nuværende sæson. Skift datakilde til football-data.org øverst.</p>':''}</div></details>`;
+  const sortedItems=state.items.slice().sort((a,b)=>Date.parse(a.fx.d)-Date.parse(b.fx.d));
+  $('#cAll').innerHTML=sortedItems.length?sortedItems.map((it,ix)=>{
+    const dk0=dayKey(it.fx.d),hdr=ix===0||dayKey(sortedItems[ix-1].fx.d)!==dk0?`<div class="dh">${esc(dayName(dk0).n)} <span>${esc(dayName(dk0).d)}</span></div>`:'';
+    if(it.fail)return hdr+`<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="tag">Fejl: ${esc(String(it.fail).slice(0,60))}</span></summary><div class="body"><p>${esc(it.fail)}</p>${/Free plans/.test(it.fail)?'<p class="hint">API-Footballs gratisplan dækker ikke den nuværende sæson. Skift datakilde til football-data.org øverst.</p>':''}</div></details>`;
     const a=all.find(z=>z.it===it),top=a.res.find(r=>r.elig);
     const mk=a.res.filter(r=>r.valid>=2).sort((x,y)=>(y.elig-x.elig)||y.score-x.score).slice(0,12);
-    return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="sub">${esc(it.fx.lg)} · ${esc(fmtT(it.fx.d))}</span>${top?`<span class="hr ${scls(top.score)}">${esc(top.label)} · ${top.score}</span>`:'<span class="tag">Intet klart spil</span>'}</summary><div class="body">
+    return hdr+`<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="sub">${esc(it.fx.lg)} · ${esc(fmtT(it.fx.d))}</span>${top?`<span class="hr ${scls(top.score)}">${esc(top.label)} · ${top.score}</span>`:'<span class="tag">Intet klart spil</span>'}</summary><div class="body">
       <table class="stack"><thead><tr><th>Marked</th><th>Model</th><th>Basis</th><th>Kilder</th><th>Score</th></tr></thead><tbody>${mk.map(r=>`<tr><td>${esc(r.label)}${r.elig?' <span class="tag">opfylder krav</span>':''}</td><td class="n">${pct(r.p)}</td><td class="n">${pct(r.base)}</td><td class="n">${r.support}/${r.valid} støtter${r.against.length?`, ${r.against.length} imod`:''}</td><td class="n"><span class="sc ${scls(r.score)}">${r.score}</span></td></tr>`).join('')}</tbody></table>
       ${top?`<h3 style="font-size:19px;margin-top:16px">Tal bag ${esc(top.label)}</h3>${compTable(top)}${signals(top)}`:''}
       <div class="cols">${[[it.fx.hn,it.hh,it.fx.h],[it.fx.an,it.ah,it.fx.a]].map(([n,h,T])=>{const s=teamStreaks(h,T,S);return `<div><h3>${esc(n)}: streaks</h3><p class="hint" style="margin:0 0 6px">Seneste 10 kampe, kun tendenser på mindst 70 %.</p><ul class="sl">${s.length?s.map(x=>`<li><span>${esc(x.lab)}</span><span>${x.k}/${x.n} · ${x.st} i træk</span></li>`).join(''):'<li><span>Ingen tydelige streaks</span><span></span></li>'}</ul></div>`}).join('')}</div>
