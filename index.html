@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Top Trends</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -213,6 +213,33 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <p class="warn" style="margin-top:14px">Den samlede sandsynlighed er spillenes sandsynligheder ganget sammen og forudsætter, at kampene er uafhængige. Hvert ekstra spil gør kombien mindre sandsynlig, og bookmakerens margin ganges også med for hvert ben. En kombi har kun positiv værdi, hvis benene selv har det. Spil ansvarligt.</p>
 </div></section>
 <a class="fab" id="fab" href="#kombi"></a>
+<style>
+.bnav{display:none}
+.sheet{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:31;background:#0f1512f5;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid #c9a96e55;border-radius:18px 18px 0 0;padding:14px max(16px,env(safe-area-inset-left)) 18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sheet[hidden]{display:none}
+.sheet a{display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;border-radius:12px;background:var(--chip);color:var(--ink);text-decoration:none;font-weight:600}
+@media(max-width:900px){
+  .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:32;background:#0a0f0cf2;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:4px max(4px,env(safe-area-inset-left)) env(safe-area-inset-bottom)}
+  .bnav a,.bnav button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:2px;min-height:56px;align-content:center;font-size:11.5px;font-weight:600;color:var(--mute);border-radius:10px}
+  .bnav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8}
+  .bnav [aria-current=true]{color:var(--acc2)}
+  .bnav a:focus-visible,.bnav button:focus-visible{outline:2px solid var(--acc)}
+  nav.tabs{display:none}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+  .fab{bottom:calc(76px + env(safe-area-inset-bottom))}
+  html{scroll-padding-top:12px}
+}
+</style>
+<nav class="bnav" aria-label="Hurtigmenu">
+  <a href="#top10" data-nav="top10"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Pr. dag</a>
+  <a href="#spillere" data-nav="spillere"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Spillere</a>
+  <a href="#kombi" data-nav="kombi"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-3-2-3 2-3-2-3 2z"/><path d="M9 9h6M9 13h6"/></svg>Kombi</a>
+  <a href="#historik" data-nav="historik"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Historik</a>
+  <button type="button" id="moreBtn" aria-expanded="false" aria-controls="sheet"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mere</button>
+</nav>
+<div class="sheet" id="sheet" hidden>
+  <a href="#alle">Alle kampe</a><a href="#board">Trend-board</a><a href="#finder">Kampfinder</a><a href="#setup">Indstillinger</a><a href="#metode">Metode</a><a href="#top10">Pr. dag</a>
+</div>
 
 <style>
 .cond{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);margin-bottom:8px;align-items:center}
@@ -244,7 +271,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 .match{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
 .match>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;min-height:56px}
 .match>summary::-webkit-details-marker{display:none}
-.match>summary .tm{font-size:19px;flex:1 1 220px}
+.match>summary .tm{font-size:19px;flex:1 1 220px}.match>summary .hr{white-space:normal;text-align:left}
 .match .body{padding:0 16px 16px}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:10px}
 .cols h3{font-size:19px;margin-bottom:4px}
@@ -252,7 +279,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 .sl span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 </style>
 <section class="band sec" id="alle"><div class="wrap">
-  <h2>Alle analyserede kampe</h2><p class="lead">Fold en kamp ud for alle markeder, streaks og signaler.</p><div id="cAll"></div></div></section>
+  <h2>Alle analyserede kampe</h2><p class="lead">Hver kamp med sit stærkeste spil. Fold en kamp ud for alle markeder, streaks og signaler.</p><div class="filters scroll" id="asort" role="group" aria-label="Sortér kampe" style="margin-bottom:12px"></div><div id="cAll"></div></div></section>
 
 <style>.meth p,.meth li{max-width:72ch}.meth li{margin-bottom:6px}</style>
 <section class="band sec meth" id="metode"><div class="wrap">
@@ -1027,6 +1054,13 @@ $('#bTab').addEventListener('click',e=>{
   if(!tr.firstElementChild.innerHTML){const fx=x.a.it.fx;tr.firstElementChild.innerHTML=`<div class="nums"><span>Model <b>${pct(x.r.p)}</b></span><span>Basisrate <b>${pct(x.r.base)}</b></span><span><b>${x.r.support}/${x.r.valid}</b> kilder støtter</span><span>${esc(fx.lg)}</span></div><div class="cols">${['A','B','E'].map(k=>chart(x.a,x.r,k)).join('')}</div>${signals(x.r)}<p class="hint">Søjlerne viser kampene fra ældste (venstre) til nyeste. Grøn = spillet ville have vundet, rød = tabt. Den stiplede linje er spillets linje.</p>`}
   tr.hidden=!tr.hidden;b.setAttribute('aria-expanded',String(!tr.hidden));
 });
+let aSort='p';
+{const sh=$('#sheet'),mb=$('#moreBtn');mb.addEventListener('click',()=>{sh.hidden=!sh.hidden;mb.setAttribute('aria-expanded',String(!sh.hidden))});
+  sh.addEventListener('click',e=>{if(e.target.closest('a')){sh.hidden=true;mb.setAttribute('aria-expanded','false');if(e.target.closest('a').getAttribute('href')==='#setup')$('#setDet').open=true}});
+  const ids=['top10','spillere','historik','kombi','finder','board','alle','metode'],links=[...document.querySelectorAll('.bnav [data-nav]')];
+  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{for(const en of es)if(en.isIntersecting){const id=en.target.id;links.forEach(l=>l.setAttribute('aria-current',String(l.dataset.nav===id)));mb.setAttribute('aria-current',String(!links.some(l=>l.dataset.nav===id)))}},{rootMargin:'-40% 0px -55% 0px'});
+    ids.forEach(i=>{const s=document.getElementById(i);if(s)io.observe(s)})}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b){aSort=b.dataset.as;render()}});
 const emptyMsg=t=>`<div class="empty">${t}</div>`;
 function mdesc(fx,r){
   const id=r.id,L=(()=>{const m=MK.find(x=>x.id===id);return m?lineOf(m):null})(),n=L!=null?Math.floor(L):null;
@@ -1123,13 +1157,16 @@ function render(){
   {const mm=M();$('#ruleTxt').textContent=`komplette data, mindst ${Math.round(mm.p*100)} % sandsynlighed, Bet365-odds på mindst ${dk(mm.o.toFixed(2))}, score ${mm.sc}+, mindst ${mm.sup} støttende kilder${mm.ag?'':', ingen kilder imod'} og ${mm.ev>0?'mindst +'+Math.round(mm.ev*100)+' % værdi':mm.ev===0?'positiv værdi':'højst 5 % negativ værdi'}`;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===cfg.mode))}
   drawTop();drawBoard();buildPlayers();drawPlayers();drawKombi();runFinder();
   $('#bNote').innerHTML=state.statNote?emptyMsg(esc(state.statNote)):'';
-  const sortedItems=state.items.slice().sort((a,b)=>Date.parse(a.fx.d)-Date.parse(b.fx.d));
+  const topOf=it=>{if(it.fail||(it.fx.miss&&it.fx.miss.length&&state.dsrc==='af'))return null;const a=all.find(z=>z.it===it);return a?a.res.find(r=>r.elig):null};
+  const sk=it=>{const t=topOf(it);return t?(aSort==='p'?t.p:aSort==='score'?t.score:-Date.parse(it.fx.d)):-1e15};
+  const sortedItems=state.items.slice().sort((a,b)=>dayKey(a.fx.d).localeCompare(dayKey(b.fx.d))||(aSort==='time'?Date.parse(a.fx.d)-Date.parse(b.fx.d):(sk(b)-sk(a))||Date.parse(a.fx.d)-Date.parse(b.fx.d)));
+  $('#asort').innerHTML=[['p','Mest sandsynlig'],['score','Højest score'],['time','Kampstart']].map(([k,l])=>`<button class="fb" type="button" data-as="${k}" aria-pressed="${aSort===k}">${l}</button>`).join('');
   $('#cAll').innerHTML=sortedItems.length?sortedItems.map((it,ix)=>{
     const dk0=dayKey(it.fx.d),hdr=ix===0||dayKey(sortedItems[ix-1].fx.d)!==dk0?`<div class="dh">${esc(dayName(dk0).n)} <span>${esc(dayName(dk0).d)}</span></div>`:'';
     if(it.fail)return hdr+`<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="tag">Fejl: ${esc(String(it.fail).slice(0,60))}</span></summary><div class="body"><p>${esc(it.fail)}</p>${/Free plans/.test(it.fail)?'<p class="hint">API-Footballs gratisplan dækker ikke den nuværende sæson. Skift datakilde til football-data.org øverst.</p>':''}</div></details>`;
     const a=all.find(z=>z.it===it),top=a.res.find(r=>r.elig);
     const mk=a.res.filter(r=>r.valid>=2).sort((x,y)=>(y.elig-x.elig)||y.score-x.score).slice(0,12);
-    return hdr+`<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="sub">${esc(it.fx.lg)} · ${esc(fmtT(it.fx.d))}</span>${it.fx.miss&&it.fx.miss.length&&state.dsrc==='af'?`<span class="tag" title="${esc(it.fx.miss.join(', '))}">Udeladt: ${esc(it.fx.miss[0])}</span>`:top?`<span class="hr ${scls(top.score)}">${esc(top.label)} · ${top.score}</span>`:'<span class="tag">Intet klart spil</span>'}</summary><div class="body">
+    return hdr+`<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="sub">${esc(it.fx.lg)} · ${esc(fmtT(it.fx.d))}</span>${it.fx.miss&&it.fx.miss.length&&state.dsrc==='af'?`<span class="tag" title="${esc(it.fx.miss.join(', '))}">Udeladt: ${esc(it.fx.miss[0])}</span>`:top?`<span class="hr ${scls(top.score)}">${esc(top.label)} · ${pct(top.p)}</span><span class="tag">score ${top.score}${(()=>{const o=oddFor(it.fx,top);return o?' · odds '+dk(o.toFixed(2)):''})()}</span>`:'<span class="tag">Intet klart spil</span>'}</summary><div class="body">
       <table class="stack"><thead><tr><th>Marked</th><th>Model</th><th>Basis</th><th>Kilder</th><th>Score</th></tr></thead><tbody>${mk.map(r=>`<tr><td>${esc(r.label)}${r.elig?' <span class="tag">opfylder krav</span>':''}</td><td class="n">${pct(r.p)}</td><td class="n">${pct(r.base)}</td><td class="n">${r.support}/${r.valid} støtter${r.against.length?`, ${r.against.length} imod`:''}</td><td class="n"><span class="sc ${scls(r.score)}">${r.score}</span></td></tr>`).join('')}</tbody></table>
       ${top?`<h3 style="font-size:19px;margin-top:16px">Tal bag ${esc(top.label)}</h3>${compTable(top)}${signals(top)}`:''}
       <div class="cols">${[[it.fx.hn,it.hh,it.fx.h],[it.fx.an,it.ah,it.fx.a]].map(([n,h,T])=>{const s=teamStreaks(h,T,S);return `<div><h3>${esc(n)}: streaks</h3><p class="hint" style="margin:0 0 6px">Seneste 10 kampe, kun tendenser på mindst 70 %.</p><ul class="sl">${s.length?s.map(x=>`<li><span>${esc(x.lab)}</span><span>${x.k}/${x.n} · ${x.st} i træk</span></li>`).join(''):'<li><span>Ingen tydelige streaks</span><span></span></li>'}</ul></div>`}).join('')}</div>
