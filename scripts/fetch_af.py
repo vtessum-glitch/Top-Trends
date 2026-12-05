@@ -335,27 +335,43 @@ def main():
             except RuntimeError as e:
                 errors.append(str(e))
 
-    # Odds (Bet365, ellers første bookmaker), opdateres hver 2. time
+    # Odds fra alle bookmakere i ét kald: Bet365 (bruges til spillene), Pinnacle (skarp markedslinje uden
+    # meget margin), bedste odds på tværs af bookmakere og Bet365's første kendte odds (til oddsbevægelse).
+    # Opdateres hver 2. time.
     odds = {}
+    odds0 = cache.get("odds0", {})
     want_ids = {f["id"] for f in fixtures}
     bet_names = cache.get("bet_names", {})
     for i in range(DAYS):
         day = (today + dt.timedelta(days=i)).isoformat()
-        if day in odds_c and now - odds_c[day]["t"] < 2 * 3600 and all("p" in v for v in odds_c[day]["o"].values()):
+        if day in odds_c and now - odds_c[day]["t"] < 2 * 3600 and all("p" in v and "best" in v for v in odds_c[day]["o"].values()):
             odds.update(odds_c[day]["o"])
             continue
         got, page, total = {}, 1, 1
         try:
             while page <= total and page <= 40:
-                j = get("odds", date=day, bookmaker=8, page=page)
+                j = get("odds", date=day, page=page)
                 total = (j.get("paging") or {}).get("total") or 1
                 for o in j.get("response", []):
                     if o["fixture"]["id"] not in want_ids:
                         continue
-                    bm = (o.get("bookmakers") or [None])[0]
+                    bms = o.get("bookmakers") or []
+                    bm = next((b for b in bms if b.get("id") == 8), None)
                     if not bm:
                         continue
-                    got[str(o["fixture"]["id"])] = {"b": bm["name"], "m": parse_odds(bm.get("bets") or []), "p": player_odds(bm.get("bets") or [])}
+                    fid = str(o["fixture"]["id"])
+                    m = parse_odds(bm.get("bets") or [])
+                    pin = next((b for b in bms if b.get("id") == 4), None)
+                    best = {}
+                    for b in bms:
+                        for k, v in parse_odds(b.get("bets") or []).items():
+                            if 1.0 < v < 100 and (k not in best or v > best[k][0]):
+                                best[k] = [v, b.get("name")]
+                    if fid not in odds0 and m:
+                        odds0[fid] = {"t": now, "m": m}
+                    got[fid] = {"b": bm["name"], "m": m, "p": player_odds(bm.get("bets") or []),
+                                "pin": parse_odds(pin.get("bets") or []) if pin else {},
+                                "best": best, "n": len(bms), "m0": odds0.get(fid, {}).get("m"), "t0": odds0.get(fid, {}).get("t")}
                     for b in bm.get("bets") or []:
                         bet_names[b.get("name")] = bet_names.get(b.get("name"), 0) + 1
                 page += 1
@@ -378,7 +394,8 @@ def main():
         "h2h": h2h, "table": table, "injuries": injuries, "lineups": lineups, "odds": odds,
         "errors": errors[:30], "calls": calls,
         "bet_names": bet_names,
-        "cache": {"bet_names": bet_names, "players": pl_c, "teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c},
+        "cache": {"bet_names": bet_names, "players": pl_c, "teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c,
+                  "odds0": {k: v for k, v in odds0.items() if int(k) in want_ids}},
     }
     with open("data_af.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
