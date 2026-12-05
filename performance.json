@@ -1,5 +1,5 @@
 {
- "genereret": "2026-12-05T20:19:35+01:00",
+ "genereret": "2026-12-05T21:43:28+01:00",
  "tilstande": {
   "d10": {
    "navn": "Dagens 10",
@@ -182,40 +182,40 @@
   "std": {
    "navn": "Standard",
    "samlet": {
-    "bets": 5,
-    "afgjort": 0,
+    "bets": 3,
+    "afgjort": 2,
     "vundet": 0,
-    "tabt": 0,
+    "tabt": 2,
     "annulleret": 0,
-    "afventer": 5,
-    "hitrate": null,
-    "units": 0,
-    "roi": null,
-    "snitodds": null
+    "afventer": 1,
+    "hitrate": 0.0,
+    "units": -2.0,
+    "roi": -1.0,
+    "snitodds": 1.61
    },
    "spillerbets": {
-    "bets": 2,
+    "bets": 1,
     "afgjort": 0,
     "vundet": 0,
     "tabt": 0,
     "annulleret": 0,
-    "afventer": 2,
+    "afventer": 1,
     "hitrate": null,
     "units": 0,
     "roi": null,
     "snitodds": null
    },
    "holdbets": {
-    "bets": 3,
-    "afgjort": 0,
+    "bets": 2,
+    "afgjort": 2,
     "vundet": 0,
-    "tabt": 0,
+    "tabt": 2,
     "annulleret": 0,
-    "afventer": 3,
-    "hitrate": null,
-    "units": 0,
-    "roi": null,
-    "snitodds": null
+    "afventer": 0,
+    "hitrate": 0.0,
+    "units": -2.0,
+    "roi": -1.0,
+    "snitodds": 1.61
    },
    "player_shots_on_target": {
     "bets": 0,
@@ -232,93 +232,28 @@
    "pr_marked": {
     "Hjørnespark": {
      "bets": 1,
-     "afgjort": 0,
+     "afgjort": 1,
      "vundet": 0,
-     "tabt": 0,
+     "tabt": 1,
      "annulleret": 0,
-     "afventer": 1,
-     "hitrate": null,
-     "units": 0,
-     "roi": null,
-     "snitodds": null
+     "afventer": 0,
+     "hitrate": 0.0,
+     "units": -1.0,
+     "roi": -1.0,
+     "snitodds": 1.73
     },
     "Over/under mål": {
-     "bets": 2,
-     "afgjort": 0,
+     "bets": 1,
+     "afgjort": 1,
      "vundet": 0,
-     "tabt": 0,
+     "tabt": 1,
      "annulleret": 0,
-     "afventer": 2,
-     "hitrate": null,
-     "units": 0,
-     "roi": null,
-     "snitodds": null
+     "afventer": 0,
+     "hitrate": 0.0,
+     "units": -1.0,
+     "roi": -1.0,
+     "snitodds": 1.5
     },
-    "Spiller: skud": {
-     "bets": 2,
-     "afgjort": 0,
-     "vundet": 0,
-     "tabt": 0,
-     "annulleret": 0,
-     "afventer": 2,
-     "hitrate": null,
-     "units": 0,
-     "roi": null,
-     "snitodds": null
-    }
-   }
-  },
-  "strict": {
-   "navn": "Skrappest",
-   "samlet": {
-    "bets": 1,
-    "afgjort": 0,
-    "vundet": 0,
-    "tabt": 0,
-    "annulleret": 0,
-    "afventer": 1,
-    "hitrate": null,
-    "units": 0,
-    "roi": null,
-    "snitodds": null
-   },
-   "spillerbets": {
-    "bets": 1,
-    "afgjort": 0,
-    "vundet": 0,
-    "tabt": 0,
-    "annulleret": 0,
-    "afventer": 1,
-    "hitrate": null,
-    "units": 0,
-    "roi": null,
-    "snitodds": null
-   },
-   "holdbets": {
-    "bets": 0,
-    "afgjort": 0,
-    "vundet": 0,
-    "tabt": 0,
-    "annulleret": 0,
-    "afventer": 0,
-    "hitrate": null,
-    "units": 0,
-    "roi": null,
-    "snitodds": null
-   },
-   "player_shots_on_target": {
-    "bets": 0,
-    "afgjort": 0,
-    "vundet": 0,
-    "tabt": 0,
-    "annulleret": 0,
-    "afventer": 0,
-    "hitrate": null,
-    "units": 0,
-    "roi": null,
-    "snitodds": null
-   },
-   "pr_marked": {
     "Spiller: skud": {
      "bets": 1,
      "afgjort": 0,
