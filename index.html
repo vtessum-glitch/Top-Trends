@@ -284,6 +284,13 @@ section.sec.folded h2{margin-bottom:0}
 <div class="mrow2"><label>Odds<input class="inp" id="mdO" inputmode="decimal" required placeholder="Bet365-odds"></label><label>Indsats (kr)<input class="inp" id="mdS" inputmode="decimal" placeholder="50"></label></div>
 <label>Kampstart<input class="inp" id="mdD" type="datetime-local"></label>
 <div class="row" style="margin-top:12px"><button class="btn" value="ok" id="mdOk">Gem</button><button class="btn ghost" value="cancel" formnovalidate>Annullér</button></div></form></dialog>
+<dialog id="syncDlg" class="mdlg"><form method="dialog" id="syncForm"><h3>Gem mine spil i GitHub</h3>
+<p class="warn" style="margin:0">Dine spil gemmes som en fil i et GitHub-repo, så de overlever ryddet browser og kan ses på alle dine enheder. Indsæt det samme token på hver enhed.</p>
+<label>Repo (ejer/navn)<input class="inp" id="syR" required placeholder="vtessum-glitch/Top-Trends-mine" autocomplete="off"></label>
+<label>Fil<input class="inp" id="syP" placeholder="mine.json" autocomplete="off"></label>
+<label>GitHub-token<input class="inp" id="syT" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+<p class="warn" style="margin:6px 0 0">Lav et <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">fine-grained token</a> kun for dette repo med <b>Contents: Read and write</b>. Tokenet gemmes kun i denne browser.</p>
+<div class="row" style="margin-top:12px"><button class="btn" value="ok">Gem og synk</button><button class="btn ghost" value="cancel" formnovalidate>Annullér</button><button class="btn ghost" type="button" id="syOff" hidden>Slå fra</button></div></form></dialog>
 <dialog id="parDlg" class="mdlg"><form method="dialog" id="parForm"><h3 id="pdTitle">Kombi til mine spil</h3>
 <div class="pdrec"><span class="muted">Tryk på anbefalede bets for at tilføje dem:</span><div id="pdRec"></div></div>
 <div id="pdLegs" class="pdlegs"></div>
@@ -925,7 +932,54 @@ function settleLine(x){const r=RESMAP.get(+x.fid)||RESMAP.get(x.fid);if(!r||r.hg
   if(v==null)return 'open';if(v===x.line)return 'void';return (x.dir==='o'?v>x.line:v<x.line)?'won':'lost'}
 function lineCtl(p,line,id){return p?`<div class="lctl" data-lc="${id}"><span>Linje</span><button type="button" data-lstep="-1" data-lc="${id}" aria-label="Lavere linje">−</button><b>${dk(line.toFixed(1))}</b><button type="button" data-lstep="1" data-lc="${id}" aria-label="Højere linje">+</button><span class="muted">${p.dir==='o'?'Lavere = mere sikker':'Højere = mere sikker'}</span></div>`:''}
 let MD={},MINE=(()=>{try{return JSON.parse(localStorage.getItem('tt_mine')||'[]')}catch(e){return []}})();
-const saveMine=()=>{try{localStorage.setItem('tt_mine',JSON.stringify(MINE))}catch(e){}};
+/* Lasting store: mine spil synkroniseres til en JSON-fil i et GitHub-repo (GitHub API + token på hver enhed).
+   Hvert spil får u (sidst ændret, ms); slettede spil huskes i del {id:ms}. Ved synk flettes lokalt og fjernt: nyeste vinder. */
+let MDEL=LS.get('tt_mine_del',{}),MSNAP=new Map(MINE.map(x=>[x.id,JSON.stringify({...x,u:0})]));
+const SYNC_DEF={repo:'vtessum-glitch/Top-Trends-mine',path:'mine.json',token:''};
+let SYNC={...SYNC_DEF,...LS.get('tt_sync',{})},SYNCST={s:SYNC.token?'idle':'off',t:LS.get('tt_sync_t',null),msg:''},syncTmr=null,syncBusy=null;
+function stampMine(){const now=Date.now(),seen=new Set();for(const x of MINE){seen.add(x.id);const j=JSON.stringify({...x,u:0});if(MSNAP.get(x.id)!==j){x.u=now;MSNAP.set(x.id,j)}else if(!x.u)x.u=Date.parse(x.t)||0}
+  for(const id of [...MSNAP.keys()])if(!seen.has(id)){MDEL[id]=now;MSNAP.delete(id)}}
+const saveMine=(noSync)=>{stampMine();LS.set('tt_mine',MINE);LS.set('tt_mine_del',MDEL);if(!noSync)queueSync()};
+function mergeMine(a,b){const del={...a.del};for(const[k,v] of Object.entries(b.del||{}))del[k]=Math.max(del[k]||0,v);const m=new Map();
+  for(const x of [...a.bets,...(b.bets||[])]){if(!x||!x.id)continue;const o=m.get(x.id);if(!o||(x.u||0)>(o.u||0))m.set(x.id,x)}
+  return {bets:[...m.values()].filter(x=>!(del[x.id]>=(x.u||0))),del}}
+const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)};
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function ghFile(method,body){const u=`https://api.github.com/repos/${SYNC.repo}/contents/${SYNC.path.split('/').map(encodeURIComponent).join('/')}`;
+  return fetch(method==='GET'?u+'?t='+Date.now():u,{method,cache:'no-store',headers:{Authorization:'Bearer '+SYNC.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body:body?JSON.stringify(body):undefined})}
+function setSync(s,msg){SYNCST.s=s;SYNCST.msg=msg||'';if(s==='ok'){SYNCST.t=new Date().toISOString();LS.set('tt_sync_t',SYNCST.t)}const el=document.getElementById('syncLine');if(el)el.outerHTML=syncLine()}
+function syncLine(){const S=SYNCST,t=S.t?new Date(S.t).toLocaleString('da-DK',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):null;
+  const txt=S.s==='off'?'Gemmes kun i denne browser. Slå synk til, så dine spil gemmes i GitHub og kan ses på alle dine enheder.':S.s==='busy'?'Synkroniserer…':S.s==='err'?'Synk fejlede: '+esc(S.msg)+(t?' · sidst gemt '+t:''):`Gemt i GitHub (${esc(SYNC.repo)}/${esc(SYNC.path)})${t?' · sidst synk '+t:''}`;
+  return `<p class="warn" id="syncLine" style="margin:0;${S.s==='err'?'color:var(--neg)':''}">${S.s==='ok'||S.s==='idle'?'☁ ':''}${txt} <button type="button" class="lnk" id="syncCfg">${S.s==='off'?'Slå synk til':'Indstillinger'}</button>${S.s!=='off'&&S.s!=='busy'?' · <button type="button" class="lnk" id="syncNow">Synk nu</button>':''}</p>`}
+function queueSync(ms){if(!SYNC.token)return;clearTimeout(syncTmr);syncTmr=setTimeout(syncNow,ms==null?1200:ms)}
+async function syncNow(){if(!SYNC.token||!SYNC.repo)return;if(syncBusy)return syncBusy;syncBusy=(async()=>{setSync('busy');
+  try{for(let tries=0;tries<4;tries++){
+    const r=await ghFile('GET');let sha=null,rem={bets:[],del:{}};
+    if(r.status===404){}else if(r.ok){const j=await r.json();sha=j.sha;try{const f=JSON.parse(b64d(j.content||''));rem={bets:f.bets||[],del:f.deleted||{}}}catch(e){throw new Error('filen i GitHub er ikke gyldig JSON')}}
+    else throw new Error(r.status===401?'token er ugyldig eller udløbet':r.status===403?'token mangler skriveadgang til repoet':'GitHub svarede '+r.status);
+    stampMine();const mg=mergeMine({bets:MINE,del:MDEL},rem),cut=Date.now()-180*864e5;for(const k in mg.del)if(mg.del[k]<cut)delete mg.del[k];
+    const ord=x=>x.id,same=(A,B)=>JSON.stringify(A.slice().sort((x,y)=>ord(x)<ord(y)?-1:1))===JSON.stringify(B.slice().sort((x,y)=>ord(x)<ord(y)?-1:1));
+    const changedLocal=!same(mg.bets,MINE),changedRemote=sha===null||!same(mg.bets,rem.bets)||JSON.stringify(mg.del)!==JSON.stringify(rem.del);
+    MINE=mg.bets;MDEL=mg.del;MSNAP=new Map(MINE.map(x=>[x.id,JSON.stringify({...x,u:0})]));LS.set('tt_mine',MINE);LS.set('tt_mine_del',MDEL);
+    if(changedLocal)syncMine();
+    if(!changedRemote){setSync('ok');return}
+    const doc={v:1,updated:new Date().toISOString(),bets:MINE.slice().sort((a,b)=>(a.t||'')<(b.t||'')?-1:1),deleted:MDEL};
+    const w=await ghFile('PUT',{message:'Mine spil: gem '+MINE.length+' spil',content:b64e(JSON.stringify(doc,null,1)+'\n'),...(sha?{sha}:{})});
+    if(w.ok){setSync('ok');return}
+    if(w.status===409||w.status===422)continue; /* filen ændret imellemtiden – hent og flet igen */
+    throw new Error(w.status===403||w.status===404?'token mangler skriveadgang (Contents: Read and write) til '+SYNC.repo:'GitHub svarede '+w.status)}
+    throw new Error('filen blev ved med at ændre sig – prøv igen')}
+  catch(e){setSync('err',e.message||String(e))}finally{syncBusy=null}})();return syncBusy}
+function syncDlg(){const d=$('#syncDlg');$('#syR').value=SYNC.repo;$('#syP').value=SYNC.path;$('#syT').value=SYNC.token?'••••••••':'';$('#syT').dataset.had=SYNC.token?'1':'';$('#syOff').hidden=!SYNC.token;d.showModal?d.showModal():d.setAttribute('open','')}
+document.addEventListener('click',e=>{if(e.target.id==='syncCfg'){syncDlg();return}if(e.target.id==='syncNow'){syncNow();return}
+  if(e.target.id==='syOff'){if(confirm('Slå synk fra på denne enhed? Dine spil bliver i GitHub og i denne browser.')){SYNC={...SYNC,token:''};LS.set('tt_sync',SYNC);$('#syncDlg').close();setSync('off')}}});
+document.addEventListener('submit',e=>{if(e.target.id!=='syncForm')return;const btn=e.submitter;if(!btn||btn.value!=='ok')return;
+  const repo=$('#syR').value.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$|\/$/g,''),path=$('#syP').value.trim()||'mine.json',tv=$('#syT').value.trim(),token=tv==='••••••••'&&$('#syT').dataset.had?SYNC.token:tv;
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)){e.preventDefault();alert('Skriv repoet som ejer/navn, fx vtessum-glitch/Top-Trends-mine');return}
+  if(!token){e.preventDefault();alert('Indsæt et GitHub-token');return}
+  SYNC={repo,path,token};LS.set('tt_sync',SYNC);setSync('idle');syncNow()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')queueSync(300)});
+setTimeout(()=>{stampMine();LS.set('tt_mine',MINE);queueSync(0)},800);
 function mineBtn(fx,lab,mk,o){const k=fx.id+'|'+mk,on=MINE.some(x=>x.k===k);return `<button class="addb mineb" type="button" data-mine="${esc(k)}" data-mm="${esc(fx.m||fx.hn+' – '+fx.an)}" data-ml="${esc(lab)}" data-md="${esc(fx.d)}" data-mo="${o||''}" aria-pressed="${on}">${on?'✓ Mit spil':'+ Mit spil'}</button>`}
 function mineDlg(p){const d=$('#mineDlg');d.dataset.k=p.k||'';d.dataset.d=p.d||'';d.dataset.edit=p.edit||'';const mk=p.k?p.k.split('|')[1]:null,pp=mk?mkParse(mk):null,cl=p.line!=null?p.line:pp?pp.line:null;MD={p:pp,line:cl,line0:pp?pp.line:null,lab0:p.lab||'',fid:p.k?p.k.split('|')[0]:null,o0:p.o0!=null?p.o0:p.line==null?p.o:null};$('#mdLine').innerHTML=lineCtl(pp,cl||0,'s');$('#mdM').value=p.m||'';$('#mdL').value=p.lab||'';$('#mdD').value=p.d?new Date(Date.parse(p.d)-new Date(p.d).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';$('#mdO').value=p.o?String(p.o).replace('.',','):'';$('#mdS').value=p.s||'';
   $('#mdM').readOnly=$('#mdL').readOnly=!!p.k;$('#mdT').textContent=p.edit?'Rediger spil':p.k?'Gem som mit spil':'Tilføj eget spil';d.showModal?d.showModal():d.setAttribute('open','');setTimeout(()=>$(p.k?'#mdS':'#mdM').focus(),50)}
@@ -934,12 +988,12 @@ function mineRes(x){if(x.status!=='open')return x.status;if(x.mt&&x.type!=='parl
 function mineHTML(){const L=MINE.slice().sort((a,b)=>Date.parse(b.d||b.t)-Date.parse(a.d||a.t)),R2=L.map(x=>({...x,st:mineRes(x)})),done=R2.filter(x=>x.st==='won'||x.st==='lost'),w=done.filter(x=>x.st==='won').length,
   ind=done.reduce((t,x)=>t+(+x.s||0),0),ret=done.reduce((t,x)=>t+(x.st==='won'?(+x.s||0)*x.o:0),0)+R2.filter(x=>x.st==='void').reduce((t,x)=>t+(+x.s||0),0)*0;
   const pr=done.reduce((t,x)=>t+(x.st==='won'?(+x.s||0)*(x.o-1):-(+x.s||0)),0);
-  return `<div class="minew"><div class="minehd"><h3 class="hh" style="margin:0">Mine spil på denne enhed</h3><span class="row" style="margin:0;gap:8px"><button class="btn" type="button" id="mineAdd">+ Eget spil</button><button class="btn ghost" type="button" id="mineAddPar">+ Kombi</button></span></div>
+  return `<div class="minew"><div class="minehd"><h3 class="hh" style="margin:0">Mine spil</h3><span class="row" style="margin:0;gap:8px"><button class="btn" type="button" id="mineAdd">+ Eget spil</button><button class="btn ghost" type="button" id="mineAddPar">+ Kombi</button></span></div>
   ${done.length?`<div class="kv"><div><span>Afgjort</span><b>${done.length}</b></div><div><span>Vundet</span><b class="tg">${w}</b></div><div><span>Træf</span><b>${pct(w/done.length)}</b></div><div><span>Indsat</span><b>${dk(ind.toFixed(0))} kr</b></div><div><span>Resultat</span><b style="color:${pr>=0?'var(--pos)':'var(--neg)'}">${pr>=0?'+':''}${dk(pr.toFixed(0))} kr</b></div></div>`:''}
   ${R2.length?`<ul class="legs">${R2.map(x=>`<li><span>${x.type==='parlay'?`<b>${esc(x.m)} · odds ${dk((+x.o).toFixed(2))}</b>${x.s?` <span class="s">· ${dk(x.s)} kr</span>`:''}<span class="plegs">${x.legs.map(l=>{const r=legRes(l);return `<span class="pleg"><i class="${r==='won'?'tg':r==='lost'?'tr':''}">${r==='won'?'✓':r==='lost'?'✗':r==='void'?'–':'•'}</i>${esc(l.lab)} <span class="s">${esc(l.m)}${l.o?' · '+dk((+l.o).toFixed(2)):''}</span></span>`}).join('')}</span>`:`<b>${esc(x.lab)}</b><br><span class="s">${esc(x.m)}${x.d?' · '+esc(fmtT(x.d)):''} · odds ${dk((+x.o).toFixed(2))}${x.s?' · '+dk(x.s)+' kr':''}${x.k?' · fra siden':''}${x.changed?' · egen linje':''}</span>`}
     ${x.st==='open'?`<span class="mact"><button type="button" data-mset="won" data-mid="${x.id}">✓ Vundet</button><button type="button" data-mset="lost" data-mid="${x.id}">✗ Tabt</button><button type="button" data-medit="${x.id}">Rediger</button><button type="button" data-mdel="${x.id}">Slet</button></span>`:x.status!=='open'?`<span class="mact"><button type="button" data-mset="open" data-mid="${x.id}">Fortryd</button><button type="button" data-medit="${x.id}">Rediger</button></span>`:''}</span>
     <span class="o" style="color:${x.st==='won'?'var(--pos)':x.st==='lost'?'var(--neg)':'var(--mute)'}">${x.st==='won'?'✓ Vundet':x.st==='lost'?'✗ Tabt':x.st==='void'?'Void':'Afventer'}${x.st==='won'&&x.s?`<br><span class="s">+${dk(((+x.s)*(x.o-1)).toFixed(0))} kr</span>`:''}</span></li>`).join('')}</ul>`:emptyMsg('Ingen egne spil endnu. Tryk «+ Mit spil» på et bet, «+ Eget spil» eller «+ Kombi». En kombi fra Kombi-byggeren gemmes med «Gem som mit spil».')}
-  <p class="warn">Gemmes kun i denne browser. Spil fra siden afgøres automatisk; egne spil markerer du selv.</p></div>`}
+  ${syncLine()}<p class="warn" style="margin:0">Spil fra siden afgøres automatisk; egne spil markerer du selv.</p></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mine]');if(b){e.preventDefault();e.stopPropagation();const k=b.dataset.mine,i=MINE.findIndex(x=>x.k===k);
     if(i>=0){if(confirm('Fjern fra mine spil?')){MINE.splice(i,1);saveMine();syncMine()}return}
     mineDlg({k,m:b.dataset.mm,lab:b.dataset.ml,d:b.dataset.md,o:b.dataset.mo});return}
@@ -1827,7 +1881,7 @@ details.concl[open]{padding-bottom:14px}
 <style id="v6">
 .mineb[aria-pressed=true]{background:#34d3991f;border-color:#34d39977;color:var(--pos)}
 .mdlg{border:1px solid var(--line2);border-radius:16px;background:var(--card);color:var(--ink);padding:18px;width:min(92vw,420px)}
-.mdlg::backdrop{background:#000a}.mdlg h3{margin:0 0 10px;font:600 20px "Barlow Condensed",sans-serif}
+.mdlg a{color:var(--acc2)}.lnk{background:none;border:0;padding:0;color:var(--acc,inherit);text-decoration:underline;font:inherit;cursor:pointer}.mdlg::backdrop{background:#000a}.mdlg h3{margin:0 0 10px;font:600 20px "Barlow Condensed",sans-serif}
 .mdlg label{display:grid;gap:4px;font-size:13px;color:var(--mute);margin-top:8px}.mrow2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .minew{display:grid;gap:12px;margin-bottom:18px}.minehd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.minehd .btn{min-height:38px;padding:6px 14px;border-radius:999px;font-size:14px}
 .mact{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.mact button{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);color:var(--ink)}
