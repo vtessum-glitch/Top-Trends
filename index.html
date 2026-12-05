@@ -280,8 +280,8 @@ section.sec.folded h2{margin-bottom:0}
 <div id="mview" class="mview" role="dialog" aria-modal="true" aria-labelledby="mvTitle" hidden><div class="wrap" id="mvBody"></div></div>
 <dialog id="mineDlg" class="mdlg"><form method="dialog" id="mineForm"><h3 id="mdT">Gem som mit spil</h3>
 <label>Kamp<input class="inp" id="mdM" required placeholder="Fx Getafe – Valencia"></label>
-<label>Spil<input class="inp" id="mdL" required placeholder="Fx Over 2,5 mål"></label>
-<div class="mrow2"><label>Odds<input class="inp" id="mdO" inputmode="decimal" required placeholder="1,80"></label><label>Indsats (kr)<input class="inp" id="mdS" inputmode="decimal" placeholder="50"></label></div>
+<label>Spil<input class="inp" id="mdL" required placeholder="Fx Over 2,5 mål"></label><div id="mdLine"></div>
+<div class="mrow2"><label>Odds<input class="inp" id="mdO" inputmode="decimal" required placeholder="Bet365-odds"></label><label>Indsats (kr)<input class="inp" id="mdS" inputmode="decimal" placeholder="50"></label></div>
 <label>Kampstart<input class="inp" id="mdD" type="datetime-local"></label>
 <div class="row" style="margin-top:12px"><button class="btn" value="ok" id="mdOk">Gem</button><button class="btn ghost" value="cancel" formnovalidate>Annullér</button></div></form></dialog>
 <dialog id="parDlg" class="mdlg"><form method="dialog" id="parForm"><h3>Kombi til mine spil</h3>
@@ -850,7 +850,7 @@ async function scanGH(){
     const rk=f=>isAF?(RANK.has(f.code)?RANK.get(f.code):40):(FDRANK.has(f.code)?FDRANK.get(f.code):50);
     fx.sort((a,b)=>cfg.prio==='rank'?(rk(a)-rk(b)||Date.parse(a.d)-Date.parse(b.d)):Date.parse(a.d)-Date.parse(b.d));
     const pick=fx.slice(0,cfg.max).sort((a,b)=>Date.parse(a.d)-Date.parse(b.d));
-    const byId=new Map(d.results.map(m=>[m.id,m]));
+    const byId=new Map(d.results.map(m=>[m.id,m]));RESMAP=byId;
     const byTeam=new Map();for(const m of d.results){for(const T of [m.h,m.a]){if(!byTeam.has(T))byTeam.set(T,[]);byTeam.get(T).push(m)}}
     const last=isAF?T=>((d.teams||{})[String(T)]||[]).map(id=>byId.get(id)).filter(Boolean).sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).slice(0,20)
       :T=>(byTeam.get(T)||[]).slice().sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).slice(0,20);
@@ -905,19 +905,37 @@ let SLIP=[],kDay='all';try{SLIP=JSON.parse(localStorage.getItem('fa_slip')||'[]'
 const saveSlip=()=>{try{localStorage.setItem('fa_slip',JSON.stringify(SLIP))}catch(e){}};
 const legKey=(fx,r)=>fx.id+':'+r.id;
 /* Mine spil gemt på denne enhed (localStorage). Afgøres automatisk, hvis samme spil står i historikken; ellers markeres de selv. */
-let MINE=(()=>{try{return JSON.parse(localStorage.getItem('tt_mine')||'[]')}catch(e){return []}})();
+let RESMAP=new Map();
+/* Linjer: et spil fra siden kan gemmes med en anden linje (fx over 3,5 i stedet for 4,5). Afgøres ud fra kampens resultat og statistik. */
+function mkParse(mk){let m;
+  if(m=/^([ou])(\d)(\d)$/.exec(mk))return {t:'tg',dir:m[1],line:+(m[2]+'.'+m[3])};
+  if(m=/^([ha])15$/.exec(mk))return {t:m[1]+'g',dir:'o',line:1.5};
+  if(m=/^([ha])s$/.exec(mk))return {t:m[1]+'g',dir:'o',line:.5};
+  if(m=/^c([ou])([\d.]+)$/.exec(mk))return {t:'cc',dir:m[1],line:+m[2]};
+  if(m=/^([ha])c([ou])([\d.]+)$/.exec(mk))return {t:m[1]+'c',dir:m[2],line:+m[3]};
+  if(m=/^k([ou])([\d.]+)$/.exec(mk))return {t:'kc',dir:m[1],line:+m[2]};
+  return null}
+function mkKey(p,line){const L=line.toFixed(1);return p.t==='tg'?p.dir+L.replace('.',''):p.t==='hg'||p.t==='ag'?(line===1.5?p.t[0]+'15':line===.5?p.t[0]+'s':null):p.t==='cc'?'c'+p.dir+L:p.t==='hc'||p.t==='ac'?p.t[0]+'c'+p.dir+L:p.t==='kc'?'k'+p.dir+L:null}
+function relabel(lab,line){return lab.replace(/\d+,\d/,dk(line.toFixed(1)))}
+function fxById(fid){const a=ALL.find(a=>String(a.it.fx.id)===String(fid));return a&&a.it.fx}
+function altOdds(fid,p,line){const fx=fxById(fid),k=mkKey(p,line);return fx&&fx.odds&&fx.odds.m&&k?fx.odds.m[k]||null:null}
+function settleLine(x){const r=RESMAP.get(+x.fid)||RESMAP.get(x.fid);if(!r||r.hg==null)return 'open';let v=null;
+  if(x.mt==='tg')v=r.hg+r.ag;else if(x.mt==='hg')v=r.hg;else if(x.mt==='ag')v=r.ag;else if(x.mt==='cc')v=cornOf(r,AFS);else if(x.mt==='hc')v=tcOwn(r,AFS,r.h);else if(x.mt==='ac')v=tcOwn(r,AFS,r.a);else if(x.mt==='kc')v=cardOf(r,AFS);
+  if(v==null)return 'open';if(v===x.line)return 'void';return (x.dir==='o'?v>x.line:v<x.line)?'won':'lost'}
+function lineCtl(p,line,id){return p?`<div class="lctl" data-lc="${id}"><span>Linje</span><button type="button" data-lstep="-1" data-lc="${id}" aria-label="Lavere linje">−</button><b>${dk(line.toFixed(1))}</b><button type="button" data-lstep="1" data-lc="${id}" aria-label="Højere linje">+</button><span class="muted">${p.dir==='o'?'Lavere = mere sikker':'Højere = mere sikker'}</span></div>`:''}
+let MD={},MINE=(()=>{try{return JSON.parse(localStorage.getItem('tt_mine')||'[]')}catch(e){return []}})();
 const saveMine=()=>{try{localStorage.setItem('tt_mine',JSON.stringify(MINE))}catch(e){}};
 function mineBtn(fx,lab,mk,o){const k=fx.id+'|'+mk,on=MINE.some(x=>x.k===k);return `<button class="addb mineb" type="button" data-mine="${esc(k)}" data-mm="${esc(fx.m||fx.hn+' – '+fx.an)}" data-ml="${esc(lab)}" data-md="${esc(fx.d)}" data-mo="${o||''}" aria-pressed="${on}">${on?'✓ Mit spil':'+ Mit spil'}</button>`}
-function mineDlg(p){const d=$('#mineDlg');d.dataset.k=p.k||'';d.dataset.d=p.d||'';$('#mdM').value=p.m||'';$('#mdL').value=p.lab||'';$('#mdD').value=p.d?new Date(Date.parse(p.d)-new Date(p.d).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';$('#mdO').value=p.o?String(p.o).replace('.',','):'';$('#mdS').value=p.s||'';
+function mineDlg(p){const d=$('#mineDlg');d.dataset.k=p.k||'';d.dataset.d=p.d||'';const mk=p.k?p.k.split('|')[1]:null,pp=mk?mkParse(mk):null;MD={p:pp,line:pp?pp.line:null,line0:pp?pp.line:null,lab0:p.lab||'',fid:p.k?p.k.split('|')[0]:null,o0:p.o};$('#mdLine').innerHTML=lineCtl(pp,pp?pp.line:0,'s');$('#mdM').value=p.m||'';$('#mdL').value=p.lab||'';$('#mdD').value=p.d?new Date(Date.parse(p.d)-new Date(p.d).getTimezoneOffset()*6e4).toISOString().slice(0,16):'';$('#mdO').value=p.o?String(p.o).replace('.',','):'';$('#mdS').value=p.s||'';
   $('#mdM').readOnly=$('#mdL').readOnly=!!p.k;$('#mdT').textContent=p.k?'Gem som mit spil':'Tilføj eget spil';d.showModal?d.showModal():d.setAttribute('open','');setTimeout(()=>$(p.k?'#mdS':'#mdM').focus(),50)}
-function legRes(l){if(l.st&&l.st!=='open')return l.st;return l.k?mineRes({k:l.k,status:'open'}):'open'}
-function mineRes(x){if(x.status!=='open')return x.status;if(x.type==='parlay'){const r=x.legs.map(legRes);return r.includes('lost')?'lost':r.every(v=>v==='won'||v==='void')?(r.every(v=>v==='void')?'void':'won'):'open'}if(!x.k||!HIST||!HIST.entries)return 'open';const[f,mk]=x.k.split('|');for(const e of Object.values(HIST.entries))if(String(e.fid)===f&&e.mk===mk&&['won','lost','void'].includes(e.status))return e.status;return 'open'}
+function legRes(l){if(l.st&&l.st!=='open')return l.st;if(l.mt)return settleLine(l);return l.k?mineRes({k:l.k,status:'open'}):'open'}
+function mineRes(x){if(x.status!=='open')return x.status;if(x.mt&&x.type!=='parlay'){const r=settleLine(x);if(r!=='open')return r;if(x.changed)return 'open'}if(x.type==='parlay'){const r=x.legs.map(legRes);return r.includes('lost')?'lost':r.every(v=>v==='won'||v==='void')?(r.every(v=>v==='void')?'void':'won'):'open'}if(!x.k||!HIST||!HIST.entries)return 'open';const[f,mk]=x.k.split('|');for(const e of Object.values(HIST.entries))if(String(e.fid)===f&&e.mk===mk&&['won','lost','void'].includes(e.status))return e.status;return 'open'}
 function mineHTML(){const L=MINE.slice().sort((a,b)=>Date.parse(b.d||b.t)-Date.parse(a.d||a.t)),R2=L.map(x=>({...x,st:mineRes(x)})),done=R2.filter(x=>x.st==='won'||x.st==='lost'),w=done.filter(x=>x.st==='won').length,
   ind=done.reduce((t,x)=>t+(+x.s||0),0),ret=done.reduce((t,x)=>t+(x.st==='won'?(+x.s||0)*x.o:0),0)+R2.filter(x=>x.st==='void').reduce((t,x)=>t+(+x.s||0),0)*0;
   const pr=done.reduce((t,x)=>t+(x.st==='won'?(+x.s||0)*(x.o-1):-(+x.s||0)),0);
   return `<div class="minew"><div class="minehd"><h3 class="hh" style="margin:0">Mine spil på denne enhed</h3><span class="row" style="margin:0;gap:8px"><button class="btn" type="button" id="mineAdd">+ Eget spil</button><button class="btn ghost" type="button" id="mineAddPar">+ Kombi</button></span></div>
   ${done.length?`<div class="kv"><div><span>Afgjort</span><b>${done.length}</b></div><div><span>Vundet</span><b class="tg">${w}</b></div><div><span>Træf</span><b>${pct(w/done.length)}</b></div><div><span>Indsat</span><b>${dk(ind.toFixed(0))} kr</b></div><div><span>Resultat</span><b style="color:${pr>=0?'var(--pos)':'var(--neg)'}">${pr>=0?'+':''}${dk(pr.toFixed(0))} kr</b></div></div>`:''}
-  ${R2.length?`<ul class="legs">${R2.map(x=>`<li><span>${x.type==='parlay'?`<b>${esc(x.m)} · odds ${dk((+x.o).toFixed(2))}</b>${x.s?` <span class="s">· ${dk(x.s)} kr</span>`:''}<span class="plegs">${x.legs.map(l=>{const r=legRes(l);return `<span class="pleg"><i class="${r==='won'?'tg':r==='lost'?'tr':''}">${r==='won'?'✓':r==='lost'?'✗':r==='void'?'–':'•'}</i>${esc(l.lab)} <span class="s">${esc(l.m)}${l.o?' · '+dk((+l.o).toFixed(2)):''}</span></span>`}).join('')}</span>`:`<b>${esc(x.lab)}</b><br><span class="s">${esc(x.m)}${x.d?' · '+esc(fmtT(x.d)):''} · odds ${dk((+x.o).toFixed(2))}${x.s?' · '+dk(x.s)+' kr':''}${x.k?' · fra siden':''}</span>`}
+  ${R2.length?`<ul class="legs">${R2.map(x=>`<li><span>${x.type==='parlay'?`<b>${esc(x.m)} · odds ${dk((+x.o).toFixed(2))}</b>${x.s?` <span class="s">· ${dk(x.s)} kr</span>`:''}<span class="plegs">${x.legs.map(l=>{const r=legRes(l);return `<span class="pleg"><i class="${r==='won'?'tg':r==='lost'?'tr':''}">${r==='won'?'✓':r==='lost'?'✗':r==='void'?'–':'•'}</i>${esc(l.lab)} <span class="s">${esc(l.m)}${l.o?' · '+dk((+l.o).toFixed(2)):''}</span></span>`}).join('')}</span>`:`<b>${esc(x.lab)}</b><br><span class="s">${esc(x.m)}${x.d?' · '+esc(fmtT(x.d)):''} · odds ${dk((+x.o).toFixed(2))}${x.s?' · '+dk(x.s)+' kr':''}${x.k?' · fra siden':''}${x.changed?' · egen linje':''}</span>`}
     ${x.st==='open'?`<span class="mact"><button type="button" data-mset="won" data-mid="${x.id}">✓ Vundet</button><button type="button" data-mset="lost" data-mid="${x.id}">✗ Tabt</button><button type="button" data-mdel="${x.id}">Slet</button></span>`:x.status!=='open'?`<span class="mact"><button type="button" data-mset="open" data-mid="${x.id}">Fortryd</button></span>`:''}</span>
     <span class="o" style="color:${x.st==='won'?'var(--pos)':x.st==='lost'?'var(--neg)':'var(--mute)'}">${x.st==='won'?'✓ Vundet':x.st==='lost'?'✗ Tabt':x.st==='void'?'Void':'Afventer'}${x.st==='won'&&x.s?`<br><span class="s">+${dk(((+x.s)*(x.o-1)).toFixed(0))} kr</span>`:''}</span></li>`).join('')}</ul>`:emptyMsg('Ingen egne spil endnu. Tryk «+ Mit spil» på et bet, «+ Eget spil» eller «+ Kombi». En kombi fra Kombi-byggeren gemmes med «Gem som mit spil».')}
   <p class="warn">Gemmes kun i denne browser. Spil fra siden afgøres automatisk; egne spil markerer du selv.</p></div>`}
@@ -929,9 +947,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mine]');if
   const dl=e.target.closest('[data-mdel]');if(dl){if(confirm('Slet spillet?')){MINE=MINE.filter(x=>x.id!==dl.dataset.mdel);saveMine();syncMine()}return}},true);
 /* Kombier (parlays) i mine spil: ben fra siden afgøres automatisk; et tabt ben = tabt kombi */
 function legRow(l,i){return `<div class="pdl" data-i="${i}"><div class="pdlh"><b>Ben ${i+1}</b>${l.k?'<span class="muted">fra siden</span>':''}<button type="button" class="pdx" data-pdx="${i}" aria-label="Fjern ben">✕</button></div>
-  <input class="inp pm" placeholder="Kamp" value="${esc(l.m||'')}"${l.k?' readonly':''} required><input class="inp pl" placeholder="Spil" value="${esc(l.lab||'')}"${l.k?' readonly':''} required><input class="inp po" inputmode="decimal" placeholder="Odds" value="${l.o?String(l.o).replace('.',','):''}"></div>`}
+  <input class="inp pm" placeholder="Kamp" value="${esc(l.m||'')}"${l.k?' readonly':''} required><input class="inp pl" placeholder="Spil" value="${esc(l.lab||'')}"${l.k?' readonly':''} required><input class="inp po" inputmode="decimal" placeholder="Odds" value="${l.o?String(l.o).replace('.',','):''}">${l.p?lineCtl(l.p,l.line,i):''}</div>`}
 let PLEGS=[];
-function parDlg(legs){PLEGS=legs.map(l=>({...l}));drawPar();$('#pdS').value='';$('#parDlg').showModal?$('#parDlg').showModal():$('#parDlg').setAttribute('open','')}
+function parDlg(legs){PLEGS=legs.map(l=>{const mk=l.k?l.k.split('|')[1]:null,p=mk?mkParse(mk):null;return {...l,p,line:p?p.line:null,line0:p?p.line:null,lab0:l.lab,o0:l.o,fid:l.k?l.k.split('|')[0]:null}});drawPar();$('#pdS').value='';$('#parDlg').showModal?$('#parDlg').showModal():$('#parDlg').setAttribute('open','')}
 function readPar(){document.querySelectorAll('#pdLegs .pdl').forEach(r=>{const i=+r.dataset.i,l=PLEGS[i];if(!l)return;l.m=r.querySelector('.pm').value.trim();l.lab=r.querySelector('.pl').value.trim();const o=parseFloat(r.querySelector('.po').value.replace(',','.'));l.o=o>1?o:null})}
 function drawPar(){$('#pdLegs').innerHTML=PLEGS.map(legRow).join('');const t=PLEGS.every(l=>l.o)&&PLEGS.length?PLEGS.reduce((a,l)=>a*l.o,1):null;if(t)$('#pdO').value=dk(t.toFixed(2))}
 document.addEventListener('input',e=>{if(e.target.closest('#pdLegs')&&e.target.classList.contains('po')){readPar();const t=PLEGS.every(l=>l.o)&&PLEGS.length?PLEGS.reduce((a,l)=>a*l.o,1):null;if(t)$('#pdO').value=dk(t.toFixed(2))}});
@@ -941,13 +959,16 @@ document.addEventListener('click',e=>{
   if(e.target.id==='mineAddPar'){parDlg([{},{}]);return}
   if(e.target.id==='slipMine'){const legs=SLIP.map(l=>LEGS.get(l.k)||l).map(l=>({k:String(l.k).replace(':','|'),m:l.m,lab:l.lab,o:l.o,d:l.d}));if(legs.length)parDlg(legs);return}},true);
 document.addEventListener('submit',e=>{if(e.target.id!=='parForm')return;const btn=e.submitter;if(!btn||btn.value!=='ok')return;readPar();
-  const legs=PLEGS.filter(l=>l.m&&l.lab),o=parseFloat(String($('#pdO').value).replace(',','.')),sk=parseFloat(String($('#pdS').value).replace(',','.'));
-  if(legs.length<2){e.preventDefault();alert('En kombi skal have mindst 2 ben.');return}if(!(o>1)){e.preventDefault();alert('Skriv den samlede odds, fx 3,50');return}
+  const legs=PLEGS.filter(l=>l.m&&l.lab).map(l=>{const o={k:l.k,m:l.m,lab:l.lab,o:l.o,d:l.d};if(l.p&&l.k){Object.assign(o,{fid:l.fid,mt:l.p.t,dir:l.p.dir,line:l.line,changed:l.line!==l.line0})}return o}),o=parseFloat(String($('#pdO').value).replace(',','.')),sk=parseFloat(String($('#pdS').value).replace(',','.'));
+  if(legs.length<2){e.preventDefault();alert('En kombi skal have mindst 2 ben.');return}if(!(o>1)){e.preventDefault();alert('Skriv den samlede odds, fx 3,50');return}if(legs.some(l=>!l.o&&l.k)){/* ben uden odds er ok – den samlede odds bruges */}
   const ds=legs.map(l=>l.d).filter(Boolean).sort();MINE.push({id:'p'+Date.now(),type:'parlay',legs,m:`${legs.length}-dobbelt`,lab:legs.map(l=>l.lab).join(' + '),o,s:isFinite(sk)?sk:null,d:ds.length?ds[ds.length-1]:null,t:new Date().toISOString(),status:'open'});saveMine();setTimeout(syncMine,0)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lstep]');if(!b)return;e.preventDefault();const st=+b.dataset.lstep,id=b.dataset.lc;
+  if(id==='s'){if(!MD.p)return;const nl=Math.max(.5,MD.line+st);MD.line=nl;$('#mdL').value=relabel(MD.lab0,nl);const ao=nl===MD.line0?MD.o0:altOdds(MD.fid,MD.p,nl);$('#mdO').value=ao?String(ao).replace('.',','):'';$('#mdLine').innerHTML=lineCtl(MD.p,nl,'s');if(!ao)$('#mdO').focus();return}
+  readPar();const i=+id,l=PLEGS[i];if(!l||!l.p)return;l.line=Math.max(.5,l.line+st);l.lab=relabel(l.lab0,l.line);const ao=l.line===l.line0?l.o0:altOdds(l.fid,l.p,l.line);l.o=ao||null;drawPar()},true);
 function syncMine(){document.querySelectorAll('[data-mine]').forEach(b=>{const on=MINE.some(x=>x.k===b.dataset.mine);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ Mit spil':'+ Mit spil'});if(typeof drawHist==='function'&&hMode==='mine')drawHist()}
 document.addEventListener('submit',e=>{if(e.target.id!=='mineForm')return;const btn=e.submitter;if(!btn||btn.value!=='ok')return;
   const o=parseFloat(String($('#mdO').value).replace(',','.')),sk=parseFloat(String($('#mdS').value).replace(',','.'));if(!(o>1)){e.preventDefault();alert('Skriv odds, fx 1,80');return}
-  const k=$('#mineDlg').dataset.k||null,dv=$('#mdD').value,d0=$('#mineDlg').dataset.d;MINE.push({id:'m'+Date.now(),k,m:$('#mdM').value.trim(),lab:$('#mdL').value.trim(),o,s:isFinite(sk)?sk:null,d:k&&d0?d0:dv?new Date(dv).toISOString():null,t:new Date().toISOString(),status:'open'});saveMine();setTimeout(syncMine,0)});
+  const k=$('#mineDlg').dataset.k||null,dv=$('#mdD').value,d0=$('#mineDlg').dataset.d;const lx=MD.p&&k?{fid:k.split('|')[0],mt:MD.p.t,dir:MD.p.dir,line:MD.line,changed:MD.line!==MD.line0}:{};MINE.push({id:'m'+Date.now(),k,...lx,m:$('#mdM').value.trim(),lab:$('#mdL').value.trim(),o,s:isFinite(sk)?sk:null,d:k&&d0?d0:dv?new Date(dv).toISOString():null,t:new Date().toISOString(),status:'open'});saveMine();setTimeout(syncMine,0)});
 function addBtn(fx,r){const on=SLIP.some(l=>l.k===legKey(fx,r));return `<button class="addb" type="button" data-leg="${esc(legKey(fx,r))}" aria-pressed="${on}">${on?'✓ I kombi':'+ Kombi'}</button>`}
 function legOf(fx,r){const o=r.o!=null?r.o:oddFor(fx,r);return {k:legKey(fx,r),fid:fx.id,d:fx.d,m:`${fx.hn} – ${fx.an}`,lab:r.label,p:r.p,o:o||null,fair:1/Math.max(.01,r.p),b:fx.odds&&fx.odds.b||null}}
 function comboSum(legs){const p=legs.reduce((s,l)=>s*l.p,1),all=legs.every(l=>l.o),o=legs.reduce((s,l)=>s*(l.o||l.fair),1);return {p,o,all,ev:all?p*o-1:null}}
@@ -1084,7 +1105,7 @@ function drawPlayers(){
 $('#pOnly').addEventListener('change',drawPlayers);
 $('#pflt').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;pKind=b.dataset.pk;drawPlayers()});
 // ---------- hook til automatisk log (bruges af GitHub) ----------
-window.__TT={
+window.__TT={settleLine:x=>settleLine(x),
   async scanAll(){cfg.max=500;cfg.days=3;cfg.cups=true;cfg.leagues=LEAGUES.map(l=>l[0]);await scanGH()},
   /* Alle spil der klarer kravene i en tilstand, med komponenter og fakta til dyb analyse (bruges af den daglige analyse) */
   cands(mode){const save=cfg.mode;cfg.mode=mode;
@@ -1809,6 +1830,11 @@ details.concl[open]{padding-bottom:14px}
 .pdlh{display:flex;align-items:center;gap:8px;font-size:13px}.pdlh .pdx{all:unset;cursor:pointer;margin-left:auto;color:var(--mute);padding:2px 8px}
 .pdl .inp{min-height:38px;font-size:15px}
 .plegs{display:grid;gap:3px;margin-top:6px}.pleg{font-size:13px;display:grid;grid-template-columns:14px 1fr;column-gap:4px;line-height:1.3}.pleg>.s{grid-column:2;display:block}.pleg i{font-style:normal;font-weight:800;width:12px;color:var(--mute)}.pleg i.tg{color:var(--pos)}.pleg i.tr{color:var(--neg)}
+</style>
+<style id="v8">
+.lctl{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.lctl button{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line2);color:var(--ink);font-size:18px;font-weight:700}
+.lctl b{font:600 20px "Barlow Condensed",sans-serif;color:var(--ink);min-width:2.2em;text-align:center}
 </style>
 </body>
 </html>
