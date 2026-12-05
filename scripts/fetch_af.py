@@ -338,9 +338,10 @@ def main():
     # Odds (Bet365, ellers første bookmaker), opdateres hver 2. time
     odds = {}
     want_ids = {f["id"] for f in fixtures}
+    bet_names = cache.get("bet_names", {})
     for i in range(DAYS):
         day = (today + dt.timedelta(days=i)).isoformat()
-        if day in odds_c and now - odds_c[day]["t"] < 2 * 3600:
+        if day in odds_c and now - odds_c[day]["t"] < 2 * 3600 and all("p" in v for v in odds_c[day]["o"].values()):
             odds.update(odds_c[day]["o"])
             continue
         got, page, total = {}, 1, 1
@@ -355,6 +356,8 @@ def main():
                     if not bm:
                         continue
                     got[str(o["fixture"]["id"])] = {"b": bm["name"], "m": parse_odds(bm.get("bets") or []), "p": player_odds(bm.get("bets") or [])}
+                    for b in bm.get("bets") or []:
+                        bet_names[b.get("name")] = bet_names.get(b.get("name"), 0) + 1
                 page += 1
             odds_c[day] = {"t": now, "o": got}
             odds.update(got)
@@ -374,7 +377,8 @@ def main():
         "players": players, "pmatch": {k: v for k, v in pm_c.items() if k in keep_pm},
         "h2h": h2h, "table": table, "injuries": injuries, "lineups": lineups, "odds": odds,
         "errors": errors[:30], "calls": calls,
-        "cache": {"players": pl_c, "teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c},
+        "bet_names": bet_names,
+        "cache": {"bet_names": bet_names, "players": pl_c, "teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c},
     }
     with open("data_af.json", "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
