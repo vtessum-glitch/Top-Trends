@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Top Trends</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: nøgtern analytiker, som en kampdags-statistikside – tal først, ingen hype
+   IDEA: et kampprogram / stats-ark fra stadion: grøn bane-bånd, hvide kridtstreger
+   PICTURE: dagens stærkeste spil som stort kort med score-ring øverst
+   COLOUR and TYPE: banegrøn dominant, hvid flade, koral-flag som accent; Barlow Condensed + Barlow
+   LAYOUT: bånd i fuld bredde, én kolonne kort under 600px, to kolonner over 900px */
+:root{color-scheme:dark;--bg:light-dark(#f3f6f4,#0d1311);--card:light-dark(#fff,#141c19);--ink:light-dark(#0f1a15,#e9f0ec);--mute:light-dark(#56665e,#93a59c);--line:light-dark(#dce5df,#24312c);--chip:light-dark(#ebf2ee,#1b2622);--pitch:#0f5132;--pitch2:#0a3a24;--acc:#ff5b3a;--pos:light-dark(#0f7a45,#4fd38b);--neg:light-dark(#bf3418,#ff8b70);
+--g4:light-dark(#bdeccf,#1d5c3a);--g4t:light-dark(#0b5a30,#8ff5bb);--g3:light-dark(#dcf4e5,#173d2a);--g3t:light-dark(#11703d,#79dca3);--g2:light-dark(#fbefcc,#3d3417);--g2t:light-dark(#7a5a00,#f0cd6a);--g1:light-dark(#fbdcd5,#43201a);--g1t:light-dark(#a3301a,#ff8f78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h2{font-size:32px}.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px}
+button,input,select{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(180deg,var(--pitch),var(--pitch2));color:#f3f8f5;position:relative;overflow:hidden}
+.top::after{content:"";position:absolute;inset:auto -10% -60% auto;width:520px;height:520px;border:2px solid #ffffff22;border-radius:50%}
+.top h1{font-size:clamp(36px,6vw,52px)}.top p{margin:8px 0 0;max-width:62ch;color:#cfe3d8}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:14px;color:#d9eadf}
+.meta b{color:#fff;font-weight:600}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Kampanalyse</h1>
+  <p>Scanner dagens og de kommende kampe, sammenligner form, hjemme/ude, indbyrdes opgør og streaks, og udvælger de spil, hvor statistikken giver bred støtte.</p>
+  <div class="meta" id="meta"><span>Datakilde: <b>API-Football (api-sports.io)</b></span><span id="mUpd">Ingen data hentet endnu</span><span id="mUsed"></span></div>
+</div></header>
+
+<style>
+.setup{background:var(--card);border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px 24px}
+label.f{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.inp{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.inp:focus-visible,button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lg{display:flex;flex-wrap:wrap;gap:6px}
+.lg label{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 10px;border-radius:999px;background:var(--chip);font-size:14px;cursor:pointer}
+.btn{min-height:44px;padding:8px 18px;border-radius:10px;border:0;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.bar{height:8px;border-radius:9px;background:var(--chip);overflow:hidden;margin-top:14px}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.err{margin-top:12px;padding:12px 14px;border-radius:10px;background:light-dark(#fde9e4,#3a1a12);color:var(--neg);font-size:15px}
+.err:empty{display:none}
+</style>
+<section class="band setup" id="setup"><div class="wrap">
+  <details id="setDet" open><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center"><h2 style="font-size:24px">Indstillinger og scanning</h2></summary>
+  <div class="grid" style="margin-top:12px">
+    <div><label class="f" for="key">API-Football nøgle</label><input class="inp" id="key" type="password" autocomplete="off" placeholder="Din nøgle fra dashboard.api-football.com">
+      <p class="hint">Gratis konto giver 100 kald pr. dag. Nøglen gemmes kun i din egen browser.</p></div>
+    <div><label class="f" for="days">Periode</label><select class="inp" id="days"><option value="1">I dag</option><option value="2">I dag og i morgen</option><option value="3">De næste 3 dage</option></select>
+      <label class="f" for="max" style="margin-top:12px">Maks. kampe at analysere</label><select class="inp" id="max"><option>6</option><option>10</option><option>12</option><option>16</option><option>20</option><option>30</option></select>
+      <label class="f" for="prio" style="margin-top:12px">Prioritér når der er flere kampe end maks.</label><select class="inp" id="prio"><option value="rank">Højest rangerede ligaer først</option><option value="time">Tidligste kampe først</option></select></div>
+    <div><label class="f" for="plan">Abonnement</label><select class="inp" id="plan"><option value="free">Gratis (10 kald/min – langsom)</option><option value="paid">Betalt (hurtig)</option></select>
+      <p class="hint" id="cost">Ca. 4 kald pr. kamp. Allerede hentede holddata genbruges i 12 timer.</p></div>
+  </div>
+  <label class="f" style="margin-top:16px">Turneringer – Europas 20 bedste ligaer (UEFA's landerangering) + europæiske turneringer</label>
+  <div class="row" style="margin:0 0 8px"><button class="btn ghost" id="lgAll" type="button">Vælg alle</button><button class="btn ghost" id="lgNone" type="button">Fravælg alle</button></div>
+  <div class="lg" id="lgs"></div>
+  <div id="seen"></div>
+  </details>
+  <div class="row"><button class="btn" id="go">Scan kampe</button><button class="btn ghost" id="chk">Tjek nøgle og kvote</button><button class="btn ghost" id="clr">Ryd gemte data</button></div>
+  <div class="bar"><i id="pb"></i></div><p class="hint" id="pt">Klar.</p><div class="err" id="err"></div>
+</div></section>
+
+<style>
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.tabs .in{display:flex;gap:4px;padding:6px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav.tabs a{padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;white-space:nowrap}
+nav.tabs a:hover{background:var(--chip)}
+@media(max-width:900px){nav.tabs{position:static}}
+</style>
+<nav class="tabs scroll"><div class="in"><a href="#top10">Top 10</a><a href="#board">Trend-board</a><a href="#alle">Alle kampe</a><a href="#metode">Metode</a></div></nav>
+
+<style>
+.sec h2{margin-bottom:6px}.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,380px),1fr));gap:16px}
+.pick{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.pick.first{border:2px solid var(--acc)}
+.ph{display:flex;gap:12px;align-items:center}.ph>div:nth-child(2){flex:1}
+.rk{font:700 22px "Barlow Condensed",sans-serif;color:var(--mute);width:26px}
+.tm{font:700 22px/1.1 "Barlow Condensed",sans-serif}.sub{font-size:14px;color:var(--mute)}
+.ring{--v:0;width:58px;height:58px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--acc) calc(var(--v)*1%),var(--line) 0)}
+.ring b{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:var(--card);font:700 20px "Barlow Condensed",sans-serif}
+.mk{display:inline-block;margin:12px 0 6px;padding:4px 12px;border-radius:8px;background:var(--pitch);color:#fff;font:700 20px "Barlow Condensed",sans-serif}
+.nums{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute)}.nums b{color:var(--ink)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dots{display:inline-flex;gap:3px;flex-wrap:wrap}.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--pos)}
+.sig{margin:10px 0 0;padding:0;list-style:none;font-size:14px}.sig li{padding:2px 0 2px 20px;position:relative}
+.sig li::before{position:absolute;left:0;font-weight:700}.sig .p::before{content:"+";color:var(--pos)}.sig .m::before{content:"−";color:var(--neg)}.sig .w::before{content:"!";color:var(--mute)}
+.cl{margin:10px 0 0;padding:0;list-style:none}.cl li{padding:8px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:14px}
+.cl .v{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.cl .s{color:var(--mute)}
+.hr{display:inline-block;min-width:50px;padding:4px 6px;border-radius:6px;font-weight:600;font-size:14px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.h4{background:var(--g4);color:var(--g4t)}.h3{background:var(--g3);color:var(--g3t)}.h2{background:var(--g2);color:var(--g2t)}.h1{background:var(--g1);color:var(--g1t)}.h0{background:var(--chip);color:var(--mute)}
+.hc{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:12px}.hc div{display:grid;gap:3px;text-align:center}.hc small{font-size:12px;color:var(--mute)}.hc .hr{min-width:0}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;padding:1px 7px;border-radius:6px;background:var(--chip);color:var(--mute);white-space:nowrap}
+</style>
+<section class="band sec" id="top10"><div class="wrap">
+  <h2>Dagens bedste forslag</h2>
+  <p class="lead">Ét spil pr. kamp, rangeret efter score (1–100). Kun spil der klarer alle krav vises, så der kan være færre end 10.</p>
+  <div class="cards" id="cTop"><div class="empty">Indtast din API-nøgle og tryk «Scan kampe» for at hente rigtige kampdata.</div></div>
+</div></section>
+
+<style>
+.filters{display:flex;gap:6px;padding-bottom:4px}
+.fb{flex:none;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:600;cursor:pointer}
+.fb[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fb span{opacity:.6;margin-left:4px;font-weight:500}
+.tog{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px;margin:6px 0}
+.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.board{min-width:760px;margin:0}.board th,.board td{padding:6px 5px;text-align:center}
+.board thead th{position:sticky;top:0;background:var(--bg);z-index:2}
+.board thead button{all:unset;cursor:pointer;padding:6px 4px;border-radius:6px;font-weight:600;font-size:13px;color:var(--mute);white-space:nowrap}
+.board thead button[aria-sort]{color:var(--ink)}.board thead button:focus-visible{outline:3px solid var(--acc)}
+.board .stk{position:sticky;left:0;background:var(--bg);text-align:left;z-index:1;min-width:190px;max-width:240px}
+.board tr.br:hover td,.board tr.br:hover .stk{background:var(--chip)}
+.rb{all:unset;cursor:pointer;display:grid;gap:1px;padding:4px 0}.rb:focus-visible{outline:3px solid var(--acc)}
+.rb .ml{font-weight:600;font-size:15px;line-height:1.2}.rb .sub{font-size:13px}
+.sc{display:inline-grid;place-items:center;width:42px;height:32px;border-radius:8px;font:700 18px "Barlow Condensed",sans-serif}
+.det>td{background:var(--card);text-align:left!important;padding:14px!important}
+.plot{position:relative;height:120px;display:flex;align-items:flex-end;gap:4px;margin-top:22px;border-bottom:1px solid var(--line)}
+.plot>i{flex:1;position:relative;border-radius:4px 4px 0 0;min-height:3px;background:var(--line)}
+.plot>i.y{background:var(--pos)}.plot>i.n{background:var(--neg);opacity:.75}
+.plot>i em{position:absolute;top:-18px;left:-4px;right:-4px;text-align:center;font-style:normal;font-size:12px;color:var(--ink)}
+.plot .ln{position:absolute;left:0;right:0;border-top:2px dashed var(--ink);opacity:.55;z-index:1}
+.plot .ln span{position:absolute;right:0;top:-20px;font-size:12px;background:var(--card);padding:0 4px}
+.xl{display:flex;gap:4px;margin-top:4px}.xl span{flex:1;text-align:center;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.chh{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+@media(max-width:520px){.xl span{font-size:0}.xl span::first-letter{font-size:12px}}
+</style>
+<section class="band sec" id="board" style="background:var(--card)"><div class="wrap">
+  <h2>Trend-board</h2>
+  <p class="lead">Alle spil fra de analyserede kampe med hit-rates. Grøn = tendensen rammer ofte, gul = middel, rød = sjældent. Tryk på en kolonne for at sortere og på et spil for at se kamp for kamp.</p>
+  <div class="filters scroll" id="flt" role="group" aria-label="Filtrér spiltype"></div>
+  <label class="tog"><input type="checkbox" id="onlyRec" checked>Kun spil der opfylder kravene</label>
+  <div id="bNote"></div>
+  <div class="scroll"><table class="board" id="bTab"></table></div>
+</div></section>
+
+<style>
+.match{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px}
+.match>summary{list-style:none;cursor:pointer;padding:12px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;min-height:56px}
+.match>summary::-webkit-details-marker{display:none}
+.match>summary .tm{font-size:19px;flex:1 1 220px}
+.match .body{padding:0 16px 16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:10px}
+.cols h3{font-size:19px;margin-bottom:4px}
+.sl{margin:0;padding:0;list-style:none;font-size:14px}.sl li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid var(--line)}
+.sl span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+</style>
+<section class="band sec" id="alle"><div class="wrap">
+  <h2>Alle analyserede kampe</h2><p class="lead">Fold en kamp ud for alle markeder, streaks og signaler.</p><div id="cAll"></div></div></section>
+
+<style>.meth p,.meth li{max-width:72ch}.meth li{margin-bottom:6px}</style>
+<section class="band sec meth" id="metode"><div class="wrap">
+  <h2>Sådan virker analysen</h2>
+  <p><b>Data.</b> Kampprogram, holdenes seneste 20 kampe, indbyrdes opgør og kampstatistik (hjørnespark, kort, målhændelser) hentes fra API-Football. SofaScore udbyder ikke sine data via API, så siden bruger samme princip som SofaScores «Team streaks» – hvor mange af de seneste kampe en tendens er sket i – men på data fra API-Football. Intet tal på siden er indtastet manuelt.</p>
+  <p><b>Trend og streak.</b> En <i>trend</i> er beregnet: andelen af kampe, hvor noget skete (fx 8/10). En <i>streak</i> er faktisk: antal kampe i træk fra den seneste kamp (fx «4 i træk»). Prikkerne viser kampene fra nyeste til ældste.</p>
+  <p><b>Fem kilder pr. spil</b> med forskellig vægt:</p>
+  <ul><li>Hjemmeholdets seneste 10 kampe – 22 %</li><li>Udeholdets seneste 10 kampe – 22 %</li><li>Hjemmeholdets hjemmekampe – 20 %</li><li>Udeholdets udekampe – 20 %</li><li>Indbyrdes opgør (maks. 8) – 16 %, og ældre opgør tæller mindre (halveringstid ca. 1,4 år)</li></ul>
+  <p>Hver kildes andel trækkes mod basisraten, når der er få kampe, og kilder med få kampe vægtes ned. Basisraten er andelen i <i>alle</i> hentede kampe i denne scanning – ikke et gæt.</p>
+  <p><b>Score 1–100</b> = 50 % hvor langt modellens sandsynlighed ligger over basisraten (målt i standardafvigelser), 30 % hvor mange kilder der peger samme vej, 20 % datamængde. Hver kilde der klart går imod (under basisraten, eller langt under modellens bud) trækker 12 % fra. Et spil anbefales kun ved score mindst 60, modelsandsynlighed mindst 60 % og mindst 3 kilder med 4+ kampe, der støtter – så én stærk streak aldrig er nok.</p>
+  <p><b>Begrænsninger.</b> Siden henter ikke odds, så den kan ikke sige, om prisen er god. Bookmakerne kender de samme tal. Skader, rotation og motivation indgår ikke. Kort tælles som gule + røde.</p>
+  <p><b>Spil ansvarligt.</b> 18+. Sæt en grænse og spil kun for penge, du har råd til at tabe. Hjælp: StopSpillet, tlf. 70 22 28 25, <a href="https://www.stopspillet.dk">stopspillet.dk</a>. Udeluk dig selv via <a href="https://www.spillemyndigheden.dk/rofus">ROFUS</a>.</p>
+</div></section>
+
+<script>
+{
+/*ANALYSIS-START*/
+const dk=x=>String(x).replace('.',',');
+const gfor=(m,T)=>m.h===T?m.hg:m.ag, gag=(m,T)=>m.h===T?m.ag:m.hg, tot=m=>m.hg+m.ag;
+const sOf=(m,S)=>S[m.id];
+const firstOf=(m,S)=>{const s=sOf(m,S);return s?s.f:null};
+const cornOf=(m,S)=>{const s=sOf(m,S);return s?s.c:null};
+const cardOf=(m,S)=>{const s=sOf(m,S);return s?s.k:null};
+const PROPS={
+  sc:{own:(m,S,T)=>gfor(m,T)>0,mir:(m,S,T)=>gag(m,T)>0},
+  nl:{own:(m,S,T)=>gfor(m,T)>=gag(m,T),mir:(m,S,T)=>gfor(m,T)<=gag(m,T)},
+  fs:{own:(m,S,T)=>{const f=firstOf(m,S);return f==null?null:f===T},mir:(m,S,T)=>{const f=firstOf(m,S);return f==null?null:(f!==0&&f!==T)}}
+};
+const MK=[];
+const addM=(id,grp,L,test)=>MK.push({id,grp,type:'m',L,test});
+const addT=(id,grp,L,subj,prop)=>MK.push({id,grp,type:'t',L,subj,prop});
+addM('o15','ou',()=> 'Over 1,5 mål',m=>tot(m)>=2);
+addM('o25','ou',()=> 'Over 2,5 mål',m=>tot(m)>=3);
+addM('u25','ou',()=> 'Under 2,5 mål',m=>tot(m)<=2);
+addM('u35','ou',()=> 'Under 3,5 mål',m=>tot(m)<=3);
+addM('btts','btts',()=> 'Begge hold scorer: Ja',m=>m.hg>0&&m.ag>0);
+addM('bttsn','btts',()=> 'Begge hold scorer: Nej',m=>!(m.hg>0&&m.ag>0));
+addT('hs','maal',f=>`${f.hn} scorer (over 0,5)`,'H','sc');
+addT('as','maal',f=>`${f.an} scorer (over 0,5)`,'A','sc');
+addT('hf','maal',f=>`${f.hn} scorer først`,'H','fs');
+addT('af','maal',f=>`${f.an} scorer først`,'A','fs');
+addT('1x','res',f=>`${f.hn} taber ikke (1X)`,'H','nl');
+addT('x2','res',f=>`${f.an} taber ikke (X2)`,'A','nl');
+for(const l of [8.5,9.5,10.5]){
+  addM('co'+l,'hk',()=>`Over ${dk(l)} hjørnespark`,(m,S)=>{const c=cornOf(m,S);return c==null?null:c>l});
+  addM('cu'+l,'hk',()=>`Under ${dk(l)} hjørnespark`,(m,S)=>{const c=cornOf(m,S);return c==null?null:c<l});
+}
+for(const l of [3.5,4.5,5.5]){
+  addM('ko'+l,'hk',()=>`Over ${dk(l)} kort`,(m,S)=>{const c=cardOf(m,S);return c==null?null:c>l});
+  addM('ku'+l,'hk',()=>`Under ${dk(l)} kort`,(m,S)=>{const c=cardOf(m,S);return c==null?null:c<l});
+}
+const NOTE={sc:['scorer','lukker mål ind'],nl:['taber ikke','vinder ikke'],fs:['scorer først','modstander scorer først']};
+const W={A:.22,B:.22,C:.2,D:.2,E:.16};
+const YEAR=31557600000;
+
+function computeBase(items,S){
+  const seen=new Map();
+  for(const it of items)for(const m of [...it.hh,...it.ah,...it.h2])seen.set(m.id,m);
+  const ms=[...seen.values()],base={};
+  for(const mk of MK){
+    let k=0,n=0;
+    for(const m of ms){
+      if(mk.type==='m'){const v=mk.test(m,S);if(v==null)continue;n++;if(v)k++}
+      else for(const T of [m.h,m.a]){const v=PROPS[mk.prop].own(m,S,T);if(v==null)continue;n++;if(v)k++}
+    }
+    const raw=n?k/n:.5, r=n>=30?raw:(raw*n+.5*(30-n))/30;
+    base[mk.id]={rate:Math.min(.95,Math.max(.05,r)),n,raw};
+  }
+  return base;
+}
+
+function evalRec(mk,m,S,c,H,A){
+  if(mk.type==='m')return mk.test(m,S);
+  const subj=mk.subj==='H'?H:A, P=PROPS[mk.prop];
+  if(c.T==null)return P.own(m,S,subj);
+  return c.T===subj?P.own(m,S,c.T):P.mir(m,S,c.T);
+}
+
+function analyzeMatch(it,S,base){
+  const fx=it.fx,H=fx.h,A=fx.a,now=Date.parse(fx.d);
+  const src=[
+    {key:'A',label:`${fx.hn} – seneste 10`,recs:it.hh.slice(0,10),T:H},
+    {key:'C',label:`${fx.hn} hjemme`,recs:it.hh.filter(m=>m.h===H).slice(0,10),T:H},
+    {key:'B',label:`${fx.an} – seneste 10`,recs:it.ah.slice(0,10),T:A},
+    {key:'D',label:`${fx.an} ude`,recs:it.ah.filter(m=>m.a===A).slice(0,10),T:A},
+    {key:'E',label:'Indbyrdes opgør',recs:it.h2.slice(0,8),T:null}];
+  const out=[];
+  for(const mk of MK){
+    const b=base[mk.id].rate;
+    const comps=src.map(c=>{
+      const seq=[];let wk=0,wn=0;
+      for(const m of c.recs){
+        const v=evalRec(mk,m,S,c,H,A);if(v==null)continue;
+        seq.push(v);
+        const w=c.key==='E'?Math.exp(-Math.max(0,(now-Date.parse(m.d))/YEAR)/2):1;
+        wn+=w;if(v)wk+=w;
+      }
+      const n=seq.length,k=seq.filter(Boolean).length;let streak=0;for(const v of seq){if(v)streak++;else break}
+      let label=c.label;
+      if(mk.type==='t'&&c.T!=null){const subj=mk.subj==='H'?H:A,own=c.T===subj;label+=' · '+NOTE[mk.prop][own?0:1]}
+      return {key:c.key,label,k,n,rate:n?k/n:null,wk,wn,streak,seq};
+    });
+    let num=0,den=0;
+    for(const c of comps){if(!c.n)continue;const pi=(c.wk+2*b)/(c.wn+2),w=W[c.key]*c.wn/(c.wn+4);num+=w*pi;den+=w}
+    const p=den?num/den:b;
+    const valid=comps.filter(c=>c.n>=4);
+    const support=valid.filter(c=>c.rate>=b+.05).length;
+    const against=valid.filter(c=>c.rate<=b-.10||c.rate<=p-.40);
+    const z=(p-b)/Math.sqrt(b*(1-b));
+    const cons=valid.length?support/valid.length:0;
+    const N=comps.filter(c=>'ABE'.includes(c.key)).reduce((s,c)=>s+c.n,0);
+    const rel=Math.min(1,N/24);
+    let sc=100*(.5*Math.min(1,Math.max(0,z)/.6)+.3*cons+.2*rel);
+    sc*=Math.max(.4,1-.12*against.length);
+    if(valid.length<3)sc*=.7;
+    const score=Math.max(1,Math.min(100,Math.round(sc)));
+    const elig=score>=60&&p>=.6&&support>=3&&z>=.2;
+    out.push({id:mk.id,grp:mk.grp,label:mk.L(fx),p,base:b,score,elig,support,valid:valid.length,against,comps,N});
+  }
+  out.sort((a,b)=>b.score-a.score||b.p-a.p);
+  return out;
+}
+
+function teamStreaks(hist,T,S){
+  const r=hist.slice(0,10),P=[
+    ['Mere end 2,5 mål',m=>tot(m)>=3],['Mindre end 2,5 mål',m=>tot(m)<=2],
+    ['Begge hold scorer',m=>m.hg>0&&m.ag>0],['Ikke begge hold scorer',m=>!(m.hg>0&&m.ag>0)],
+    ['Scorer',m=>gfor(m,T)>0],['Scorer ikke',m=>gfor(m,T)===0],
+    ['Sejre',m=>gfor(m,T)>gag(m,T)],['Ingen nederlag',m=>gfor(m,T)>=gag(m,T)],
+    ['Nederlag',m=>gfor(m,T)<gag(m,T)],['Ingen sejre',m=>gfor(m,T)<=gag(m,T)],
+    ['Holder buret rent',m=>gag(m,T)===0],['Lukker mål ind',m=>gag(m,T)>0],
+    ['Scorer først',m=>{const f=firstOf(m,S);return f==null?null:f===T}],
+    ['Over 9,5 hjørnespark',m=>{const c=cornOf(m,S);return c==null?null:c>9.5}],['Under 9,5 hjørnespark',m=>{const c=cornOf(m,S);return c==null?null:c<9.5}],
+    ['Over 4,5 kort',m=>{const c=cardOf(m,S);return c==null?null:c>4.5}],['Under 4,5 kort',m=>{const c=cardOf(m,S);return c==null?null:c<4.5}]];
+  const res=[];
+  for(const [lab,f] of P){
+    const seq=r.map(f).filter(v=>v!=null),n=seq.length,k=seq.filter(Boolean).length;
+    let st=0;for(const v of seq){if(v)st++;else break}
+    if(n>=5&&k/n>=.7)res.push({lab,k,n,st});
+  }
+  return res.sort((a,b)=>b.k/b.n-a.k/a.n||b.st-a.st);
+}
+/*ANALYSIS-END*/
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const LEAGUES=[[39,'Premier League','England'],[135,'Serie A','Italien'],[140,'La Liga','Spanien'],[78,'Bundesliga','Tyskland'],[61,'Ligue 1','Frankrig'],[94,'Primeira Liga','Portugal'],[144,'Pro League','Belgien'],[88,'Eredivisie','Holland'],[203,'Süper Lig','Tyrkiet'],[345,'Chance Liga','Tjekkiet'],[106,'Ekstraklasa','Polen'],[197,'Super League','Grækenland'],[103,'Eliteserien','Norge'],[119,'Superligaen','Danmark'],[318,'1. Division','Cypern'],[207,'Super League','Schweiz'],[218,'Bundesliga','Østrig'],[271,'NB I','Ungarn'],[179,'Premiership','Skotland'],[210,'HNL','Kroatien'],[2,'Champions League','UEFA'],[3,'Europa League','UEFA'],[848,'Conference League','UEFA']];
+const RANK=new Map(LEAGUES.map(([id],i)=>[id,i]));
+const EU=new Set(['England','Italy','Spain','Germany','France','Portugal','Belgium','Netherlands','Turkey','Czech-Republic','Poland','Greece','Norway','Denmark','Cyprus','Switzerland','Austria','Hungary','Scotland','Croatia','Sweden','Romania','Ukraine','Israel','Azerbaijan','Serbia','Slovakia','Slovenia','Bulgaria','Wales','Ireland','Northern-Ireland','Finland','Iceland','World']);
+const cfg=Object.assign({key:'',days:2,max:12,plan:'free',prio:'rank',extra:[]},LS.get('fa_cfg',{}));
+if(cfg.v!==2){cfg.v=2;cfg.leagues=LEAGUES.map(l=>l[0]);cfg.prio='rank';cfg.extra=cfg.extra||[]}
+const BASE='https://v3.football.api-sports.io/';
+const FIN=['FT','AET','PEN'];
+const TZ='Europe/Copenhagen';
+const pct=x=>Math.round(x*100)+' %';
+const fmtT=d=>new Intl.DateTimeFormat('da-DK',{timeZone:TZ,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(d));
+const fmtNow=t=>new Intl.DateTimeFormat('da-DK',{timeZone:TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(t));
+const ymd=off=>{const d=new Date(Date.now()+off*864e5);const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(d);return p};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let lastCall=0,used=0,busy=false;
+
+// settings UI
+$('#key').value=cfg.key;$('#days').value=cfg.days;$('#max').value=cfg.max;$('#plan').value=cfg.plan;$('#prio').value=cfg.prio;
+const drawLgs=()=>{const cnt=(state&&state.seen)||{};const all=[...LEAGUES,...cfg.extra.map(e=>[e.id,e.n,e.c])];
+  $('#lgs').innerHTML=all.map(([id,n,c])=>`<label><input type="checkbox" value="${+id}" ${cfg.leagues.includes(+id)?'checked':''}>${esc(c)}: ${esc(n)}${state&&state.seen?` <span class="tag">${cnt[id]?cnt[id].n:0}</span>`:''}</label>`).join('');
+  const known=new Set(all.map(l=>+l[0])),other=Object.entries(cnt).filter(([id])=>!known.has(+id)).sort((a,b)=>b[1].n-a[1].n);
+  $('#seen').innerHTML=other.length?`<p class="hint" style="margin-top:14px">Andre europæiske turneringer med kampe i perioden – tryk for at tilføje:</p><div class="lg">${other.map(([id,o])=>`<label><input type="checkbox" data-add="${+id}" data-n="${esc(o.name)}" data-c="${esc(o.country)}">${esc(o.country)}: ${esc(o.name)} <span class="tag">${o.n}</span></label>`).join('')}</div>`:''};
+let state=LS.get('fa_last',null);
+drawLgs();
+$('#seen').addEventListener('change',e=>{const i=e.target;if(!i.dataset.add)return;const id=+i.dataset.add;cfg.extra.push({id,n:i.dataset.n,c:i.dataset.c});cfg.leagues.push(id);LS.set('fa_cfg',cfg);drawLgs()});
+$('#lgAll').addEventListener('click',()=>{document.querySelectorAll('#lgs input').forEach(i=>i.checked=true);save()});
+$('#lgNone').addEventListener('click',()=>{document.querySelectorAll('#lgs input').forEach(i=>i.checked=false);save()});
+const save=()=>{cfg.key=$('#key').value.trim();cfg.days=+$('#days').value;cfg.max=+$('#max').value;cfg.plan=$('#plan').value;cfg.prio=$('#prio').value;cfg.leagues=[...document.querySelectorAll('#lgs input:checked')].map(i=>+i.value);LS.set('fa_cfg',cfg);costHint()};
+const costHint=()=>{const n=cfg.max*4+cfg.days,mins=cfg.plan==='free'?Math.ceil(n*6.5/60):1;$('#cost').textContent=`Op til ca. ${n} kald (${cfg.days} til kampprogram + ca. 4 pr. kamp). Gemte holddata genbruges i 12 timer. Varighed: op til ${mins} min.`};
+for(const el of ['#key','#days','#max','#plan','#prio'])$(el).addEventListener('change',save);
+$('#lgs').addEventListener('change',save);costHint();
+const prog=(f,t)=>{$('#pb').style.width=Math.round(f*100)+'%';$('#pt').textContent=t};
+const setErr=t=>{$('#err').textContent=t||''};
+const setUsed=()=>{$('#mUsed').textContent=used?`Kald i denne scanning: ${used}`:''};
+
+async function api(path,params){
+  for(let tryN=0;tryN<2;tryN++){
+    const gap=cfg.plan==='paid'?350:6500,w=lastCall+gap-Date.now();if(w>0)await sleep(w);
+    lastCall=Date.now();used++;setUsed();
+    let r;
+    try{r=await fetch(BASE+path+'?'+new URLSearchParams(params),{headers:{'x-apisports-key':cfg.key}})}
+    catch(e){throw new Error('Kunne ikke kontakte API-Football. Siden skal åbnes i en almindelig browser (fx via GitHub Pages) – forhåndsvisninger blokerer eksterne kald.')}
+    if(!r.ok)throw new Error('API-Football svarede med HTTP '+r.status+'.');
+    const j=await r.json();
+    const errs=j.errors?(Array.isArray(j.errors)?j.errors:Object.entries(j.errors).map(([k,v])=>k+': '+v)):[];
+    if(errs.length){
+      const msg=errs.join(' · ');
+      if(/ratelimit|too many/i.test(msg)&&tryN===0){prog(scanFrac,'Minutgrænsen er nået – venter 65 sekunder …');await sleep(65000);continue}
+      const e=new Error(msg);e.api=true;e.fatal=/token|key|request limit|requests|suspended|subscription/i.test(msg)&&!/last|season|plan/i.test(msg);throw e;
+    }
+    return j.response;
+  }
+}
+let scanFrac=0;
+const cmp=f=>{const ft=f.score&&f.score.fulltime||{};return {id:f.fixture.id,d:f.fixture.date,lg:f.league.name,h:f.teams.home.id,a:f.teams.away.id,hn:f.teams.home.name,an:f.teams.away.name,hg:ft.home??f.goals.home,ag:ft.away??f.goals.away}};
+const fin=list=>list.filter(f=>FIN.includes(f.fixture.status.short)).map(cmp).filter(m=>m.hg!=null&&m.ag!=null).sort((a,b)=>Date.parse(b.d)-Date.parse(a.d));
+
+async function hist(T,season){
+  const ck='fa_h:'+T,c=LS.get(ck,null);if(c&&Date.now()-c.t<432e5)return c;
+  let list;
+  try{list=await api('fixtures',{team:T,last:20})}
+  catch(e){if(!e.api||e.fatal)throw e;list=await api('fixtures',{team:T,season});
+    if(fin(list).length<10){try{list=list.concat(await api('fixtures',{team:T,season:season-1}))}catch(_){}}}
+  const v={t:Date.now(),m:fin(list).slice(0,20)};LS.set(ck,v);return v;
+}
+async function h2h(H,A){
+  const ck='fa_x:'+[H,A].sort((a,b)=>a-b).join('-'),c=LS.get(ck,null);if(c&&Date.now()-c.t<432e5)return c;
+  let list;
+  try{list=await api('fixtures/headtohead',{h2h:H+'-'+A,last:10})}
+  catch(e){if(!e.api||e.fatal)throw e;list=await api('fixtures/headtohead',{h2h:H+'-'+A})}
+  const v={t:Date.now(),m:fin(list).slice(0,10)};LS.set(ck,v);return v;
+}
+const st=f=>{
+  const o={c:null,k:null,f:null};
+  if(Array.isArray(f.statistics)&&f.statistics.length===2){
+    let c=0,k=0,okc=true,okk=true;
+    for(const t of f.statistics){
+      const g=n=>{const s=(t.statistics||[]).find(x=>x.type===n);return s===undefined?undefined:(s.value==null?0:parseInt(s.value,10)||0)};
+      const cc=g('Corner Kicks');if(cc===undefined)okc=false;else c+=cc;
+      const y=g('Yellow Cards'),r=g('Red Cards');if(y===undefined&&r===undefined)okk=false;else k+=(y||0)+(r||0);
+    }
+    if(okc)o.c=c;if(okk)o.k=k;
+  }
+  const ft=f.score&&f.score.fulltime||{};
+  if((ft.home??f.goals.home)===0&&(ft.away??f.goals.away)===0)o.f=0;
+  else if(Array.isArray(f.events)&&f.events.length){
+    const g=f.events.filter(e=>e.type==='Goal'&&e.detail!=='Missed Penalty').sort((a,b)=>(a.time.elapsed+(a.time.extra||0)/100)-(b.time.elapsed+(b.time.extra||0)/100));
+    if(g.length&&g[0].detail!=='Own Goal'&&g[0].time.elapsed<=90)o.f=g[0].team.id;
+  }
+  return o;
+};
+let statNote='';
+async function stats(ids,S){
+  const need=[...new Set(ids)].filter(id=>!(id in S));
+  for(let i=0;i<need.length;i+=20){
+    const chunk=need.slice(i,i+20);
+    try{const r=await api('fixtures',{ids:chunk.join('-')});for(const f of r)S[f.fixture.id]=st(f)}
+    catch(e){if(e.fatal)throw e;statNote='Kampstatistik (hjørnespark/kort/første mål) kunne ikke hentes: '+e.message;return}
+  }
+}
+
+
+async function scan(){
+  if(busy)return;save();setErr('');statNote='';
+  if(!cfg.key){setErr('Indtast din API-Football nøgle først.');return}
+  if(!cfg.leagues.length){setErr('Vælg mindst én turnering.');return}
+  busy=true;used=0;$('#go').disabled=true;scanFrac=0;
+  try{
+    const fx=[],seen={};prog(.02,'Henter kampprogram …');
+    for(let d=0;d<cfg.days;d++){
+      const r=await api('fixtures',{date:ymd(d),timezone:TZ});
+      for(const f of r){if(EU.has(f.league.country)&&['NS','TBD'].includes(f.fixture.status.short)){const s=seen[f.league.id]||(seen[f.league.id]={name:f.league.name,country:f.league.country,n:0});s.n++}}
+      for(const f of r)if(cfg.leagues.includes(f.league.id)&&['NS','TBD'].includes(f.fixture.status.short)&&Date.parse(f.fixture.date)>Date.now())
+        fx.push({id:f.fixture.id,d:f.fixture.date,lid:f.league.id,lg:`${f.league.country==='World'?'':f.league.country+': '}${f.league.name}`,cn:f.league.country,season:f.league.season,h:f.teams.home.id,a:f.teams.away.id,hn:f.teams.home.name,an:f.teams.away.name});
+    }
+    const rk=f=>RANK.has(f.lid)?RANK.get(f.lid):50;
+    fx.sort((a,b)=>cfg.prio==='rank'?(rk(a)-rk(b)||Date.parse(a.d)-Date.parse(b.d)):Date.parse(a.d)-Date.parse(b.d));
+    const pickFx=fx.slice(0,cfg.max).sort((a,b)=>Date.parse(a.d)-Date.parse(b.d));
+    state=Object.assign(state||{},{seen});drawLgs();
+    if(!pickFx.length){prog(1,'Ingen kommende kampe i de valgte turneringer i perioden.');state={t:Date.now(),items:[],total:0,seen};LS.set('fa_last',state);render();return}
+    const S=LS.get('fa_s',{}),items=[];const fxT=Date.now();
+    for(let i=0;i<pickFx.length;i++){
+      const f=pickFx[i];scanFrac=.05+.95*i/pickFx.length;
+      prog(scanFrac,`Analyserer ${i+1}/${pickFx.length}: ${f.hn} – ${f.an}`);
+      try{
+        const a=await hist(f.h,f.season),b=await hist(f.a,f.season),x=await h2h(f.h,f.a);
+        await stats([...a.m.slice(0,10),...b.m.slice(0,10)].map(m=>m.id),S);
+        items.push({fx:f,hh:a.m,ah:b.m,h2:x.m,t:Math.min(a.t,b.t,x.t)});
+        LS.set('fa_s',S);state={t:fxT,items,total:fx.length,statNote,seen};LS.set('fa_last',state);render();
+      }catch(e){if(e.fatal)throw e;items.push({fx:f,fail:e.message})}
+    }
+    state={t:fxT,items,total:fx.length,statNote,seen};
+    if(!LS.set('fa_last',state)){pruneCache();LS.set('fa_last',state)}
+    prog(1,`Færdig. ${items.filter(x=>!x.fail).length} kampe analyseret med ${used} kald.`);render();
+  }catch(e){setErr(e.message);prog(0,'Scanningen stoppede.')}
+  finally{busy=false;$('#go').disabled=false}
+}
+function pruneCache(){try{const S=LS.get('fa_s',{}),k=Object.keys(S);if(k.length>4000){for(const id of k.slice(0,k.length-2500))delete S[id];LS.set('fa_s',S)}}catch(e){}}
+
+async function check(){
+  save();setErr('');if(!cfg.key){setErr('Indtast din nøgle først.');return}
+  try{const r=await fetch(BASE+'status',{headers:{'x-apisports-key':cfg.key}});const j=await r.json();
+    const errs=j.errors&&Object.values(j.errors);if(errs&&errs.length){setErr(errs.join(' · '));return}
+    const q=j.response.requests,s=j.response.subscription;prog(0,`Nøglen virker. Abonnement: ${s.plan}. Brugt i dag: ${q.current} af ${q.limit_day} kald.`)}
+  catch(e){setErr('Kunne ikke kontakte API-Football. Åbn siden i en almindelig browser.')}
+}
+
+// rendering
+const dots=seq=>`<span class="dots" aria-hidden="true">${seq.slice(0,10).map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span>`;
+const ring=s=>`<div class="ring" style="--v:${+s}" role="img" aria-label="Score ${+s} af 100"><b>${+s}</b></div>`;
+function compTable(r){
+  return `<ul class="cl">${r.comps.map(c=>`<li><span>${esc(c.label)}${c.key==='E'&&c.n?' <span class="tag">vægtet efter alder</span>':''}</span><span class="v">${c.n?`<b>${c.k}/${c.n}</b> (${pct(c.rate)})`:'ingen data'}</span><span class="s">${c.n?`Streak: ${c.streak} i træk`:''}</span><span class="v">${c.n?dots(c.seq):''}</span></li>`).join('')}</ul>`;
+}
+function signals(r){
+  const li=[];
+  for(const c of r.comps){if(c.n<4)continue;
+    if(c.rate>=r.base+.15)li.push(`<li class="p">${esc(c.label)}: ${c.k}/${c.n} mod basis ${pct(r.base)}${c.streak>=4?`, streak ${c.streak} i træk`:''}</li>`);
+    else if(c.rate<=r.base-.10||c.rate<=r.p-.40)li.push(`<li class="m">${esc(c.label)}: kun ${c.k}/${c.n} – peger imod</li>`);}
+  const e=r.comps.find(c=>c.key==='E');
+  if(!e.n)li.push('<li class="w">Ingen indbyrdes data i dette marked</li>');
+  if(r.valid<4)li.push(`<li class="w">Kun ${r.valid} kilder med 4+ kampe</li>`);
+  return `<ul class="sig">${li.join('')}</ul>`;
+}
+function card(x,i,full){
+  const {fx,r}=x;
+  return `<article class="pick${full&&i===0?' first':''}"><div class="ph"><span class="rk">${i+1}</span><div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div><div class="sub">${esc(fx.lg)} · ${esc(fmtT(fx.d))}</div></div>${ring(r.score)}</div>
+  <div class="mk">${esc(r.label)}</div>
+  <div class="nums"><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span></div>
+  ${chips(r)}${signals(r)}<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600">Vis alle tal og streaks</summary>${compTable(r)}</details></article>`;
+}
+const hcls=v=>v==null?'h0':v>=.8?'h4':v>=.65?'h3':v>=.5?'h2':'h1';
+const hr=(v,kn)=>`<span class="hr ${hcls(v)}"${kn?` title="${kn}"`:''}>${v==null?'–':pct(v)}</span>`;
+const l5=c=>{const s=c.seq.slice(0,5);return s.length?s.filter(Boolean).length/s.length:null};
+function heat(r){const g=k=>r.comps.find(c=>c.key===k),A=g('A'),B=g('B'),C=g('C'),D=g('D'),E=g('E');
+  const k5=c=>{const s=c.seq.slice(0,5);return s.filter(Boolean).length+'/'+s.length};
+  return {hl5:l5(A),hl10:A.rate,hv:C.rate,al5:l5(B),al10:B.rate,av:D.rate,h2:E.rate,hs:A.streak,as:B.streak,
+    kn:{hl5:k5(A),hl10:A.k+'/'+A.n,hv:C.k+'/'+C.n,al5:k5(B),al10:B.k+'/'+B.n,av:D.k+'/'+D.n,h2:E.k+'/'+E.n}}}
+const COLS=[['hl5','H L5','Hjemmeholdet, seneste 5'],['hl10','H L10','Hjemmeholdet, seneste 10'],['hv','Hjemme','Hjemmeholdets hjemmekampe'],['al5','U L5','Udeholdet, seneste 5'],['al10','U L10','Udeholdet, seneste 10'],['av','Ude','Udeholdets udekampe'],['h2','H2H','Indbyrdes opgør']];
+const chips=r=>{const h=heat(r);return `<div class="hc">${COLS.map(([k,l,t])=>`<div title="${t}"><small>${l}</small>${hr(h[k],h.kn[k])}</div>`).join('')}</div>`};
+const scls=s=>s>=80?'h4':s>=65?'h3':s>=50?'h2':'h1';
+const GROUPS=[['all','Alle'],['ou','Over/under'],['btts','BTTS'],['maal','Hold scorer'],['hk','Hjørne og kort'],['res','1X/X2']];
+let ALL=[],SS={},bS={g:'all',rec:true,sort:'score',dir:-1},ROWS=[];
+const lineOf=mk=>({o15:1.5,o25:2.5,u25:2.5,u35:3.5})[mk.id]??(/^[ck][ou]/.test(mk.id)?parseFloat(mk.id.slice(2)):(mk.prop==='sc'?.5:null));
+function numOf(mk,m,S,T,H,A){
+  if(mk.grp==='ou'||mk.grp==='btts')return tot(m);
+  if(/^c[ou]/.test(mk.id))return cornOf(m,S);
+  if(/^k[ou]/.test(mk.id))return cardOf(m,S);
+  if(mk.prop==='sc'){const subj=mk.subj==='H'?H:A;return T==null||T===subj?gfor(m,subj):gag(m,T)}
+  return null;
+}
+function chart(a,r,key){
+  const it=a.it,fx=it.fx,H=fx.h,A=fx.a,mk=MK.find(m=>m.id===r.id),c=r.comps.find(x=>x.key===key);
+  const src={A:{recs:it.hh.slice(0,10),T:H},B:{recs:it.ah.slice(0,10),T:A},E:{recs:it.h2.slice(0,8),T:null}}[key];
+  if(!src.recs.length)return `<div><div class="chh"><b>${esc(c.label)}</b><span>ingen kampe</span></div></div>`;
+  const ln=numOf(mk,src.recs[0],SS,src.T,H,A)==null&&mk.prop!=='sc'?null:lineOf(mk);
+  const pts=src.recs.map(m=>({m,hit:evalRec(mk,m,SS,{T:src.T},H,A),v:numOf(mk,m,SS,src.T,H,A)})).reverse();
+  const max=Math.max(ln||0,...pts.map(p=>p.v||0))+1;
+  return `<div><div class="chh"><b>${esc(c.label)}</b><span>${c.n?`${c.k}/${c.n} · ${c.streak} i træk`:'ingen data'}</span></div>
+    <div class="plot" role="img" aria-label="${esc(c.label)}: ${c.k} af ${c.n} kampe ramte">${ln!=null?`<i class="ln" style="bottom:${ln/max*100}%;background:none;flex:none;min-height:0"><span>${dk(ln)}</span></i>`:''}${pts.map(p=>`<i class="${p.hit==null?'':p.hit?'y':'n'}" style="height:${p.v==null?(p.hit==null?3:55):Math.max(3,p.v/max*100)}%" title="${esc(String(p.m.d).slice(0,10)+': '+p.m.hn+' '+p.m.hg+'-'+p.m.ag+' '+p.m.an)}">${p.v!=null?`<em>${p.v}</em>`:''}</i>`).join('')}</div>
+    <div class="xl">${pts.map(p=>`<span>${p.m.hg}-${p.m.ag}</span>`).join('')}</div></div>`;
+}
+function drawBoard(){
+  const cnt={};for(const a of ALL)for(const r of a.res){if(bS.rec?!r.elig:r.valid<3)continue;cnt[r.grp]=(cnt[r.grp]||0)+1;cnt.all=(cnt.all||0)+1}
+  $('#flt').innerHTML=GROUPS.map(([g,l])=>`<button class="fb" type="button" data-g="${g}" aria-pressed="${bS.g===g}">${l}<span>${cnt[g]||0}</span></button>`).join('');
+  ROWS=[];for(const a of ALL)for(const r of a.res){if(bS.rec?!r.elig:r.valid<3)continue;if(bS.g!=='all'&&r.grp!==bS.g)continue;ROWS.push({a,r,h:heat(r)})}
+  const val=x=>bS.sort==='score'?x.r.score:(x.h[bS.sort]??-1);
+  ROWS.sort((x,y)=>bS.dir<0?val(y)-val(x)||y.r.score-x.r.score:val(x)-val(y));ROWS=ROWS.slice(0,80);
+  const th=(k,l,t)=>`<th scope="col"><button type="button" data-s="${k}" title="${t}"${bS.sort===k?` aria-sort="${bS.dir<0?'descending':'ascending'}"`:''}>${l}${bS.sort===k?(bS.dir<0?' ↓':' ↑'):''}</button></th>`;
+  $('#bTab').innerHTML=ROWS.length?`<thead><tr><th scope="col" class="stk">Spil</th>${th('score','Score','Samlet score 1–100')}${COLS.map(([k,l,t])=>th(k,l,t)).join('')}<th scope="col">Streak H/U</th></tr></thead><tbody>${ROWS.map((x,i)=>`<tr class="br"><th scope="row" class="stk"><button class="rb" type="button" data-i="${i}" aria-expanded="false"><span class="ml">${esc(x.r.label)}</span><span class="sub">${esc(x.a.it.fx.hn)} – ${esc(x.a.it.fx.an)} · ${esc(fmtT(x.a.it.fx.d))}</span></button></th><td><span class="sc ${scls(x.r.score)}">${x.r.score}</span></td>${COLS.map(([k])=>`<td>${hr(x.h[k],x.h.kn[k])}</td>`).join('')}<td class="n">${x.h.hs} / ${x.h.as}</td></tr><tr class="det" hidden><td colspan="10"></td></tr>`).join('')}</tbody>`
+    :`<tbody><tr><td>${ALL.length?'Ingen spil i denne kategori.':'Ingen data endnu – scan kampe først.'}</td></tr></tbody>`;
+}
+$('#flt').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;bS.g=b.dataset.g;drawBoard()});
+$('#onlyRec').addEventListener('change',e=>{bS.rec=e.target.checked;drawBoard()});
+$('#bTab').addEventListener('click',e=>{
+  const s=e.target.closest('[data-s]');if(s){const k=s.dataset.s;bS.dir=bS.sort===k?-bS.dir:-1;bS.sort=k;drawBoard();return}
+  const b=e.target.closest('.rb');if(!b)return;const tr=b.closest('tr').nextElementSibling,x=ROWS[+b.dataset.i];
+  if(!tr.firstElementChild.innerHTML){const fx=x.a.it.fx;tr.firstElementChild.innerHTML=`<div class="nums"><span>Model <b>${pct(x.r.p)}</b></span><span>Basisrate <b>${pct(x.r.base)}</b></span><span><b>${x.r.support}/${x.r.valid}</b> kilder støtter</span><span>${esc(fx.lg)}</span></div><div class="cols">${['A','B','E'].map(k=>chart(x.a,x.r,k)).join('')}</div>${signals(x.r)}<p class="hint">Søjlerne viser kampene fra ældste (venstre) til nyeste. Grøn = spillet ville have vundet, rød = tabt. Den stiplede linje er spillets linje.</p>`}
+  tr.hidden=!tr.hidden;b.setAttribute('aria-expanded',String(!tr.hidden));
+});
+const emptyMsg=t=>`<div class="empty">${t}</div>`;
+function render(){
+  if(!state){return}
+  const ok=state.items.filter(x=>!x.fail);
+  const S=LS.get('fa_s',{});
+  const base=computeBase(ok,S);
+  const all=ok.map(it=>({it,res:analyzeMatch(it,S,base)}));
+  const oldest=ok.length?Math.min(...ok.map(x=>x.t)):state.t;
+  $('#mUpd').innerHTML=`Kampprogram hentet <b>${esc(fmtNow(state.t))}</b>${ok.length?` · holddata fra <b>${esc(fmtNow(oldest))}</b>`:''} · ${ok.length} af ${state.total} kampe analyseret`;
+  const best=all.map(a=>({fx:a.it.fx,r:a.res.find(r=>r.elig)})).filter(x=>x.r).sort((a,b)=>b.r.score-a.r.score).slice(0,10);
+  $('#cTop').innerHTML=best.length?best.map((x,i)=>card(x,i,true)).join(''):emptyMsg(ok.length?'Ingen kampe har i dag et spil, der klarer alle krav. Det er et gyldigt resultat – se «Alle kampe» for detaljer.':'Ingen data endnu.');
+  ALL=all;SS=S;drawBoard();
+  $('#bNote').innerHTML=state.statNote?emptyMsg(esc(state.statNote)):'';
+  $('#cAll').innerHTML=state.items.length?state.items.map(it=>{
+    if(it.fail)return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="tag">Fejl</span></summary><div class="body"><p>${esc(it.fail)}</p></div></details>`;
+    const a=all.find(z=>z.it===it),top=a.res.find(r=>r.elig);
+    const mk=a.res.filter(r=>r.valid>=2).sort((x,y)=>(y.elig-x.elig)||y.score-x.score).slice(0,12);
+    return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="sub">${esc(it.fx.lg)} · ${esc(fmtT(it.fx.d))}</span>${top?`<span class="hr ${scls(top.score)}">${esc(top.label)} · ${top.score}</span>`:'<span class="tag">Intet klart spil</span>'}</summary><div class="body">
+      <table class="stack"><thead><tr><th>Marked</th><th>Model</th><th>Basis</th><th>Kilder</th><th>Score</th></tr></thead><tbody>${mk.map(r=>`<tr><td>${esc(r.label)}${r.elig?' <span class="tag">opfylder krav</span>':''}</td><td class="n">${pct(r.p)}</td><td class="n">${pct(r.base)}</td><td class="n">${r.support}/${r.valid} støtter${r.against.length?`, ${r.against.length} imod`:''}</td><td class="n"><span class="sc ${scls(r.score)}">${r.score}</span></td></tr>`).join('')}</tbody></table>
+      ${top?`<h3 style="font-size:19px;margin-top:16px">Tal bag ${esc(top.label)}</h3>${compTable(top)}${signals(top)}`:''}
+      <div class="cols">${[[it.fx.hn,it.hh,it.fx.h],[it.fx.an,it.ah,it.fx.a]].map(([n,h,T])=>{const s=teamStreaks(h,T,S);return `<div><h3>${esc(n)}: streaks</h3><p class="hint" style="margin:0 0 6px">Seneste 10 kampe, kun tendenser på mindst 70 %.</p><ul class="sl">${s.length?s.map(x=>`<li><span>${esc(x.lab)}</span><span>${x.k}/${x.n} · ${x.st} i træk</span></li>`).join(''):'<li><span>Ingen tydelige streaks</span><span></span></li>'}</ul></div>`}).join('')}</div>
+      <p class="hint">Indbyrdes: ${it.h2.length?it.h2.slice(0,8).map(m=>`${esc(m.hn)} ${m.hg}-${m.ag} ${esc(m.an)} (${esc(String(m.d).slice(0,4))})`).join(' · '):'ingen fundet'}</p>
+    </div></details>`}).join(''):emptyMsg('Ingen kampe analyseret endnu.');
+}
+$('#go').addEventListener('click',scan);
+$('#chk').addEventListener('click',check);
+$('#clr').addEventListener('click',()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('fa_')&&k!=='fa_cfg').forEach(k=>localStorage.removeItem(k))}catch(e){}state=null;location.reload()});
+if(state){$('#setDet').open=!cfg.key;render()}
+}
+</script>
+</body>
+</html>
