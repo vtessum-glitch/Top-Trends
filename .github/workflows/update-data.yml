@@ -12,6 +12,7 @@ on:
       - "scripts/history.py"
       - "scripts/log_picks.mjs"
       - "scripts/deep.py"
+      - "scripts/tracker.py"
       - "scripts/cands.mjs"
       - ".github/workflows/update-data.yml"
       - ".github/trigger"
@@ -53,11 +54,14 @@ jobs:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python3 scripts/history.py
         continue-on-error: true
+      - name: Opdater tracker.csv og performance.json
+        run: python3 scripts/tracker.py
+        continue-on-error: true
       - name: Gem data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json; for f in data_af.json history.json good.json; do [ -f "$f" ] && git add "$f"; done; true
+          git add data.json; for f in data_af.json history.json good.json tracker.csv performance.json; do [ -f "$f" ] && git add "$f"; done; true
           if git diff --cached --quiet; then echo "Ingen ændringer"; exit 0; fi
           git commit -m "Opdater kampdata"
           git pull --rebase origin main

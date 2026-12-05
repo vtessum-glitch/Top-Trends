@@ -1,0 +1,450 @@
+{
+ "genereret": "2026-12-05T18:58:29+01:00",
+ "tilstande": {
+  "d10": {
+   "navn": "Dagens 10",
+   "samlet": {
+    "bets": 6,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 6,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "spillerbets": {
+    "bets": 1,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 1,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "holdbets": {
+    "bets": 5,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 5,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "player_shots_on_target": {
+    "bets": 0,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 0,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "pr_marked": {
+    "Begge hold scorer": {
+     "bets": 1,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 1,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Dobbeltchance/1X2": {
+     "bets": 2,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 2,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Over/under mål": {
+     "bets": 2,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 2,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Spiller: skud": {
+     "bets": 1,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 1,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    }
+   }
+  },
+  "mine": {
+   "navn": "Mine spil",
+   "samlet": {
+    "bets": 4,
+    "afgjort": 2,
+    "vundet": 2,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 2,
+    "hitrate": 1.0,
+    "units": 0.77,
+    "roi": 0.385,
+    "snitodds": 1.39
+   },
+   "spillerbets": {
+    "bets": 0,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 0,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "holdbets": {
+    "bets": 4,
+    "afgjort": 2,
+    "vundet": 2,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 2,
+    "hitrate": 1.0,
+    "units": 0.77,
+    "roi": 0.385,
+    "snitodds": 1.39
+   },
+   "player_shots_on_target": {
+    "bets": 0,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 0,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "pr_marked": {
+    "Hjørnespark": {
+     "bets": 2,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 2,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Over/under mål": {
+     "bets": 2,
+     "afgjort": 2,
+     "vundet": 2,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 0,
+     "hitrate": 1.0,
+     "units": 0.77,
+     "roi": 0.385,
+     "snitodds": 1.39
+    }
+   }
+  },
+  "std": {
+   "navn": "Standard",
+   "samlet": {
+    "bets": 5,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 5,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "spillerbets": {
+    "bets": 2,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 2,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "holdbets": {
+    "bets": 3,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 3,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "player_shots_on_target": {
+    "bets": 0,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 0,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "pr_marked": {
+    "Hjørnespark": {
+     "bets": 1,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 1,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Over/under mål": {
+     "bets": 2,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 2,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Spiller: skud": {
+     "bets": 2,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 2,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    }
+   }
+  },
+  "strict": {
+   "navn": "Skrappest",
+   "samlet": {
+    "bets": 1,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 1,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "spillerbets": {
+    "bets": 1,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 1,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "holdbets": {
+    "bets": 0,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 0,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "player_shots_on_target": {
+    "bets": 0,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 0,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "pr_marked": {
+    "Spiller: skud": {
+     "bets": 1,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 1,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    }
+   }
+  },
+  "d10x": {
+   "navn": "Fravalgte (benchmark)",
+   "samlet": {
+    "bets": 9,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 9,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "spillerbets": {
+    "bets": 2,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 2,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "holdbets": {
+    "bets": 7,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 7,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "player_shots_on_target": {
+    "bets": 0,
+    "afgjort": 0,
+    "vundet": 0,
+    "tabt": 0,
+    "annulleret": 0,
+    "afventer": 0,
+    "hitrate": null,
+    "units": 0,
+    "roi": null,
+    "snitodds": null
+   },
+   "pr_marked": {
+    "Hjørnespark": {
+     "bets": 3,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 3,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Dobbeltchance/1X2": {
+     "bets": 1,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 1,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Over/under mål": {
+     "bets": 2,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 2,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Spiller: skud": {
+     "bets": 2,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 2,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    },
+    "Holdmål": {
+     "bets": 1,
+     "afgjort": 0,
+     "vundet": 0,
+     "tabt": 0,
+     "annulleret": 0,
+     "afventer": 1,
+     "hitrate": null,
+     "units": 0,
+     "roi": null,
+     "snitodds": null
+    }
+   }
+  }
+ }
+}

@@ -178,7 +178,8 @@ def main():
             e["cb"], e["cp"], e["ct"] = cb, cp, now.isoformat(timespec="seconds")
 
     # Afgør spil 2,5 time efter kampstart
-    due = [e for e in E.values() if e["status"] == "open" and not e.get("withdrawn") and e.get("fid") and ts(e["d"]) < now - dt.timedelta(hours=2, minutes=30)]
+    # «hold»: resultatet er under kontrol (kilderne er uenige) og må ikke afgøres automatisk
+    due = [e for e in E.values() if e["status"] == "open" and not e.get("withdrawn") and not e.get("hold") and e.get("fid") and ts(e["d"]) < now - dt.timedelta(hours=2, minutes=30)]
     if due and KEY:
         fids = sorted({e["fid"] for e in due})
         fixtures = {}
@@ -205,6 +206,8 @@ def main():
             if not fx:
                 continue
             short = fx["fixture"]["status"]["short"]
+            e["src"] = "API-Football (fixtures" + ("/players" if e.get("t") == "player" else "") + ")"
+            e["chk"] = now.isoformat(timespec="seconds")
             if short in VOID:
                 e["status"] = "void"
             elif short in FIN:
