@@ -136,6 +136,8 @@ def main():
     if d10 and d10.get("picks"):
         cur = cur or {"t": now.isoformat(), "picks": {}}
         cur["picks"]["d10"] = d10["picks"]
+        # Analyserede, men fravalgte spil logges også (som sammenligningsgrundlag for udvælgelsen)
+        cur["picks"]["d10x"] = d10.get("rejected") or []
     if cur:
         seen = set()
         for mode, picks in cur["picks"].items():
@@ -148,11 +150,26 @@ def main():
                 if e is None:
                     e = E[key] = {"mode": mode, "first": cur["t"], "status": "open"}
                 e.update({k: p.get(k) for k in ("fid", "d", "lg", "m", "mk", "lab", "p", "o", "sc", "t", "pid")})
+                e.update({k: p[k] for k in ("est", "ev", "pm", "pms", "stake", "cat", "reason", "conf") if p.get(k) is not None})
                 e["last"] = cur["t"]
                 e["withdrawn"] = False
         for key, e in E.items():
             if e["status"] == "open" and ts(e["d"]) > now and key not in seen:
                 e["withdrawn"] = True
+
+    # Closing-odds: seneste kendte Bet365- og Pinnacle-odds før kampstart (opdateres hver time indtil kampstart)
+    try:
+        with open("data_af.json", encoding="utf-8") as f:
+            odds = json.load(f).get("odds") or {}
+    except (OSError, ValueError):
+        odds = {}
+    for e in E.values():
+        if e["status"] != "open" or ts(e["d"]) <= now or e.get("t") == "player":
+            continue
+        od = odds.get(str(e["fid"])) or {}
+        cb, cp = (od.get("m") or {}).get(e["mk"]), (od.get("pin") or {}).get(e["mk"])
+        if cb or cp:
+            e["cb"], e["cp"], e["ct"] = cb, cp, now.isoformat(timespec="seconds")
 
     # Afgør spil 2,5 time efter kampstart
     due = [e for e in E.values() if e["status"] == "open" and not e.get("withdrawn") and ts(e["d"]) < now - dt.timedelta(hours=2, minutes=30)]

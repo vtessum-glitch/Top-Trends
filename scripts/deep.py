@@ -8,6 +8,8 @@ Læser data_af.json og cands.json (fra scripts/cands.mjs) og beriger hvert kandi
   * Bet365's implicitte sandsynlighed, markedets sandsynlighed uden margin (Pinnacle hvis muligt), bedste odds
     og oddsbevægelse siden første opslag
   * Samlet estimeret sandsynlighed (site-model + Dixon-Coles + marked), EV og en kvalitetsscore til rangering
+  * Indsats (1/10 Kelly, maks. 2 units), markedskategori og no-bet-grunde (EV < +3 %, odds < 1,20,
+    spiller < 70 min. i snit, lille stikprøve)
 
 Brug: python3 scripts/deep.py YYYY-MM-DD [cands.json] [deep.json]
 Alle tal kommer fra datafilerne; intet opfindes. Mangler data, står feltet som null.
@@ -205,6 +207,7 @@ for x in c["loose"]:
     q = 100 * p_est * 0.5 + max(-10, min(20, (ev or 0) * 100)) + (8 if spread <= 0.10 else 4 if spread <= 0.15 else 0) \
         - 3 * n_small - 5 * len(x.get("against") or [])
     x.setdefault("hn", fx.get("hn")); x.setdefault("an", fx.get("an"))
+    rows = []
     if player and x.get("pid"):
         rows = sorted(((int(f), r) for f, tm in (d.get("pmatch") or {}).items() for L in tm.values() for r in L if r["id"] == x["pid"]),
                       key=lambda t: -t[0])[:10]
@@ -214,7 +217,32 @@ for x in c["loose"]:
         hits = [val(r) >= need for _, r in rows]
         x["comps"] = [f"Seneste {len(rows)} kampe: {sum(hits)}/{len(rows)} ramte (" + ", ".join(f"{val(r)} på {r['min']} min." for _, r in rows) + ")",
                       f"Seneste 5: {sum(hits[:5])}/{min(5, len(rows))}"] if rows else []
-    out.append({**x,
+    # Indsats: 1/10 Kelly i units (1 unit = 1 % af bankroll), højst 2 units; ingen indsats uden mindst +3 % EV
+    # (forsigtig brøk, fordi modellens sandsynligheder endnu ikke er kalibreret mod mange afgjorte spil)
+    stake = 0.0
+    if o and o > 1 and ev is not None and ev >= 0.03:
+        stake = round(min(2.0, max(0.25, 100 * 0.10 * (p_est * o - 1) / (o - 1))) * 4) / 4
+    avg_min = None
+    if player and x.get("pid"):
+        mins = [r["min"] for _, r in rows[:5]] if rows else []
+        avg_min = round(sum(mins) / len(mins)) if mins else None
+    cat = ("psot" if mk.endswith("sot") else "psh" if mk.endswith("sh") else "pg" if mk.endswith("g") else "pcard") if player else \
+        "ou" if re.match(r"^[ou]\d\d$", mk) else "btts" if mk.startswith("btts") else "dc" if mk in ("1x", "x2", "w1", "w2") else \
+        "tg" if mk in ("hs", "as", "h15", "a15") else "corn" if re.match(r"^[ha]?c[ou]", mk) else "card" if re.match(r"^k[ou]", mk) else "andet"
+    if player:
+        n_small = 1 if len(rows) < 5 else 0
+    else:
+        n_small = sum(1 for s in x.get("comps", []) if not s.startswith("Indbyrdes") and re.search(r": (\d+)/(\d+)", s) and int(re.search(r": (\d+)/(\d+)", s).group(2)) < 6)
+    nobet = []
+    if ev is None or ev < 0.03:
+        nobet.append("EV under +3 %")
+    if o and o < 1.20:
+        nobet.append("odds under 1,20")
+    if player and (avg_min is None or avg_min < 70):
+        nobet.append("spiller under 70 min. i snit")
+    if n_small:
+        nobet.append("lille stikprøve")
+    out.append({**x, "stake": stake, "cat": cat, "avg_min": avg_min, "nobet": nobet,
                 "elo": {"h": round(elo[h]), "a": round(elo[a]), "diff": round(elo[h] + 65 - elo[a]), "nh": games[h], "na": games[a]},
                 "xg": {"h": fh, "a": fa}, "lam": [round(lam_h, 2), round(lam_a, 2)],
                 "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_mc": p_mc and round(p_mc, 3),

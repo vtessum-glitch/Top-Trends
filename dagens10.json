@@ -3,101 +3,25 @@
  "day": "2026-12-06",
  "author": "Claude",
  "data": "API-Football (hentet 5. dec. kl. 17.06: Bet365, Pinnacle og op til 9 bookmakere, streaks, xG, skud) + nyheder fra Tuttosport, DAZN, Comunio, Pianeta Milan, kicker, tipsterio, Sports Mole, WhoScored og græske/franske kampoptakter",
- "note": "Kun 9 spil: af 44 kandidater havde kun disse både høj sandsynlighed og positiv forventet værdi. Fravalgt: Genoa–Torino under 3,5 (80 %, men negativ EV ved 1,22), Lazio 1X (negativ EV), Schalke–Dortmund under 3,5 (Schalke tabte 1-8 sidst) og Getafe-hjørnespark (kun 2/5 seneste).",
+ "note": "Kun 6 spil: af 44 kandidater klarede kun disse alle krav (EV mindst +3 %, ingen små stikprøver, spillere mindst 70 min. i snit, højst ét spil pr. kamp). De fravalgte logges også i historikken, så udvælgelsen kan efterprøves.",
  "summary": {
   "top3": [
    1,
    2,
    3
   ],
-  "maxp": 1,
-  "maxev": 3,
-  "ou": 3,
-  "btts": 6,
-  "value": 2,
+  "maxp": 2,
+  "maxev": 1,
+  "ou": 1,
+  "ah": null,
+  "btts": 4,
+  "value": 4,
+  "learn": "Fire af seks bets har klart lavere markedssandsynlighed end vores modeller – det er her fordelen skal komme fra, men også her en ukalibreret model kan tage fejl. Først efter 100+ afgjorte spil med positiv CLV ved vi, om fordelen er reel. Asian Handicap analyseres ikke automatisk endnu.",
   "text": "Estimeret sandsynlighed = 35 % streak-model + 30 % Dixon-Coles + 35 % Pinnacle uden margin (hjørne- og spillerspil: 60 % model + 40 % marked). Monte Carlo (10.000 kampe) bekræfter Dixon-Coles. EV = estimeret sandsynlighed × Bet365-odds − 1. Statistik, ikke sikre gevinster."
  },
  "picks": [
   {
    "rank": 1,
-   "fid": 1552842,
-   "mk": "P22264sh",
-   "pid": 22264,
-   "t": "player",
-   "d": "2026-12-06T17:15:00+01:00",
-   "lg": "France: Ligue 1",
-   "m": "Rennes – Stade Brestois 29",
-   "lab": "L. Ajorque – 2+ skud",
-   "p": 0.863,
-   "o": 1.4,
-   "est": 0.782,
-   "pb": 0.714,
-   "pm": 0.661,
-   "pms": "Bet365 minus anslået margin",
-   "ev": 0.095,
-   "best": null,
-   "o0": null,
-   "mod": {
-    "site": 0.863,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": "Rennes xG 1,9 / xGA 1,9 (mål 1,7–2,1) · Stade Brestois 29 xG 1,8 / xGA 1,4 (mål 1,6–0,9) · forventede mål 1,55–1,82",
-   "l510": [
-    "Seneste 6 kampe: 4/6 ramte (3 på 90 min., 3 på 90 min., 5 på 90 min., 3 på 90 min., 1 på 90 min., 0 på 90 min.)",
-    "Seneste 5: 4/5"
-   ],
-   "conf": "Middel-høj",
-   "why": [
-    "Ajorque står i alle forventede startopstillinger og har haft 2+ skud i 4 af sine seneste 6 kampe (90 min. i alle).",
-    "Brest er nr. 4 og har vundet 4 af 5; Rennes er uden sejr i 5 – Brest spiller på omstilling med Ajorque som fast mand i feltet.",
-    "Bet365 1,40 svarer til 71 %; streak-modellen siger 86 %, samlet skøn 78 %."
-   ],
-   "risk": "Ingen skarp markedslinje for spillerskud – skønnet hviler mest på vores egen model. Bliver han skiftet ud tidligt, falder chancen.",
-   "q": 48.6
-  },
-  {
-   "rank": 2,
-   "fid": 1593374,
-   "mk": "P323556sh",
-   "pid": 323556,
-   "t": "player",
-   "d": "2026-12-06T14:00:00+01:00",
-   "lg": "Greece: Super League 1",
-   "m": "Kalamata – Levadiakos",
-   "lab": "M. Cobnan – 2+ skud",
-   "p": 0.863,
-   "o": 1.44,
-   "est": 0.775,
-   "pb": 0.694,
-   "pm": 0.643,
-   "pms": "Bet365 minus anslået margin",
-   "ev": 0.116,
-   "best": null,
-   "o0": null,
-   "mod": {
-    "site": 0.863,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": "Kalamata xG 1,4 / xGA 1,5 (mål 1,5–1,7) · Levadiakos xG 1,0 / xGA 1,1 (mål 0,5–0,9) · forventede mål 1,46–0,78",
-   "l510": [
-    "Seneste 4 kampe: 3/4 ramte (3 på 90 min., 6 på 88 min., 1 på 77 min., 3 på 77 min.)",
-    "Seneste 5: 3/4"
-   ],
-   "conf": "Middel-høj",
-   "why": [
-    "Cobnan er Levadiakos' topscorer og står i de forventede startopstillinger som angriber.",
-    "2+ skud i 3 af de seneste 4 kampe (3, 6, 1 og 3 skud).",
-    "Kalamata lukker mange chancer ind (xGA 1,5 pr. kamp) – samlet skøn 78 % mod Bet365's 69 %."
-   ],
-   "risk": "Levadiakos scorer meget lidt i år; får holdet ikke bolden frem, får han få afslutninger. Kun 4 kampe med data.",
-   "q": 50.4
-  },
-  {
-   "rank": 3,
    "fid": 1570475,
    "mk": "u35",
    "pid": null,
@@ -118,6 +42,8 @@
     "Pinnacle"
    ],
    "o0": 1.67,
+   "stake": 2.0,
+   "cat": "ou",
    "mod": {
     "site": 0.769,
     "dc": 0.775,
@@ -139,11 +65,52 @@
     "Dixon-Coles og Monte Carlo giver 77–78 %, streak-modellen 77 %.",
     "Atlético mangler Lookman, Sørloth og Hjulmand, og begge hold spiller Europa midt i ugen."
    ],
-   "risk": "Pinnacle (skarpeste marked) siger kun 57 % – stor uenighed mellem vores modeller og markedet. Højeste EV, men også mest usikre.",
+   "risk": "Pinnacle (skarpeste marked) siger kun 57 % – stor uenighed mellem vores modeller og markedet. Markedet er som regel effektivt, så højeste EV betyder også størst usikkerhed.",
    "q": 52.5
   },
   {
-   "rank": 4,
+   "rank": 2,
+   "fid": 1552842,
+   "mk": "P22264sh",
+   "pid": 22264,
+   "t": "player",
+   "d": "2026-12-06T17:15:00+01:00",
+   "lg": "France: Ligue 1",
+   "m": "Rennes – Stade Brestois 29",
+   "lab": "L. Ajorque – 2+ skud",
+   "p": 0.863,
+   "o": 1.4,
+   "est": 0.782,
+   "pb": 0.714,
+   "pm": 0.661,
+   "pms": "Bet365 minus anslået margin",
+   "ev": 0.095,
+   "best": null,
+   "o0": null,
+   "stake": 2.0,
+   "cat": "psh",
+   "mod": {
+    "site": 0.863,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": "Rennes xG 1,9 / xGA 1,9 (mål 1,7–2,1) · Stade Brestois 29 xG 1,8 / xGA 1,4 (mål 1,6–0,9) · forventede mål 1,55–1,82",
+   "l510": [
+    "Seneste 6 kampe: 4/6 ramte (3 på 90 min., 3 på 90 min., 5 på 90 min., 3 på 90 min., 1 på 90 min., 0 på 90 min.)",
+    "Seneste 5: 4/5"
+   ],
+   "conf": "Middel-høj",
+   "why": [
+    "Ajorque står i alle forventede startopstillinger og har haft 2+ skud i 4 af sine seneste 6 kampe (90 min. i alle).",
+    "Brest er nr. 4 og har vundet 4 af 5; Rennes er uden sejr i 5 – Brest spiller på omstilling med Ajorque som fast mand i feltet.",
+    "Bet365 1,40 svarer til 71 %; streak-modellen siger 86 %, samlet skøn 78 %."
+   ],
+   "risk": "Ingen skarp markedslinje for spillerskud – skønnet hviler mest på vores egen model. Bliver han skiftet ud tidligt, falder chancen.",
+   "q": 48.6
+  },
+  {
+   "rank": 3,
    "fid": 1593374,
    "mk": "1x",
    "pid": null,
@@ -164,6 +131,8 @@
     "Betano"
    ],
    "o0": 1.4,
+   "stake": 1.5,
+   "cat": "dc",
    "mod": {
     "site": 0.786,
     "dc": 0.809,
@@ -184,57 +153,11 @@
     "Elo-forskel 150 til Kalamata, Dixon-Coles 81 %, Pinnacle uden margin 67 %.",
     "Levadiakos er nr. 13 med kun 7 point og har scoret meget få mål."
    ],
-   "risk": "Spilles i Nikaia i stedet for i Kalamata – reelt mindre hjemmebanefordel. Samme kamp som spil #2.",
+   "risk": "Spilles i Nikaia i stedet for i Kalamata – reelt mindre hjemmebanefordel.",
    "q": 47.2
   },
   {
-   "rank": 5,
-   "fid": 1575557,
-   "mk": "as",
-   "pid": null,
-   "t": "team",
-   "d": "2026-12-06T16:30:00+01:00",
-   "lg": "Portugal: Primeira Liga",
-   "m": "Estrela – GIL Vicente",
-   "lab": "GIL Vicente scorer (over 0,5)",
-   "p": 0.821,
-   "o": 1.3,
-   "est": 0.775,
-   "pb": 0.769,
-   "pm": 0.733,
-   "pms": "Bet365 minus anslået margin",
-   "ev": 0.008,
-   "best": [
-    1.31,
-    "Betano"
-   ],
-   "o0": 1.3,
-   "mod": {
-    "site": 0.821,
-    "dc": 0.757,
-    "mc": 0.758,
-    "elo": "20 til Estrela"
-   },
-   "xg": "Estrela xG 1,2 / xGA 1,1 (mål 1,2–1,6) · GIL Vicente xG 1,2 / xGA 1,0 (mål 1,6–1,2) · forventede mål 1,08–1,41",
-   "l510": [
-    "Estrela – seneste 10 · lukker mål ind: 9/10 (seneste 5: 4/5)",
-    "Estrela hjemme · lukker mål ind: 7/8 (seneste 5: 4/5)",
-    "GIL Vicente – seneste 10 · scorer: 8/10 (seneste 5: 4/5) · streak 3",
-    "GIL Vicente ude · scorer: 6/7 (seneste 5: 5/5) · streak 6",
-    "Indbyrdes opgør (maks. 3 år): 5/6 · streak 4",
-    "Målmodel (Poisson): 8/10"
-   ],
-   "conf": "Høj",
-   "why": [
-    "Estrela har lukket mål ind i 9/10 og 7/8 hjemme og er uden sejr i 7 ligakampe.",
-    "Gil Vicente har scoret i 8/10 og 6/7 ude; nr. 5 i ligaen mod Estrelas 13. plads.",
-    "Alle modeller peger samme vej (73–82 %), og eksperterne tipper Gil Vicente-sejr."
-   ],
-   "risk": "Lille værdi: EV kun ca. +1 % hos Bet365 (+2 % til bedste odds 1,31 hos Betano).",
-   "q": 47.5
-  },
-  {
-   "rank": 6,
+   "rank": 4,
    "fid": 1561982,
    "mk": "btts",
    "pid": null,
@@ -255,6 +178,8 @@
     "Bet365"
    ],
    "o0": 1.67,
+   "stake": 1.5,
+   "cat": "btts",
    "mod": {
     "site": 0.716,
     "dc": 0.679,
@@ -280,53 +205,7 @@
    "q": 43.1
   },
   {
-   "rank": 7,
-   "fid": 1550217,
-   "mk": "o25",
-   "pid": null,
-   "t": "team",
-   "d": "2026-12-06T20:45:00+01:00",
-   "lg": "Italy: Serie A",
-   "m": "AC Milan – Parma",
-   "lab": "Over 2,5 mål i kampen",
-   "p": 0.734,
-   "o": 1.53,
-   "est": 0.684,
-   "pb": 0.654,
-   "pm": 0.615,
-   "pms": "Pinnacle",
-   "ev": 0.046,
-   "best": [
-    1.57,
-    "Betano"
-   ],
-   "o0": 1.53,
-   "mod": {
-    "site": 0.734,
-    "dc": 0.705,
-    "mc": 0.698,
-    "elo": "255 til AC Milan"
-   },
-   "xg": "AC Milan xG 1,7 / xGA 1,7 (mål 2,2–1,6) · Parma xG 1,1 / xGA 2,3 (mål 0,9–2,1) · forventede mål 2,52–1,13",
-   "l510": [
-    "AC Milan – seneste 10: 7/10 (seneste 5: 3/5)",
-    "AC Milan hjemme: 5/7 (seneste 5: 4/5)",
-    "Parma – seneste 10: 9/10 (seneste 5: 4/5) · streak 4",
-    "Parma ude: 5/6 (seneste 5: 5/5) · streak 5",
-    "Indbyrdes opgør (maks. 3 år): 3/4",
-    "Målmodel (Poisson): 7/10"
-   ],
-   "conf": "Middel",
-   "why": [
-    "Parma 9/10 og Milan 7/10 seneste kampe med 3+ mål; H2H 3 af 4.",
-    "Milan har vundet 4 i træk; Parma er nr. 19, har tabt de seneste 3 og 9 af 13.",
-    "Pinnacle 62 %, Dixon-Coles 70 %, samlet 68 % – EV +5 % (+7 % til bedste odds 1,57)."
-   ],
-   "risk": "Milan vandt senest kun 1-0. Tager Milan føringen og lukker kampen, ender den let 2-0.",
-   "q": 39.8
-  },
-  {
-   "rank": 8,
+   "rank": 5,
    "fid": 1593373,
    "mk": "x2",
    "pid": null,
@@ -347,6 +226,8 @@
     "William Hill"
    ],
    "o0": 1.57,
+   "stake": 1.0,
+   "cat": "dc",
    "mod": {
     "site": 0.747,
     "dc": 0.662,
@@ -372,7 +253,92 @@
    "q": 43.2
   },
   {
-   "rank": 9,
+   "rank": 6,
+   "fid": 1550217,
+   "mk": "o25",
+   "pid": null,
+   "t": "team",
+   "d": "2026-12-06T20:45:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "AC Milan – Parma",
+   "lab": "Over 2,5 mål i kampen",
+   "p": 0.734,
+   "o": 1.53,
+   "est": 0.684,
+   "pb": 0.654,
+   "pm": 0.615,
+   "pms": "Pinnacle",
+   "ev": 0.046,
+   "best": [
+    1.57,
+    "Betano"
+   ],
+   "o0": 1.53,
+   "stake": 0.75,
+   "cat": "ou",
+   "mod": {
+    "site": 0.734,
+    "dc": 0.705,
+    "mc": 0.698,
+    "elo": "255 til AC Milan"
+   },
+   "xg": "AC Milan xG 1,7 / xGA 1,7 (mål 2,2–1,6) · Parma xG 1,1 / xGA 2,3 (mål 0,9–2,1) · forventede mål 2,52–1,13",
+   "l510": [
+    "AC Milan – seneste 10: 7/10 (seneste 5: 3/5)",
+    "AC Milan hjemme: 5/7 (seneste 5: 4/5)",
+    "Parma – seneste 10: 9/10 (seneste 5: 4/5) · streak 4",
+    "Parma ude: 5/6 (seneste 5: 5/5) · streak 5",
+    "Indbyrdes opgør (maks. 3 år): 3/4",
+    "Målmodel (Poisson): 7/10"
+   ],
+   "conf": "Middel",
+   "why": [
+    "Parma 9/10 og Milan 7/10 seneste kampe med 3+ mål; H2H 3 af 4.",
+    "Milan har vundet 4 i træk; Parma er nr. 19, har tabt de seneste 3 og 9 af 13.",
+    "Pinnacle 62 %, Dixon-Coles 70 %, samlet 68 % – EV +5 % (+7 % til bedste odds 1,57)."
+   ],
+   "risk": "Milan vandt senest kun 1-0. Tager Milan føringen og lukker kampen, ender den let 2-0.",
+   "q": 39.8
+  }
+ ],
+ "rejected": [
+  {
+   "fid": 1593374,
+   "mk": "P323556sh",
+   "pid": 323556,
+   "t": "player",
+   "d": "2026-12-06T14:00:00+01:00",
+   "lg": "Greece: Super League 1",
+   "m": "Kalamata – Levadiakos",
+   "lab": "M. Cobnan – 2+ skud",
+   "p": 0.863,
+   "o": 1.44,
+   "est": 0.775,
+   "ev": 0.116,
+   "pm": 0.643,
+   "pms": "Bet365 minus anslået margin",
+   "cat": "psh",
+   "reason": "Lille stikprøve (4 kampe) og samme kamp som Kalamata 1X"
+  },
+  {
+   "fid": 1575557,
+   "mk": "as",
+   "pid": null,
+   "t": null,
+   "d": "2026-12-06T16:30:00+01:00",
+   "lg": "Portugal: Primeira Liga",
+   "m": "Estrela – GIL Vicente",
+   "lab": "GIL Vicente scorer (over 0,5)",
+   "p": 0.821,
+   "o": 1.3,
+   "est": 0.775,
+   "ev": 0.008,
+   "pm": 0.733,
+   "pms": "Bet365 minus anslået margin",
+   "cat": "tg",
+   "reason": "EV kun +1 % (under +3 %)"
+  },
+  {
    "fid": 1550217,
    "mk": "P335056sh",
    "pid": 335056,
@@ -384,31 +350,119 @@
    "p": 0.796,
    "o": 1.36,
    "est": 0.75,
-   "pb": 0.735,
+   "ev": 0.02,
    "pm": 0.681,
    "pms": "Bet365 minus anslået margin",
-   "ev": 0.02,
-   "best": null,
-   "o0": null,
-   "mod": {
-    "site": 0.796,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": "AC Milan xG 1,7 / xGA 1,7 (mål 2,2–1,6) · Parma xG 1,1 / xGA 2,3 (mål 0,9–2,1) · forventede mål 2,52–1,13",
-   "l510": [
-    "Seneste 6 kampe: 4/6 ramte (4 på 90 min., 2 på 45 min., 3 på 90 min., 3 på 90 min., 1 på 90 min., 1 på 89 min.)",
-    "Seneste 5: 4/5"
-   ],
-   "conf": "Middel",
-   "why": [
-    "Moreira starter i alle forventede opstillinger og har haft 2+ skud i 4 af de seneste 6 (heraf 2 skud på 45 min. én gang).",
-    "Milan møder nr. 19 Parma og forventes at have bolden meget.",
-    "Samlet skøn 75 % mod Bet365's 74 %."
-   ],
-   "risk": "Lav værdi (EV +2 %) og samme kamp som spil #7 – de hænger sammen. Spiller Amorim 3-4-2-1, kan Moreira få en mere defensiv rolle.",
-   "q": 43.5
+   "cat": "psh",
+   "reason": "EV kun +2 % og samme kamp som Milan over 2,5"
+  },
+  {
+   "fid": 1550221,
+   "mk": "u35",
+   "pid": null,
+   "t": null,
+   "d": "2026-12-06T12:30:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "Genoa – Torino",
+   "lab": "Under 3,5 mål i kampen",
+   "p": 0.829,
+   "o": 1.22,
+   "est": 0.796,
+   "ev": -0.029,
+   "pm": 0.78,
+   "pms": "Bet365 uden margin",
+   "cat": "ou",
+   "reason": "Negativ EV ved odds 1,22"
+  },
+  {
+   "fid": 1550223,
+   "mk": "1x",
+   "pid": null,
+   "t": null,
+   "d": "2026-12-06T15:00:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "Lazio – Atalanta",
+   "lab": "Lazio taber ikke (1X)",
+   "p": 0.776,
+   "o": 1.28,
+   "est": 0.767,
+   "ev": -0.018,
+   "pm": 0.72,
+   "pms": "Pinnacle",
+   "cat": "dc",
+   "reason": "Negativ EV ved odds 1,28"
+  },
+  {
+   "fid": 1570475,
+   "mk": "cu9.5",
+   "pid": null,
+   "t": null,
+   "d": "2026-12-06T21:00:00+01:00",
+   "lg": "Spain: La Liga",
+   "m": "Atletico Madrid – Real Betis",
+   "lab": "Under 9,5 hjørnespark i kampen",
+   "p": 0.672,
+   "o": 2,
+   "est": 0.583,
+   "ev": 0.166,
+   "pm": 0.449,
+   "pms": "Pinnacle",
+   "cat": "corn",
+   "reason": "Lille stikprøve og samme kamp som Atlético under 3,5"
+  },
+  {
+   "fid": 1593374,
+   "mk": "aco3.5",
+   "pid": null,
+   "t": null,
+   "d": "2026-12-06T14:00:00+01:00",
+   "lg": "Greece: Super League 1",
+   "m": "Kalamata – Levadiakos",
+   "lab": "Levadiakos over 3,5 egne hjørnespark",
+   "p": 0.8,
+   "o": 1.67,
+   "est": 0.703,
+   "ev": 0.174,
+   "pm": 0.557,
+   "pms": "Bet365 uden margin",
+   "cat": "corn",
+   "reason": "Lille stikprøve og samme kamp som Kalamata 1X"
+  },
+  {
+   "fid": 1570477,
+   "mk": "hco4.5",
+   "pid": null,
+   "t": null,
+   "d": "2026-12-06T18:30:00+01:00",
+   "lg": "Spain: La Liga",
+   "m": "Getafe – Valencia",
+   "lab": "Getafe over 4,5 egne hjørnespark",
+   "p": 0.696,
+   "o": 1.8,
+   "est": 0.648,
+   "ev": 0.167,
+   "pm": 0.577,
+   "pms": "Pinnacle",
+   "cat": "corn",
+   "reason": "Lille stikprøve; Getafe kun 2/5 seneste"
+  },
+  {
+   "fid": 1575246,
+   "mk": "u35",
+   "pid": null,
+   "t": null,
+   "d": "2026-12-06T15:30:00+01:00",
+   "lg": "Germany: Bundesliga",
+   "m": "FC Schalke 04 – Borussia Dortmund",
+   "lab": "Under 3,5 mål i kampen",
+   "p": 0.759,
+   "o": 1.53,
+   "est": 0.676,
+   "ev": 0.035,
+   "pm": 0.619,
+   "pms": "Pinnacle",
+   "cat": "ou",
+   "reason": "Schalke tabte 1-8 sidste uge; derby – nyhederne taler imod"
   }
  ]
 }

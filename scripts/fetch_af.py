@@ -337,14 +337,14 @@ def main():
 
     # Odds fra alle bookmakere i ét kald: Bet365 (bruges til spillene), Pinnacle (skarp markedslinje uden
     # meget margin), bedste odds på tværs af bookmakere og Bet365's første kendte odds (til oddsbevægelse).
-    # Opdateres hver 2. time.
+    # Opdateres hver time, så de sidste odds før kampstart kan bruges som closing-odds (CLV).
     odds = {}
     odds0 = cache.get("odds0", {})
     want_ids = {f["id"] for f in fixtures}
     bet_names = cache.get("bet_names", {})
     for i in range(DAYS):
         day = (today + dt.timedelta(days=i)).isoformat()
-        if day in odds_c and now - odds_c[day]["t"] < 2 * 3600 and all("p" in v and "best" in v for v in odds_c[day]["o"].values()):
+        if day in odds_c and now - odds_c[day]["t"] < 50 * 60 and all("p" in v and "best" in v for v in odds_c[day]["o"].values()):
             odds.update(odds_c[day]["o"])
             continue
         got, page, total = {}, 1, 1
