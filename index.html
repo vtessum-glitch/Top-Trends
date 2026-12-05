@@ -632,7 +632,7 @@ function render(){
   ALL=all;SS=S;drawBoard();
   $('#bNote').innerHTML=state.statNote?emptyMsg(esc(state.statNote)):'';
   $('#cAll').innerHTML=state.items.length?state.items.map(it=>{
-    if(it.fail)return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="tag">Fejl</span></summary><div class="body"><p>${esc(it.fail)}</p>${/Free plans/.test(it.fail)?'<p class="hint">API-Footballs gratisplan dækker ikke den nuværende sæson. Skift datakilde til football-data.org øverst.</p>':''}</div></details>`;
+    if(it.fail)return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="tag">Fejl: ${esc(String(it.fail).slice(0,60))}</span></summary><div class="body"><p>${esc(it.fail)}</p>${/Free plans/.test(it.fail)?'<p class="hint">API-Footballs gratisplan dækker ikke den nuværende sæson. Skift datakilde til football-data.org øverst.</p>':''}</div></details>`;
     const a=all.find(z=>z.it===it),top=a.res.find(r=>r.elig);
     const mk=a.res.filter(r=>r.valid>=2).sort((x,y)=>(y.elig-x.elig)||y.score-x.score).slice(0,12);
     return `<details class="match"><summary><span class="tm">${esc(it.fx.hn)} – ${esc(it.fx.an)}</span><span class="sub">${esc(it.fx.lg)} · ${esc(fmtT(it.fx.d))}</span>${top?`<span class="hr ${scls(top.score)}">${esc(top.label)} · ${top.score}</span>`:'<span class="tag">Intet klart spil</span>'}</summary><div class="body">
@@ -645,7 +645,9 @@ function render(){
 $('#go').addEventListener('click',scan);
 $('#chk').addEventListener('click',check);
 $('#clr').addEventListener('click',()=>{try{Object.keys(localStorage).filter(k=>k.startsWith('fa_')&&k!=='fa_cfg').forEach(k=>localStorage.removeItem(k))}catch(e){}state=null;location.reload()});
-if(state){$('#setDet').open=!cfg.key;render()}
+if(state&&(state.src||'af')!==cfg.src)state=null;
+$('#setDet').open=cfg.src==='fd'?!cfg.fdKey:!cfg.key;
+if(state)render();
 }
 </script>
 </body>
