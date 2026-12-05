@@ -200,6 +200,7 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <ul><li>Hjemmeholdets seneste 10 kampe – 22 %</li><li>Udeholdets seneste 10 kampe – 22 %</li><li>Hjemmeholdets hjemmekampe – 20 %</li><li>Udeholdets udekampe – 20 %</li><li>Indbyrdes opgør (maks. 8) – 16 %, og ældre opgør tæller mindre (halveringstid ca. 1,4 år)</li></ul>
   <p>Hver kildes andel trækkes mod basisraten, når der er få kampe, og kilder med få kampe vægtes ned. Basisraten er andelen i <i>alle</i> hentede kampe i denne scanning – ikke et gæt.</p>
   <p><b>Score 1–100</b> = 50 % hvor langt modellens sandsynlighed ligger over basisraten (målt i standardafvigelser), 30 % hvor mange kilder der peger samme vej, 20 % datamængde. Hver kilde der klart går imod (under basisraten, eller langt under modellens bud) trækker 12 % fra. Et spil anbefales kun ved score mindst 60, modelsandsynlighed mindst 60 % og mindst 3 kilder med 4+ kampe, der støtter – så én stærk streak aldrig er nok.</p>
+  <p><b>Målmodel.</b> Ud over trends regner siden en Poisson-model for hver ligakamp: hvor mange mål holdene scorer og lukker ind hjemme og ude i forhold til ligaens snit. Det giver forventede mål og en sandsynlighed for over/under, BTTS og 1X/X2, som indgår som sjette kilde med 22 % vægt. Basisraten regnes nu pr. liga, ikke på tværs af alle ligaer.</p>
   <p><b>Fair odds og form.</b> Fair odds er 1 delt med modellens sandsynlighed. Er bookmakerens odds lavere, betaler spillet for lidt i forhold til statistikken. Formkurven viser de seneste 5 kampe: V = vundet, U = uafgjort, T = tabt. Inspireret af hvad sider som Forebet og FootyStats viser.</p>
   <p><b>Begrænsninger.</b> Siden henter ikke odds, så den kan ikke sige, om prisen er god. Bookmakerne kender de samme tal. Skader, rotation og motivation indgår ikke. Kort tælles som gule + røde.</p>
   <p><b>Spil ansvarligt.</b> 18+. Sæt en grænse og spil kun for penge, du har råd til at tabe. Hjælp: StopSpillet, tlf. 70 22 28 25, <a href="https://www.stopspillet.dk">stopspillet.dk</a>. Udeluk dig selv via <a href="https://www.spillemyndigheden.dk/rofus">ROFUS</a>.</p>
@@ -282,9 +283,25 @@ for(const l of [3.5,4.5,5.5]){
   addM('ku'+l,'hk',()=>`Under ${dk(l)} kort`,(m,S)=>{const c=cardOf(m,S);return c==null?null:c<l});
 }
 const NOTE={sc:['scorer','lukker mål ind'],nl:['taber ikke','vinder ikke'],fs:['scorer først','modstander scorer først']};
-const W={A:.22,B:.22,C:.2,D:.2,E:.16};
+const W={A:.22,B:.22,C:.2,D:.2,E:.16,P:.22};
 const YEAR=31557600000;
 
+function poissonModel(lh,la){
+  const pf=(l,k)=>{let p=Math.exp(-l);for(let i=1;i<=k;i++)p*=l/i;return p};
+  const ph=[],pa=[];for(let k=0;k<=10;k++){ph.push(pf(lh,k));pa.push(pf(la,k))}
+  let o15=0,o25=0,u35=0,bt=0,hw=0,dr=0,aw=0;
+  for(let i=0;i<=10;i++)for(let j=0;j<=10;j++){const p=ph[i]*pa[j],t=i+j;if(t>=2)o15+=p;if(t>=3)o25+=p;if(t<=3)u35+=p;if(i>0&&j>0)bt+=p;if(i>j)hw+=p;else if(i===j)dr+=p;else aw+=p}
+  return {o15,o25,u25:1-o25,u35,btts:bt,bttsn:1-bt,hs:1-ph[0],as:1-pa[0],'1x':hw+dr,x2:aw+dr};
+}
+function teamModel(results,code,H,A){
+  const L=results.filter(m=>m.c===code);if(L.length<30)return null;
+  const Lh=L.reduce((s,m)=>s+m.hg,0)/L.length,La=L.reduce((s,m)=>s+m.ag,0)/L.length;
+  const k=4,rate=(arr,f,avg)=>(arr.reduce((s,m)=>s+f(m),0)+k*avg)/(arr.length+k);
+  const hH=L.filter(m=>m.h===H),aA=L.filter(m=>m.a===A);if(hH.length<3||aA.length<3)return null;
+  const attH=rate(hH,m=>m.hg,Lh)/Lh,defH=rate(hH,m=>m.ag,La)/La,attA=rate(aA,m=>m.ag,La)/La,defA=rate(aA,m=>m.hg,Lh)/Lh;
+  const lh=Lh*attH*defA,la=La*attA*defH;
+  return {lh,la,pm:poissonModel(lh,la)};
+}
 function computeBase(items,S){
   const seen=new Map();
   for(const it of items)for(const m of [...it.hh,...it.ah,...it.h2])seen.set(m.id,m);
@@ -332,6 +349,8 @@ function analyzeMatch(it,S,base){
       if(mk.type==='t'&&c.T!=null){const subj=mk.subj==='H'?H:A,own=c.T===subj;label+=' · '+NOTE[mk.prop][own?0:1]}
       return {key:c.key,label,k,n,rate:n?k/n:null,wk,wn,streak,seq};
     });
+    if(it.model&&it.model.pm&&it.model.pm[mk.id]!=null){const pr=it.model.pm[mk.id];
+      comps.push({key:'P',label:'Målmodel (Poisson)',k:Math.round(pr*10),n:10,rate:pr,wk:pr*10,wn:10,streak:0,seq:[],model:true})}
     let num=0,den=0;
     for(const c of comps){if(!c.n)continue;const pi=(c.wk+2*b)/(c.wn+2),w=W[c.key]*c.wn/(c.wn+4);num+=w*pi;den+=w}
     const p=den?num/den:b;
@@ -618,11 +637,16 @@ async function scanGH(){
     const pick=fx.slice(0,cfg.max).sort((a,b)=>Date.parse(a.d)-Date.parse(b.d));
     const byTeam=new Map();for(const m of d.results){for(const T of [m.h,m.a]){if(!byTeam.has(T))byTeam.set(T,[]);byTeam.get(T).push(m)}}
     const last=T=>(byTeam.get(T)||[]).slice().sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).slice(0,20);
+    const rest=(T,dd)=>{const l=last(T);return l.length?Math.floor((Date.parse(dd)-Date.parse(l[0].d))/864e5):null};
+    const tb=d.table||{},pos=T=>tb[String(T)]||null;
     const items=pick.map(f=>{const hh=last(f.h),ah=last(f.a);
-      return hh.length<4||ah.length<4?{fx:f,fail:'For få afsluttede kampe i datasættet til en analyse.'}:{fx:f,hh,ah,h2:d.h2h[String(f.id)]||[],t:gen}});
+      if(hh.length<4||ah.length<4)return {fx:f,fail:'For få afsluttede kampe i datasættet til en analyse.'};
+      const model=f.code!=='CL'&&d.results[0]&&d.results[0].c!==undefined?teamModel(d.results,f.code,f.h,f.a):null;
+      return {fx:Object.assign({},f,{rh:rest(f.h,f.d),ra:rest(f.a,f.d),ph:pos(f.h),pa:pos(f.a)}),hh,ah,h2:d.h2h[String(f.id)]||[],t:gen,model}});
+    const bases={};for(const c of new Set(pick.map(f=>f.code))){const L=d.results.filter(m=>m.c===c);if(L.length>=40)bases[c]=computeBase([{hh:L,ah:[],h2:[]}],{})}
     let note='football-data.org leverer ikke hjørnespark, kort eller første målscorer, så de spil vurderes ikke.';
     if(d.errors&&d.errors.length)note+=' Nogle data kunne ikke hentes ved sidste opdatering.';
-    state={t:gen,items,total:fx.length,statNote:note,src:'fd'};LS.set('fa_last',state);render();
+    state={t:gen,items,total:fx.length,statNote:note,src:'fd',bases};LS.set('fa_last',state);render();
     prog(1,`Færdig. ${items.filter(x=>!x.fail).length} kampe analyseret. Data sidst opdateret ${fmtNow(gen)}.`);
   }catch(e){setErr(e.message);prog(0,'Kunne ikke hente data.')}
   finally{busy=false;$('#go').disabled=false}
@@ -632,13 +656,13 @@ async function scanGH(){
 const dots=seq=>`<span class="dots" aria-hidden="true">${seq.slice(0,10).map(v=>`<i class="${v?'on':''}"></i>`).join('')}</span>`;
 const ring=s=>`<div class="ring" style="--v:${+s}" role="img" aria-label="Score ${+s} af 100"><b>${+s}</b></div>`;
 function compTable(r){
-  return `<ul class="cl">${r.comps.map(c=>`<li><span>${esc(c.label)}${c.key==='E'&&c.n?' <span class="tag">vægtet efter alder</span>':''}</span><span class="v">${c.n?`<b>${c.k}/${c.n}</b> (${pct(c.rate)})`:'ingen data'}</span><span class="s">${c.n?`Streak: ${c.streak} i træk`:''}</span><span class="v">${c.n?dots(c.seq):''}</span></li>`).join('')}</ul>`;
+  return `<ul class="cl">${r.comps.map(c=>`<li><span>${esc(c.label)}${c.key==='E'&&c.n?' <span class="tag">vægtet efter alder</span>':''}</span><span class="v">${c.model?`<b>${pct(c.rate)}</b>`:c.n?`<b>${c.k}/${c.n}</b> (${pct(c.rate)})`:'ingen data'}</span><span class="s">${c.model?'Beregnet ud fra holdenes angrebs- og forsvarsstyrke':c.n?`Streak: ${c.streak} i træk`:''}</span><span class="v">${c.n?dots(c.seq):''}</span></li>`).join('')}</ul>`;
 }
 function signals(r){
   const li=[];
   for(const c of r.comps){if(c.n<4)continue;
-    if(c.rate>=r.base+.15)li.push(`<li class="p">${esc(c.label)}: ${c.k}/${c.n} mod basis ${pct(r.base)}${c.streak>=4?`, streak ${c.streak} i træk`:''}</li>`);
-    else if(c.rate<=r.base-.10||c.rate<=r.p-.40)li.push(`<li class="m">${esc(c.label)}: kun ${c.k}/${c.n} – peger imod</li>`);}
+    if(c.rate>=r.base+.15)li.push(`<li class="p">${esc(c.label)}: ${c.model?pct(c.rate):c.k+'/'+c.n} mod basis ${pct(r.base)}${c.streak>=4?`, streak ${c.streak} i træk`:''}</li>`);
+    else if(c.rate<=r.base-.10||c.rate<=r.p-.40)li.push(`<li class="m">${esc(c.label)}: kun ${c.model?pct(c.rate):c.k+'/'+c.n} – peger imod</li>`);}
   const e=r.comps.find(c=>c.key==='E');
   if(!e.n)li.push('<li class="w">Ingen indbyrdes data i dette marked</li>');
   if(r.valid<4)li.push(`<li class="w">Kun ${r.valid} kilder med 4+ kampe</li>`);
@@ -649,7 +673,7 @@ function card(x,i,full){
   return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}${soon(fx.d)}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div>
   <div class="mk">${esc(r.label)}</div>
   <div class="nums"><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span></div>
-  ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h)}${formRow(fx.an,x.it.ah,fx.a)}</div>`:''}
+  ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model?`<div class="nums"><span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span></div>`:''}`:''}
   ${chips(r)}${signals(r)}<details><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600">Vis alle tal og streaks</summary>${compTable(r)}</details></article>`;
 }
 const hcls=v=>v==null?'h0':v>=.8?'h4':v>=.65?'h3':v>=.5?'h2':'h1';
@@ -708,8 +732,8 @@ $('#bTab').addEventListener('click',e=>{
 const emptyMsg=t=>`<div class="empty">${t}</div>`;
 const fairOdds=p=>(1/Math.max(.01,p)).toFixed(2).replace('.',',');
 const soon=d=>{const m=Math.round((Date.parse(d)-Date.now())/6e4);return m>0&&m<180?`<span class="soon">om ${m<60?m+' min':Math.floor(m/60)+' t '+(m%60)+' min'}</span>`:''};
-function formRow(name,hist,T){const l=hist.slice(0,5).map(m=>{const g=gfor(m,T),a=gag(m,T);return {c:g>a?'V':g<a?'T':'U',t:`${m.hn} ${m.hg}-${m.ag} ${m.an}`}});
-  return `<div class="form"><span>${esc(name)}</span>${l.map(x=>`<i class="${x.c}" title="${esc(x.t)}">${x.c}</i>`).join('')}<span style="margin-left:4px">seneste 5</span></div>`}
+function formRow(name,hist,T,ps,rd){const l=hist.slice(0,5).map(m=>{const g=gfor(m,T),a=gag(m,T);return {c:g>a?'V':g<a?'T':'U',t:`${m.hn} ${m.hg}-${m.ag} ${m.an}`}});
+  return `<div class="form"><span>${ps?`<b style="color:var(--acc2)">${ps.p}.</b> `:''}${esc(name)}</span>${l.map(x=>`<i class="${x.c}" title="${esc(x.t)}">${x.c}</i>`).join('')}<span style="margin-left:4px">${rd!=null?`${rd} dages hvile`:'seneste 5'}${rd!=null&&rd<=3?' <b style="color:var(--neg)">· kort hvile</b>':''}</span></div>`}
 const fmtHM=d=>new Intl.DateTimeFormat('da-DK',{timeZone:TZ,hour:'2-digit',minute:'2-digit'}).format(new Date(d));
 const dayKey=d=>new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
 const dayName=k=>{const d=new Date(k+'T12:00:00Z');const n=k===ymd(0)?'I dag':k===ymd(1)?'I morgen':new Intl.DateTimeFormat('da-DK',{weekday:'long',timeZone:'UTC'}).format(d);
@@ -728,7 +752,7 @@ function render(){
   const ok=state.items.filter(x=>!x.fail);
   const S=LS.get('fa_s',{});
   const base=computeBase(ok,S);
-  const all=ok.map(it=>({it,res:analyzeMatch(it,S,base)}));
+  const all=ok.map(it=>({it,res:analyzeMatch(it,S,(state.bases&&state.bases[it.fx.code])||base)}));
   const oldest=ok.length?Math.min(...ok.map(x=>x.t)):state.t;
   $('#meta b').textContent=state.src==='fd'?'football-data.org':'API-Football (api-sports.io)';
   $('#mUpd').innerHTML=`${state.src==='fd'?'Data opdateret':'Kampprogram hentet'} <b>${esc(fmtNow(state.t))}</b>${ok.length?` · holddata fra <b>${esc(fmtNow(oldest))}</b>`:''} · ${ok.length} af ${state.total} kampe analyseret`;

@@ -44,8 +44,11 @@ def get(path, params=None):
 def compact(m):
     s = m.get("score") or {}
     t = s.get("regularTime") if s.get("duration") not in (None, "REGULAR") and s.get("regularTime") else s.get("fullTime") or {}
+    ht = s.get("halfTime") or {}
     return {
         "id": m["id"], "d": m["utcDate"], "lg": (m.get("competition") or {}).get("name", ""),
+        "c": (m.get("competition") or {}).get("code", ""),
+        "ht": [ht.get("home"), ht.get("away")] if ht.get("home") is not None else None,
         "h": m["homeTeam"]["id"], "a": m["awayTeam"]["id"],
         "hn": m["homeTeam"].get("shortName") or m["homeTeam"].get("name"),
         "an": m["awayTeam"].get("shortName") or m["awayTeam"].get("name"),
@@ -84,6 +87,21 @@ def main():
         except RuntimeError as e:
             errors.append(str(e))
 
+    table = {}
+    for code in COMPS:
+        try:
+            st = get(f"competitions/{code}/standings").get("standings", [])
+            for grp in st:
+                if grp.get("type") != "TOTAL":
+                    continue
+                for row in grp.get("table", []):
+                    tid = (row.get("team") or {}).get("id")
+                    if tid and (code != "CL" or str(tid) not in table):
+                        table[str(tid)] = {"p": row.get("position"), "pts": row.get("points"), "pl": row.get("playedGames"),
+                                           "gd": row.get("goalDifference"), "c": code, "n": len(grp.get("table", []))}
+        except RuntimeError as e:
+            errors.append(str(e))
+
     old_h2h = old.get("h2h", {})
     h2h = {}
     for f in fixtures[:MAX_H2H]:
@@ -105,6 +123,7 @@ def main():
         "fixtures": fixtures,
         "results": sorted(results.values(), key=lambda c: c["d"]),
         "h2h": h2h,
+        "table": table,
         "errors": errors,
     }
     with open("data.json", "w", encoding="utf-8") as f:
