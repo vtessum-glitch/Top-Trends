@@ -1,0 +1,342 @@
+"""Henter kampdata fra API-Football (api-sports.io) og skriver data_af.json til Top Trends-siden.
+
+Kører i GitHub Actions med nøglen i miljøvariablen API_FOOTBALL_KEY (repo-secret).
+Henter: kommende kampe (top-20-ligaer, UEFA-turneringer og nationale pokaler),
+holdenes seneste kampe i alle turneringer, kampstatistik (hjørnespark, kort, skud, xG,
+første mål), indbyrdes opgør, tabeller (inkl. hjemme/ude-mål), skader, opstillinger og odds.
+Data der allerede er hentet genbruges, så hver kørsel kun bruger få kald.
+"""
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+BASE = "https://v3.football.api-sports.io/"
+KEY = os.environ.get("API_FOOTBALL_KEY", "").strip()
+TZ = "Europe/Copenhagen"
+DAYS = 3
+TOP = [39, 135, 140, 78, 61, 94, 144, 88, 203, 345, 106, 197, 103, 119, 318, 207, 218, 271, 179, 210]
+UEFA = [2, 3, 848]
+COUNTRIES = {"England", "Italy", "Spain", "Germany", "France", "Portugal", "Belgium", "Netherlands", "Turkey",
+             "Czech-Republic", "Poland", "Greece", "Norway", "Denmark", "Cyprus", "Switzerland", "Austria",
+             "Hungary", "Scotland", "Croatia"}
+CUP = re.compile(r"cup|pokal|copa|coppa|coupe|taça|taca|beker|kupa|puchar|pohár|pokalen|kypello|kupok|kup$", re.I)
+YOUTH = re.compile(r"u1\d|u2\d|women|youth|primavera|reserve|ii$|futsal|super ?cup|supercopa|supercoppa|trophée|shield|community", re.I)
+OLD_STATUSES = {"FT", "AET", "PEN"}
+calls = 0
+_last = 0.0
+
+
+def get(path, **params):
+    global calls, _last
+    url = BASE + path + ("?" + urllib.parse.urlencode(params) if params else "")
+    for attempt in range(3):
+        wait = _last + 0.25 - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        _last = time.time()
+        calls += 1
+        req = urllib.request.Request(url, headers={"x-apisports-key": KEY})
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                j = json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 429 and attempt < 2:
+                time.sleep(30)
+                continue
+            raise RuntimeError(f"{path}: HTTP {e.code}") from None
+        errs = j.get("errors")
+        if errs:
+            msg = " ".join(f"{k}: {v}" for k, v in errs.items()) if isinstance(errs, dict) else " ".join(map(str, errs))
+            if "rateLimit" in msg and attempt < 2:
+                time.sleep(30)
+                continue
+            raise RuntimeError(f"{path} {params}: {msg}")
+        return j
+    raise RuntimeError(f"{path}: for mange forsøg")
+
+
+def compact(f):
+    ft = (f.get("score") or {}).get("fulltime") or {}
+    ht = (f.get("score") or {}).get("halftime") or {}
+    hg = ft.get("home") if ft.get("home") is not None else f["goals"]["home"]
+    ag = ft.get("away") if ft.get("away") is not None else f["goals"]["away"]
+    return {"id": f["fixture"]["id"], "d": f["fixture"]["date"], "lg": f["league"]["name"], "c": f["league"]["id"],
+            "h": f["teams"]["home"]["id"], "a": f["teams"]["away"]["id"],
+            "hn": f["teams"]["home"]["name"], "an": f["teams"]["away"]["name"], "hg": hg, "ag": ag,
+            "ht": [ht.get("home"), ht.get("away")] if ht.get("home") is not None else None}
+
+
+def stat_of(f):
+    o = {"c": None, "k": None, "f": None, "sh": None, "sog": None, "xg": None}
+    st = f.get("statistics") or []
+    if len(st) == 2:
+        home_id = f["teams"]["home"]["id"]
+        st = sorted(st, key=lambda t: 0 if t["team"]["id"] == home_id else 1)
+
+        def val(t, name):
+            for s in t.get("statistics") or []:
+                if s.get("type") == name:
+                    v = s.get("value")
+                    if v is None:
+                        return 0.0
+                    try:
+                        return float(str(v).rstrip("%"))
+                    except ValueError:
+                        return None
+            return None
+
+        c = [val(t, "Corner Kicks") for t in st]
+        if None not in c:
+            o["c"] = int(sum(c))
+        y = [val(t, "Yellow Cards") for t in st]
+        rd = [val(t, "Red Cards") for t in st]
+        if not (None in y and None in rd):
+            o["k"] = int(sum(v or 0 for v in y + rd))
+        sh = [val(t, "Total Shots") for t in st]
+        if None not in sh:
+            o["sh"] = [int(v) for v in sh]
+        sog = [val(t, "Shots on Goal") for t in st]
+        if None not in sog:
+            o["sog"] = [int(v) for v in sog]
+        xg = [val(t, "expected_goals") for t in st]
+        if None not in xg and any(xg):
+            o["xg"] = [round(v, 2) for v in xg]
+    goals = f.get("goals") or {}
+    ft = (f.get("score") or {}).get("fulltime") or {}
+    hg = ft.get("home") if ft.get("home") is not None else goals.get("home")
+    ag = ft.get("away") if ft.get("away") is not None else goals.get("away")
+    if hg == 0 and ag == 0:
+        o["f"] = 0
+    else:
+        ev = [e for e in (f.get("events") or []) if e.get("type") == "Goal" and e.get("detail") != "Missed Penalty"]
+        ev.sort(key=lambda e: (e["time"]["elapsed"] or 0) + (e["time"].get("extra") or 0) / 100)
+        if ev and ev[0].get("detail") != "Own Goal" and (ev[0]["time"]["elapsed"] or 0) <= 90:
+            o["f"] = ev[0]["team"]["id"]
+    return o
+
+
+def wanted(league):
+    if league["id"] in TOP or league["id"] in UEFA:
+        return True
+    return league.get("country") in COUNTRIES and CUP.search(league["name"] or "") and not YOUTH.search(league["name"] or "")
+
+
+def main():
+    if not KEY:
+        print("API_FOOTBALL_KEY mangler – springer API-Football over.")
+        return
+    try:
+        with open("data_af.json", encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        old = {}
+    cache = old.get("cache", {})
+    teams_c = cache.get("teams", {})
+    stats = old.get("stats", {})
+    h2h_c = cache.get("h2h", {})
+    tab_c = cache.get("tables", {})
+    inj_c = cache.get("injuries", {})
+    odds_c = cache.get("odds", {})
+    now = time.time()
+    errors = []
+
+    st = get("status")
+    sub = (st.get("response") or {}).get("subscription") or {}
+    print("Plan:", sub.get("plan"), "| aktiv:", sub.get("active"))
+
+    today = dt.datetime.now(dt.timezone.utc).date()
+    fixtures, seasons = [], {}
+    for i in range(DAYS):
+        day = (today + dt.timedelta(days=i)).isoformat()
+        for f in get("fixtures", date=day, timezone=TZ).get("response", []):
+            if f["fixture"]["status"]["short"] in ("NS", "TBD") and wanted(f["league"]):
+                lg = f["league"]
+                fixtures.append({"id": f["fixture"]["id"], "d": f["fixture"]["date"], "code": lg["id"],
+                                 "lg": (lg["country"] + ": " if lg["id"] not in UEFA else "") + lg["name"],
+                                 "cup": lg["id"] not in TOP and lg["id"] not in UEFA,
+                                 "h": f["teams"]["home"]["id"], "a": f["teams"]["away"]["id"],
+                                 "hn": f["teams"]["home"]["name"], "an": f["teams"]["away"]["name"]})
+                seasons[lg["id"]] = lg["season"]
+    fixtures.sort(key=lambda f: f["d"])
+    print(len(fixtures), "kommende kampe")
+
+    # Holdenes seneste kampe i alle turneringer (pokal og Europa inkl.)
+    results = {r["id"]: r for r in old.get("results", [])}
+    for t in sorted({x for f in fixtures for x in (f["h"], f["a"])}):
+        key = str(t)
+        if key in teams_c and now - teams_c[key]["t"] < 12 * 3600:
+            continue
+        try:
+            ms = [compact(f) for f in get("fixtures", team=t, last=15).get("response", [])
+                  if f["fixture"]["status"]["short"] in OLD_STATUSES]
+            for m in ms:
+                results[m["id"]] = m
+            teams_c[key] = {"t": now, "ids": [m["id"] for m in ms]}
+        except RuntimeError as e:
+            errors.append(str(e))
+
+    # Kampstatistik for holdenes seneste 10 kampe (gemmes permanent)
+    need = []
+    for f in fixtures:
+        for t in (f["h"], f["a"]):
+            for fid in (teams_c.get(str(t), {}).get("ids") or [])[:10]:
+                if str(fid) not in stats and fid not in need:
+                    need.append(fid)
+    for i in range(0, len(need), 20):
+        chunk = need[i:i + 20]
+        try:
+            for f in get("fixtures", ids="-".join(map(str, chunk))).get("response", []):
+                stats[str(f["fixture"]["id"])] = stat_of(f)
+        except RuntimeError as e:
+            errors.append(str(e))
+    print(len(need), "kampe fik ny statistik")
+
+    # Indbyrdes opgør
+    h2h = {}
+    for f in fixtures:
+        pair = "-".join(map(str, sorted((f["h"], f["a"]))))
+        if pair not in h2h_c or now - h2h_c[pair]["t"] > 24 * 3600:
+            try:
+                ms = [compact(x) for x in get("fixtures/headtohead", h2h=f"{f['h']}-{f['a']}", last=10).get("response", [])
+                      if x["fixture"]["status"]["short"] in OLD_STATUSES]
+                h2h_c[pair] = {"t": now, "m": sorted(ms, key=lambda m: m["d"], reverse=True)}
+            except RuntimeError as e:
+                errors.append(str(e))
+                continue
+        h2h[str(f["id"])] = h2h_c[pair]["m"]
+
+    # Tabeller med hjemme/ude-mål (til målmodellen)
+    table = {}
+    for lid, season in seasons.items():
+        key = str(lid)
+        if key not in tab_c or now - tab_c[key]["t"] > 12 * 3600:
+            try:
+                rows = {}
+                for lg in get("standings", league=lid, season=season).get("response", []):
+                    for grp in lg["league"]["standings"]:
+                        for row in grp:
+                            rows[str(row["team"]["id"])] = {
+                                "p": row["rank"], "pts": row["points"], "pl": row["all"]["played"], "c": lid, "n": len(grp),
+                                "hp": row["home"]["played"], "hgf": row["home"]["goals"]["for"], "hga": row["home"]["goals"]["against"],
+                                "ap": row["away"]["played"], "agf": row["away"]["goals"]["for"], "aga": row["away"]["goals"]["against"]}
+                tab_c[key] = {"t": now, "rows": rows}
+            except RuntimeError as e:
+                errors.append(str(e))
+                continue
+        for tid, row in tab_c[key]["rows"].items():
+            if lid in TOP or tid not in table:
+                table[tid] = row
+
+    # Skader (kampe de næste 48 timer, opdateres hver 4. time)
+    injuries = {}
+    horizon = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=48)
+    for f in fixtures:
+        k = str(f["id"])
+        if dt.datetime.fromisoformat(f["d"]) > horizon:
+            continue
+        if k not in inj_c or now - inj_c[k]["t"] > 4 * 3600:
+            try:
+                lst = [{"t": x["team"]["id"], "n": x["player"]["name"], "r": x["player"].get("reason") or "", "y": x["player"].get("type") or ""}
+                       for x in get("injuries", fixture=f["id"]).get("response", [])]
+                inj_c[k] = {"t": now, "l": lst}
+            except RuntimeError as e:
+                errors.append(str(e))
+                continue
+        injuries[k] = inj_c[k]["l"]
+
+    # Opstillinger (kun kampe der starter inden for 90 min)
+    lineups = {}
+    soon = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=90)
+    for f in fixtures:
+        if dt.datetime.fromisoformat(f["d"]) <= soon:
+            try:
+                r = get("fixtures/lineups", fixture=f["id"]).get("response", [])
+                if len(r) == 2:
+                    lineups[str(f["id"])] = {str(t["team"]["id"]): {"f": t.get("formation"), "p": [p["player"]["name"] for p in t.get("startXI", [])]} for t in r}
+            except RuntimeError as e:
+                errors.append(str(e))
+
+    # Odds (Bet365, ellers første bookmaker), opdateres hver 2. time
+    odds = {}
+    for i in range(DAYS):
+        day = (today + dt.timedelta(days=i)).isoformat()
+        if day in odds_c and now - odds_c[day]["t"] < 2 * 3600:
+            odds.update(odds_c[day]["o"])
+            continue
+        got, page, total = {}, 1, 1
+        try:
+            while page <= total and page <= 40:
+                j = get("odds", date=day, bookmaker=8, page=page)
+                total = (j.get("paging") or {}).get("total") or 1
+                for o in j.get("response", []):
+                    bm = (o.get("bookmakers") or [None])[0]
+                    if not bm:
+                        continue
+                    got[str(o["fixture"]["id"])] = {"b": bm["name"], "m": parse_odds(bm.get("bets") or [])}
+                page += 1
+            odds_c[day] = {"t": now, "o": got}
+            odds.update(got)
+        except RuntimeError as e:
+            errors.append(str(e))
+
+    keep_ids = {fid for v in teams_c.values() for fid in v.get("ids", [])} | {m["id"] for v in h2h_c.values() for m in v["m"]}
+    out = {
+        "generated": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "source": "api-football",
+        "plan": sub.get("plan"),
+        "fixtures": fixtures,
+        "teams": {k: v["ids"] for k, v in teams_c.items()},
+        "results": sorted((r for r in results.values() if r["id"] in keep_ids), key=lambda r: r["d"]),
+        "stats": {k: v for k, v in stats.items() if int(k) in keep_ids},
+        "h2h": h2h, "table": table, "injuries": injuries, "lineups": lineups, "odds": odds,
+        "errors": errors[:30], "calls": calls,
+        "cache": {"teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c},
+    }
+    with open("data_af.json", "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"{calls} kald, {len(out['results'])} resultater, {len(out['stats'])} med statistik, {len(injuries)} skadelister, {len(odds)} kampe med odds, {len(errors)} fejl")
+    for e in errors[:10]:
+        print("Fejl:", e)
+
+
+def parse_odds(bets):
+    m = {}
+    for b in bets:
+        name = (b.get("name") or "").lower()
+        for v in b.get("values") or []:
+            lab = str(v.get("value")).lower()
+            try:
+                odd = float(v.get("odd"))
+            except (TypeError, ValueError):
+                continue
+            key = None
+            mm = re.match(r"(over|under) (\d+\.5)$", lab)
+            if name == "goals over/under" and mm:
+                key = ("o" if mm.group(1) == "over" else "u") + mm.group(2).replace(".", "")
+            elif name == "both teams score":
+                key = {"yes": "btts", "no": "bttsn"}.get(lab)
+            elif name == "double chance":
+                key = {"home/draw": "1x", "draw/away": "x2"}.get(lab)
+            elif name in ("corners over under", "corners over/under") and mm:
+                key = ("co" if mm.group(1) == "over" else "cu") + mm.group(2)
+            elif name in ("cards over/under", "cards over under") and mm:
+                key = ("ko" if mm.group(1) == "over" else "ku") + mm.group(2)
+            elif name == "match winner":
+                key = {"home": "w1", "draw": "wx", "away": "w2"}.get(lab)
+            if key and key not in m:
+                m[key] = odd
+    return m
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except RuntimeError as e:
+        print("Stoppede:", e, file=sys.stderr)
+        sys.exit(1)
