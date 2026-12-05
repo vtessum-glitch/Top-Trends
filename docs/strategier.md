@@ -25,6 +25,7 @@ Indført 5. dec. 2026. Reglerne ligger i `scripts/deep.py`. Resultatet skrives t
 ## VALUE BETS
 Ændret 5. dec. 2026 efter backtesten nedenfor (Viktors valg). Value bygger nu kun på Pinnacle, ikke på vores modeller.
 - Spillet skal have en Pinnacle-linje. Spil uden (fx spillerspil) kan ikke blive value.
+- Alle kommende kampe med Pinnacle-linje gennemsøges, også spil som ikke klarer sidens streak-krav. Siden viser dem alligevel, når de står som value i `good.json`. Første kørsel med scannet: 6 value-bets mod 2 med den gamle regel.
 - Bet365 skal betale mindst 3 % over Pinnacles fair pris (Bet365-odds × Pinnacles sandsynlighed uden margin − 1 ≥ +3 %). Det tal vises som EV.
 - Pinnacles sandsynlighed ≥ 50 %.
 - EV skal stadig være ≥ 0, når sandsynligheden sænkes 1 point.

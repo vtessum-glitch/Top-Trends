@@ -549,7 +549,7 @@ function analyzeMatch(it,S,base){
     sc*=Math.max(.4,1-.12*against.length);
     if(valid.length<3)sc*=.7;
     const score=Math.max(1,Math.min(100,Math.round(sc)));
-    const elig=score>=60&&p>=.6&&support>=3&&z>=.2;
+    const gv=GOOD&&GOOD.bets&&GOOD.bets[`${fx.id}|${mk.id}`],elig=(score>=60&&p>=.6&&support>=3&&z>=.2)||!!(gv&&gv.cats&&gv.cats.includes('value')); // value-bets fra Pinnacle-scannet (deep.py) vises også uden streak-krav
     out.push({id:mk.id,grp:mk.grp,label:mk.L(fx),p,base:b,score,elig,support,valid:valid.length,against,comps,N});
   }
   out.sort((a,b)=>b.score-a.score||b.p-a.p);
@@ -1539,7 +1539,7 @@ const okVal=(fx,r)=>{const o=oddFor(fx,r),af=state&&state.dsrc==='af';
 const evC=ev=>ev==null?'':ev>=.03?'g':ev>=0?'y':'r',sgn=v=>(v>=0?'+':'')+Math.round(v*100)+' %';
 const CATN2={value:'Value bet',hp:'High probability'};
 function catBadge(g,ev){if(g&&g.cats&&g.cats.length)return g.cats.map(c=>`<span class="vb ${c==='value'?'cv':'ch'}">${CATN2[c]}</span>`).join('');return vbadge(ev)}
-function dataLine(g){return g&&g.str?`<div class="dl"><span class="${g.str==='Stærk'?'g':g.str==='God'?'y':'r'}">Data: <b>${esc(g.str)}</b></span><span>${g.n} kampe</span><span>usikkerhed ±${Math.round((g.unc||0)*100)} pt</span>${g.cats&&g.cats.length>1?'<span class="both">Begge kategorier</span>':''}</div>`:''}
+function dataLine(g){return g&&g.str?`<div class="dl"><span class="${g.str==='Stærk'||g.str==='Pinnacle'?'g':g.str==='God'?'y':'r'}">${g.str==='Pinnacle'?'Grundlag':'Data'}: <b>${esc(g.str)}</b></span>${g.n!=null?`<span>${g.n} kampe</span>`:''}<span>usikkerhed ±${Math.round((g.unc||0)*100)} pt</span>${g.cats&&g.cats.length>1?'<span class="both">Begge kategorier</span>':''}</div>`:''}
 function kpiFor(kind,o){if(kind!=='hp'&&kind!=='value')return kpiRow(o);const ev=o.ev,t=[];
   const evT=`<div class="kpi ${evC(ev)}${kind==='value'?' big':''}"><small>${kind==='value'?'Værdi (EV)':'EV'}</small><b>${ev!=null?sgn(ev):'–'}</b></div>`;
   const pT=`<div class="kpi${kind==='hp'?' big':''}"><small>Chance</small><b>${pct(o.p)}</b>${pdots(o.p)}</div>`;

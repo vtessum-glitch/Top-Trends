@@ -298,6 +298,32 @@ for x in c.get("wide") or c["loose"]:
                 "best": best, "ev_best": ev_best and round(ev_best, 3), "sharp": sharp and round(sharp, 3), "p_mod": round(p_mod, 3), "p_site_cal": round(p_site_c, 3), "o0": m0, "nbook": od.get("n"),
                 "q": round(q, 1)})
 
+# Value-scan: alle kommende kampe med Pinnacle-linje, også spil som ikke er blandt sidens kandidater.
+# Value bygger kun på Pinnacle (se qual_val), så det kræver ikke vores egne kampdata.
+if DAY == "all":
+    seen = {(z["fid"], z["mk"]) for z in out}
+    for fid_s, od in odds.items():
+        fx = fx_by.get(int(fid_s)) if fid_s.isdigit() else None
+        if not fx or not fx.get("d") or fx["d"] < NOW:
+            continue
+        pin, b365 = od.get("pin") or {}, od.get("m") or {}
+        for mk, o in b365.items():
+            if mk == "wx" or not isinstance(o, (int, float)) or o <= 1 or (fx["id"], mk) in seen:
+                continue
+            p_mkt = novig(mk, pin)
+            if p_mkt is None:
+                continue
+            sharp = o * p_mkt - 1
+            if sharp < 0.03 or p_mkt < 0.50:  # kan alligevel ikke blive value
+                continue
+            best = (od.get("best") or {}).get(mk)
+            out.append({"fid": fx["id"], "d": fx["d"], "lg": fx.get("lg"), "m": f"{fx.get('hn')} – {fx.get('an')}", "mk": mk,
+                        "lab": mk, "o": o, "p": p_mkt, "h": fx.get("h"), "a": fx.get("a"), "hn": fx.get("hn"), "an": fx.get("an"),
+                        "scan": True, "nobet": ["odds under 1,20"] if o < 1.20 else [], "stake": 0.0, "cat": None,
+                        "n_data": None, "unc": 0.02, "strength": "Pinnacle", "p_mkt": round(p_mkt, 3), "mkt_src": "Pinnacle",
+                        "p_book": round(1 / o, 3), "p_est": round(p_mkt, 3), "spread": 0.0, "ev": round(sharp, 3), "best": best,
+                        "sharp": round(sharp, 3), "q": 0})
+
 out.sort(key=lambda z: -z["q"])
 if DAY == "all":
     # To adskilte strategier (docs/strategier.md):
@@ -322,6 +348,8 @@ if DAY == "all":
             return None
         return min(ev, 0.15) * 100 + p * 25
     def qual_hp(z):
+        if z.get("scan"):
+            return None
         hard = [n for n in z["nobet"] if n not in ("EV under +3 %", "Bet365 betaler under Pinnacles fair pris")]
         if hard or not z["o"] or z["o"] < 1.20 or z["p_est"] < HP_P or z["p_est"] - z["unc"] < HP_LOW or z["strength"] == "Svag" or z["spread"] > 0.15:
             return None
