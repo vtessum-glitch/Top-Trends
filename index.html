@@ -73,8 +73,7 @@ body[data-dsrc=af] [data-src=fd] .afOnly.lgBlock{display:block}body[data-dsrc=af
       <p class="hint">Gratis konto giver 100 kald pr. dag. Nøglen gemmes kun i din egen browser.</p></div>
     <div><label class="f" for="days">Periode</label><select class="inp" id="days"><option value="1">I dag</option><option value="2">I dag og i morgen</option><option value="3">De næste 3 dage</option></select>
       <label class="f" for="max" style="margin-top:12px">Maks. kampe at analysere</label><select class="inp" id="max"><option>6</option><option>10</option><option>12</option><option>16</option><option>20</option><option>30</option><option>45</option><option value="200">Alle</option></select>
-      <label class="f" for="minP" style="margin-top:12px">Spil der vises – min. sandsynlighed og Bet365-odds</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select class="inp" id="minP" aria-label="Minimum sandsynlighed"><option value="0.6">Over 60 %</option><option value="0.65">Over 65 %</option><option value="0.7">Over 70 %</option><option value="0.75">Over 75 %</option><option value="0.8">Over 80 %</option></select><select class="inp" id="minO" aria-label="Minimum odds"><option value="1.1">Odds 1,10+</option><option value="1.2">Odds 1,20+</option><option value="1.3">Odds 1,30+</option><option value="1.4">Odds 1,40+</option><option value="1.5">Odds 1,50+</option></select></div>
-      <label class="f" for="qual" style="margin-top:12px">Kvalitetskrav</label><select class="inp" id="qual"><option value="elite">Kun de bedste (score 70+, 4+ kilder, ingen imod, positiv værdi)</option><option value="normal">Normal (score 60+, værdi over −5 %)</option></select>
+      <label class="f" for="mode" style="margin-top:12px">Krav til spillene</label><select class="inp" id="mode"><option value="strict">Skrappest – færrest, men stærkeste spil</option><option value="std">Standard – 70 %+ og odds 1,20+</option><option value="loose">Flere kampe – lidt svagere spil</option></select>
       <label class="f" for="prio" style="margin-top:12px">Prioritér når der er flere kampe end maks.</label><select class="inp" id="prio"><option value="rank">Højest rangerede ligaer først</option><option value="time">Tidligste kampe først</option></select></div>
     <div class="afOnly"><label class="f" for="plan">Abonnement</label><select class="inp" id="plan"><option value="free">Gratis (10 kald/min – langsom)</option><option value="paid">Betalt (hurtig)</option></select>
       <p class="hint" id="cost">Ca. 4 kald pr. kamp. Allerede hentede holddata genbruges i 12 timer.</p></div>
@@ -97,7 +96,7 @@ nav.tabs a{padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:
 nav.tabs a:hover{background:var(--chip)}
 @media(max-width:900px){nav.tabs{position:static}}
 </style>
-<nav class="tabs scroll"><div class="in"><a href="#top10">Pr. dag</a><a href="#spillere">Spillere</a><a href="#kombi">Kombi</a><a href="#finder">Kampfinder</a><a href="#board">Trend-board</a><a href="#alle">Alle kampe</a><a href="#metode">Metode</a></div></nav>
+<nav class="tabs scroll"><div class="in"><a href="#top10">Pr. dag</a><a href="#spillere">Spillere</a><a href="#historik">Historik</a><a href="#kombi">Kombi</a><a href="#finder">Kampfinder</a><a href="#board">Trend-board</a><a href="#alle">Alle kampe</a><a href="#metode">Metode</a></div></nav>
 
 <style>
 .sec h2{margin-bottom:6px}.lead{color:var(--mute);margin:0 0 18px;max-width:70ch}
@@ -139,7 +138,8 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 </style>
 <section class="band sec" id="top10"><div class="wrap">
   <h2>Bedste spil pr. dag</h2>
-  <p class="lead">Vælg en dag. Det stærkeste spil står øverst. Kun spil med <span id="ruleTxt">over 70 % sandsynlighed og Bet365-odds på mindst 1,20</span>, som også klarer de statistiske krav – derfor kan der være færre end 10.</p>
+  <p class="lead">Vælg kravniveau og dag. Det stærkeste spil står øverst. Kun spil med <span id="ruleTxt">over 70 % sandsynlighed og Bet365-odds på mindst 1,20</span>, som også klarer de statistiske krav – derfor kan der være færre end 10.</p>
+  <div class="filters scroll" role="group" aria-label="Krav til spillene" style="margin-bottom:12px"><button class="fb" type="button" data-mode="strict">Skrappest</button><button class="fb" type="button" data-mode="std">Standard</button><button class="fb" type="button" data-mode="loose">Flere kampe (svagere)</button></div>
   <div class="days scroll" id="dTabs" role="tablist" aria-label="Vælg dag"></div>
   <div class="cards" id="cTop"><div class="empty">Henter kampdata …</div></div>
 </div></section>
@@ -193,6 +193,14 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <div class="filters scroll" id="pflt" role="group" aria-label="Spiltype" style="margin-bottom:8px"></div>
   <label class="tog"><input type="checkbox" id="pOnly" checked>Kun spil der opfylder dine krav</label>
   <div class="cards" id="cPl"></div>
+</div></section>
+
+<style>.hh{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:24px;margin:26px 0 10px}</style>
+<section class="band sec" id="historik"><div class="wrap">
+  <h2>Historik</h2>
+  <p class="lead">Alle spil, siden har anbefalet under «Bedste spil pr. dag» og «Spillerspil», bliver gemt automatisk. Dagen efter tjekkes de mod det faktiske resultat, så du kan se, hvor ofte de går hjem, og om sandsynlighederne holder.</p>
+  <div class="filters scroll" id="hflt" role="group" aria-label="Kravniveau" style="margin-bottom:14px"></div>
+  <div id="cHist"></div>
 </div></section>
 
 <section class="band sec" id="kombi"><div class="wrap">
@@ -258,8 +266,9 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <p><b>Med API-Football (aktiv når nøglen ligger på GitHub).</b> Holdenes seneste 15 kampe i alle turneringer – også pokal og Europa – med hjørnespark, kort, skud, xG og første målscorer. Tabeller med hjemme/ude-mål til målmodellen, skader og karantæner, startopstillinger op til 90 min før kampstart samt Bet365-odds. Værdi = modellens sandsynlighed × odds − 1; positiv værdi betyder, at oddsen er højere end statistikken tilsiger. Spil med mere end 5 % negativ værdi anbefales ikke, selv om statistikken er stærk – bookmakeren har så ofte information, som tallene ikke fanger.</p>
   <p><b>Målmodel.</b> Ud over trends regner siden en Poisson-model for hver ligakamp: hvor mange mål holdene scorer og lukker ind hjemme og ude i forhold til ligaens snit. Det giver forventede mål og en sandsynlighed for over/under, BTTS og 1X/X2, som indgår som sjette kilde med 22 % vægt. Basisraten regnes nu pr. liga, ikke på tværs af alle ligaer.</p>
   <p><b>Markederne.</b> Mål-, hjørne- og kortspil gælder altid kampen i alt – begge hold lægges sammen – i ordinær spilletid inkl. tillægstid. «Under 8,5 hjørnespark i kampen» betyder højst 8 hjørnespark i alt. Bet365-odds hentes kun fra de samlede markeder (ikke holdenes egne hjørnespark eller kort), så tal og odds passer sammen. Hvert kort viser kampenes snit for begge hold, og når data findes også holdenes egne tal.</p>
+  <p><b>Kravniveauer.</b> «Skrappest»: 75 %+, score 75+, 4+ støttende kilder, ingen imod, mindst +3 % værdi, 3+ indbyrdes opgør på 3 år og statistik for 9 af 10 kampe. «Standard»: 70 %+, score 70+, 4+ kilder, ingen imod, positiv værdi, 2+ indbyrdes opgør og 8 af 10 kampe. «Flere kampe»: 60 %+, score 60+, 3+ kilder, højst én imod, højst 5 % negativ værdi, ingen krav om indbyrdes opgør og 6 af 10 kampe. Alle kræver Bet365-odds på mindst 1,20.</p>
   <p><b>Kun komplette kampe.</b> En kamp bruges kun, hvis begge hold har mindst 10 kampe og 4 hjemme-/udekampe i datasættet, der er mindst 2 indbyrdes opgør inden for de seneste 3 år (ældre opgør bruges slet ikke), kampstatistik for mindst 8 af de seneste 10 kampe, skadelisten er hentet, Bet365 har odds, og tabellen giver en målmodel. Kortspil kræver desuden en kendt dommer med mindst 5 kampe. Kampe der mangler noget, står under «Alle kampe» med årsagen. Med «Kun de bedste» skal spillet også have score 70+, mindst 4 støttende kilder, ingen kilder imod og positiv værdi.</p>
-  <p><b>Spillerspil.</b> For spillere der har startet mindst 3 af holdets seneste 5 kampe og ikke er skadet (og står i startopstillingen, når den kendes): forventet antal mål, skud på mål, skud og kort = halvt sæsonens og halvt de seneste kampes tal pr. 90 min × forventede minutter, justeret for modstanderens forsvar (0,7–1,4). Sandsynligheden regnes med Poisson. Med «Kun de bedste» kræves også positiv værdi og mindst 3 træf i de seneste 5 kampe. Spillerodds matches på navn og kan i sjældne tilfælde mangle.</p>
+  <p><b>Spillerspil.</b> For spillere der har startet mindst 3 af holdets seneste 5 kampe og ikke er skadet (og står i startopstillingen, når den kendes): forventet antal mål, skud på mål, skud og kort = halvt sæsonens og halvt de seneste kampes tal pr. 90 min × forventede minutter, justeret for modstanderens forsvar (0,7–1,4). Sandsynligheden regnes med Poisson. Spillernes tal trækkes mod et typisk niveau for deres position (svarende til 10 kampe), så få gode kampe ikke giver urealistiske tal. Afviger modellen mere end 25 procentpoint fra bookmakerens sandsynlighed, bruges spillet ikke – så er det oftest modellen, der tager fejl. Spillerodds matches på navn og kan i sjældne tilfælde mangle.</p>
   <p><b>Inspireret af FootyMetrics.</b> Holdenes egne hjørnespark som spil, dommerens kort og frispark pr. kamp, formvurdering 0–5 (sejre, over 2,5 mål og BTTS i de seneste 10 kampe × 5) og kampfinderen er bygget på dine egne API-Football-data – der hentes intet fra FootyMetrics. Dommerens tal kommer fra de kampe i datasættet, han har dømt, og indgår med 15 % vægt i kortspil, når han har mindst 5 kampe.</p>
   <p><b>Kombi-bygger.</b> De færdige kombier bruger kun spil, der klarer alle krav, og højst ét spil pr. kamp. Samlet sandsynlighed = benenes sandsynligheder ganget sammen; samlet odds = Bet365-odds ganget sammen (fair odds hvor Bet365 mangler). Værdien vises kun, når alle ben har rigtige odds.</p>
   <p><b>Fair odds og form.</b> Fair odds er 1 delt med modellens sandsynlighed. Er bookmakerens odds lavere, betaler spillet for lidt i forhold til statistikken. Formkurven viser de seneste 5 kampe: V = vundet, U = uafgjort, T = tabt. Inspireret af hvad sider som Forebet og FootyStats viser.</p>
@@ -485,7 +494,11 @@ const FDC=[['PL','England: Premier League'],['PD','Spanien: La Liga'],['SA','Ita
 if(!cfg.fdComps)cfg.fdComps=FDC.map(c=>c[0]);
 if(!cfg.src)cfg.src='fd';
 if(cfg.v<3){cfg.v=3;cfg.days=3;cfg.max=45;LS.set('fa_cfg',cfg)}
-if(cfg.minP==null)cfg.minP=.7;if(cfg.minO==null)cfg.minO=1.2;
+if(!cfg.mode)cfg.mode=cfg.q==='normal'?'loose':'std';
+const MODES={strict:{n:'Skrappest',p:.75,o:1.2,h2h:3,st:9,g:10,sc:75,sup:4,ag:0,ev:.03,hits:4},
+  std:{n:'Standard',p:.7,o:1.2,h2h:2,st:8,g:10,sc:70,sup:4,ag:0,ev:0,hits:3},
+  loose:{n:'Flere kampe',p:.6,o:1.2,h2h:0,st:6,g:8,sc:60,sup:3,ag:1,ev:-.05,hits:2}};
+const M=()=>MODES[cfg.mode]||MODES.std;
 const FDRANK=new Map(FDC.map(([c],i)=>[c,i]));
 const BASE='https://v3.football.api-sports.io/';
 const FIN=['FT','AET','PEN'];
@@ -498,10 +511,9 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 let lastCall=0,used=0,busy=false;
 
 // settings UI
-$('#qual').value=cfg.q||'elite';$('#qual').addEventListener('change',()=>{cfg.q=$('#qual').value;LS.set('fa_cfg',cfg);if(state)render()});
-$('#minP').value=String(cfg.minP);$('#minO').value=String(cfg.minO);
-$('#minP').addEventListener('change',()=>{cfg.minP=+$('#minP').value;LS.set('fa_cfg',cfg);if(state)render()});
-$('#minO').addEventListener('change',()=>{cfg.minO=+$('#minO').value;LS.set('fa_cfg',cfg);if(state)render()});
+const setMode=m=>{cfg.mode=m;LS.set('fa_cfg',cfg);$('#mode').value=m;if(state)render()};
+$('#mode').value=cfg.mode;$('#mode').addEventListener('change',()=>setMode($('#mode').value));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mode]');if(b)setMode(b.dataset.mode)});
 $('#key').value=cfg.key;$('#fdkey').value=cfg.fdKey||'';$('#src').value=cfg.src;$('#setup').dataset.src=cfg.src;
 $('#fdlgs').innerHTML=FDC.map(([c,n])=>`<label><input type="checkbox" value="${c}" ${cfg.fdComps.includes(c)?'checked':''}>${esc(n)}</label>`).join('');
 $('#fdlgs').addEventListener('change',()=>save());
@@ -872,10 +884,10 @@ const PK=[['g','Målscorer','scorer mindst ét mål'],['sot','1+ skud på mål',
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function pOdds(fx,kind,name){const P=fx.odds&&fx.odds.p;if(!P)return null;const nm=norm(name).replace(/\./g,''),parts=nm.split(' ').filter(Boolean),last=parts[parts.length-1],fi=parts.length>1?parts[0][0]:null;
   for(const [bn,vals] of Object.entries(P)){const b=bn.toLowerCase();
-    const ok=kind==='g'?/(anytime|to score|goal ?scorer)/.test(b)&&!/first|last|2 or more|hat|header|outside/.test(b):kind==='sot'?/shots on target/.test(b):kind==='sh'?/shot/.test(b)&&!/on target/.test(b):/booked|card/.test(b);
+    const ok=kind==='g'?/anytime goal ?scorer/.test(b):kind==='sot'?/player shots on target/.test(b):kind==='sh'?/player shots$/.test(b):/booked|player.*card/.test(b);
     if(!ok)continue;
     for(const [lab,o] of Object.entries(vals)){const l=norm(lab);if(!l.includes(last))continue;if(fi&&!l.split(/[\s.-]+/).some(w=>w[0]===fi))continue;
-      if((kind==='sot')&&/\d/.test(l)&&!/0[.,]5|\b1\+/.test(l))continue;if(kind==='sh'&&/\d/.test(l)&&!/1[.,]5|\b2\+/.test(l))continue;if(/under|no\b/.test(l))continue;
+      if(kind==='sot'&&!/(-\s*1|over 0[.,]5|1\+)\s*$/.test(l))continue;if(kind==='sh'&&!/(-\s*2|over 1[.,]5|2\+)\s*$/.test(l))continue;if(/under|no goal/.test(l))continue;
       return {o,b:bn}}}
   return null}
 function buildPlayers(){
@@ -893,12 +905,13 @@ function buildPlayers(){
         const starts=l5.filter(x=>x&&!x.sub&&x.min>=45);if(starts.length<3)continue;
         const expMin=Math.min(90,starts.reduce((s,x)=>s+x.min,0)/starts.length);
         const played=rec.filter(Boolean),rmin=played.reduce((s,x)=>s+x.min,0);
-        const per=(sv,rv)=>{const s90=sv/pl.min*90;if(rmin<270)return s90;return .5*s90+.5*(played.reduce((s,x)=>s+rv(x),0)/rmin*90)};
-        const lam={g:per(pl.g,x=>x.g)*expMin/90*defF,sot:per(pl.sot,x=>x.sot)*expMin/90*defF,sh:per(pl.sh,x=>x.sh)*expMin/90*defF,card:per(pl.yc+pl.rc,x=>x.c)*expMin/90};
+        const pos=/attack|forward/i.test(pl.pos||'')?'F':/mid/i.test(pl.pos||'')?'M':'D',PRI={g:{F:.35,M:.12,D:.05},sot:{F:1,M:.5,D:.2},sh:{F:2.4,M:1.4,D:.6},card:{F:.15,M:.2,D:.2}};
+        const per=(sv,rv,kk)=>{const pr=PRI[kk][pos],s90=(sv+pr*10)/(pl.min+900)*90;if(rmin<270)return s90;return .5*s90+.5*((played.reduce((s,x)=>s+rv(x),0)+pr*3)/(rmin+270)*90)};
+        const lam={g:per(pl.g,x=>x.g,'g')*expMin/90*defF,sot:per(pl.sot,x=>x.sot,'sot')*expMin/90*defF,sh:per(pl.sh,x=>x.sh,'sh')*expMin/90*defF,card:per(pl.yc+pl.rc,x=>x.c,'card')*expMin/90};
         const hitF={g:x=>x.g>=1,sot:x=>x.sot>=1,sh:x=>x.sh>=2,card:x=>x.c>=1},pl5=played.slice(0,5);
         for(const [k,lab,desc] of PK){const L=lam[k];if(!(L>0))continue;const p=k==='sh'?1-Math.exp(-L)*(1+L):1-Math.exp(-L);
           const hits=pl5.filter(hitF[k]).length,od=pOdds(fx,k,pl.n),o=od?od.o:null,ev=o?p*o-1:null;
-          const pass=!!o&&o>=(cfg.minO||1.2)&&p>=(cfg.minP||.7)&&(cfg.q==='normal'?ev>=-.05:(ev>=0&&hits>=3));
+          const mm=M(),pass=!!o&&o>=mm.o&&p>=mm.p&&ev>=mm.ev&&hits>=mm.hits&&p-1/o<=.25;
           const r={id:'P'+pl.id+k,label:`${pl.n} – ${lab}`,p,o,grp:'pl'};
           PLAY.push({fx,T,tn,pl,k,lab,desc,p,hits,n:pl5.length,expMin,rate:{g:pl.g,sot:pl.sot,sh:pl.sh,card:pl.yc+pl.rc}[k]/pl.min*90,o,ev,b:od&&od.b,pass,defF,r})}}}}
   PLAY.sort((x,y)=>(y.pass-x.pass)||y.p-x.p);
@@ -913,10 +926,44 @@ function drawPlayers(){
     <div class="nums"><span>Sandsynlighed <b>${pct(x.p)}</b></span><span>Seneste 5 kampe <b>${x.hits}/${x.n}</b></span><span>Sæson <b>${dk(x.rate.toFixed(2))}</b> pr. 90 min</span><span>Forventet <b>${Math.round(x.expMin)} min</b></span>${x.k!=='card'&&x.defF!==1?`<span>Modstanderens forsvar <b>${x.defF>1?'svagt':'stærkt'} (×${dk(x.defF.toFixed(2))})</b></span>`:''}</div>
     <div class="nums" style="margin-top:6px"><span class="fair">Fair odds <b>${fairOdds(x.p)}</b></span>${x.o?`<span class="fair">Odds <b>${dk(x.o.toFixed(2))}</b> <span style="color:${evc};font-weight:600">${ev>=0?'+':''}${Math.round(ev*100)} % værdi</span></span>`:'<span class="fair">Ingen Bet365-odds</span>'}</div>
     ${x.pass?`<div class="row" style="margin-top:10px">${addBtn(x.fx,x.r)}</div>`:''}</article>`}).join('')
-    :emptyMsg(PD?($('#pOnly').checked?'Ingen spillerspil opfylder dine krav lige nu (over '+Math.round((cfg.minP||.7)*100)+' % og Bet365-odds på mindst '+dk((cfg.minO||1.2).toFixed(2))+'). Slå filteret fra for at se de stærkeste spillere.':'Ingen spillerdata endnu – de hentes for kampe inden for 48 timer.'):'Spillerspil kræver API-Football-data.');
+    :emptyMsg(PD?($('#pOnly').checked?'Ingen spillerspil opfylder dine krav lige nu (kravniveau «'+M().n+'»). Slå filteret fra for at se de stærkeste spillere.':'Ingen spillerdata endnu – de hentes for kampe inden for 48 timer.'):'Spillerspil kræver API-Football-data.');
 }
 $('#pOnly').addEventListener('change',drawPlayers);
 $('#pflt').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;pKind=b.dataset.pk;drawPlayers()});
+// ---------- hook til automatisk log (bruges af GitHub) ----------
+window.__TT={
+  async scanAll(){cfg.max=500;cfg.days=3;cfg.cups=true;cfg.leagues=LEAGUES.map(l=>l[0]);await scanGH()},
+  picks(mode){const save=cfg.mode;cfg.mode=mode;
+    try{for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers();const out=[];
+      for(const a of ALL){const fx=a.it.fx,r=a.res.find(r=>r.elig&&okVal(fx,r));if(r)out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(4),o:oddFor(fx,r),sc:r.score,t:'team'})}
+      for(const x of PLAY)if(x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(4),o:x.o,t:'player'});
+      return out}
+    finally{cfg.mode=save;for(const a of ALL)a.it.fx.miss=dataCheck(a.it,SS);buildPlayers()}}};
+// ---------- historik ----------
+const RAW_H='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/history.json';
+let HIST=null,hMode='std';
+async function loadHist(){HIST=(await getJSON(RAW_H))||(await getJSON('history.json'));drawHist()}
+function drawHist(){
+  const el=$('#cHist');if(!el)return;
+  $('#hflt').innerHTML=[['strict','Skrappest'],['std','Standard']].map(([k,l])=>`<button class="fb" type="button" data-hm="${k}" aria-pressed="${hMode===k}">${l}</button>`).join('');
+  if(!HIST||!HIST.entries){el.innerHTML=emptyMsg('Historikken starter nu. Anbefalede spil gemmes ved hver opdatering og afgøres automatisk efter kampene.');return}
+  const E=Object.values(HIST.entries).filter(e=>e.mode===hMode&&!e.withdrawn);
+  const done=E.filter(e=>e.status==='won'||e.status==='lost'),won=done.filter(e=>e.status==='won');
+  const wo=done.filter(e=>e.o),roi=wo.length?wo.reduce((s,e)=>s+(e.status==='won'?e.o-1:-1),0)/wo.length:null;
+  const avgP=done.length?done.reduce((s,e)=>s+e.p,0)/done.length:null,hit=done.length?won.length/done.length:null;
+  const buckets=[[.6,.7],[.7,.75],[.75,.8],[.8,.85],[.85,1.01]].map(([a,b])=>{const l=done.filter(e=>e.p>=a&&e.p<b);return {a,b,n:l.length,h:l.filter(e=>e.status==='won').length,ap:l.length?l.reduce((s,e)=>s+e.p,0)/l.length:0}}).filter(x=>x.n);
+  const open=E.filter(e=>e.status==='open').sort((a,b)=>Date.parse(a.d)-Date.parse(b.d)),rec=done.concat(E.filter(e=>e.status==='void')).sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).slice(0,60);
+  const row=e=>`<li><span><b>${esc(e.lab)}</b><br><span class="s">${esc(e.m)} · ${esc(fmtT(e.d))} · ${pct(e.p)}${e.o?' · odds '+dk(e.o.toFixed(2)):''}</span></span><span class="o" style="color:${e.status==='won'?'var(--pos)':e.status==='lost'?'var(--neg)':'var(--mute)'}">${e.status==='won'?'✓ Vundet':e.status==='lost'?'✗ Tabt':e.status==='void'?'Annulleret':'Afventer'}</span></li>`;
+  el.innerHTML=`<div class="combos">
+    <article class="combo"><h3>Træfprocent</h3><div class="sum"><span>Afgjort <b>${done.length}</b></span><span>Vundet <b style="color:var(--pos)">${won.length}</b></span><span>Træf <b>${hit!=null?pct(hit):'–'}</b></span></div><p class="warn" style="margin:0">Sammenlign med den gennemsnitlige sandsynlighed, siden gav: <b style="color:var(--acc2)">${avgP!=null?pct(avgP):'–'}</b>. Ligger træfprocenten tæt på, er sandsynlighederne retvisende.</p></article>
+    <article class="combo"><h3>Afkast</h3><div class="sum"><span>Pr. spil (1 enhed, Bet365-odds) <b style="color:${roi==null?'var(--mute)':roi>=0?'var(--pos)':'var(--neg)'}">${roi==null?'–':(roi>=0?'+':'')+Math.round(roi*100)+' %'}</b></span></div><p class="warn" style="margin:0">Beregnet på oddsen ved sidste opdatering før kampstart. Kombier indgår ikke.</p></article>
+    <article class="combo"><h3>Sandsynlighed mod virkelighed</h3>${buckets.length?`<ul class="legs">${buckets.map(b=>`<li><span>Lovet ${Math.round(b.a*100)}–${Math.min(100,Math.round(b.b*100))} % <span class="s">(${b.n} spil, snit ${pct(b.ap)})</span></span><span class="o">${pct(b.h/b.n)}</span></li>`).join('')}</ul>`:'<p class="warn" style="margin:0">Kommer når de første spil er afgjort.</p>'}</article></div>
+    ${open.length?`<h3 class="hh">Afventer (${open.length})</h3><ul class="legs">${open.map(row).join('')}</ul>`:''}
+    <h3 class="hh">Afgjorte spil</h3>${rec.length?`<ul class="legs">${rec.map(row).join('')}</ul>`:emptyMsg('Ingen afgjorte spil endnu – de første afgøres efter dagens kampe.')}
+    <p class="warn" style="margin-top:10px">${Object.values(HIST.entries).filter(e=>e.mode===hMode&&e.withdrawn).length} spil blev anbefalet, men trukket igen før kampstart (fx pga. ændrede odds eller skader). De tæller ikke med. Sidst tjekket ${esc(fmtNow(Date.parse(HIST.updated)))}.</p>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hm]');if(b){hMode=b.dataset.hm;drawHist()}});
+loadHist();
 function card(x,i,full){
   const {fx,r}=x;
   return `<article class="pick${full&&i===0?' first':''}">${full&&i===0?'<span class="crown">Dagens stærkeste spil</span>':''}<div class="ph"><span class="rk">#${i+1}</span><div class="when"><b>kl. ${esc(fmtHM(fx.d))}${soon(fx.d)}</b><span>${esc(fx.lg)}</span></div>${ring(r.score)}</div><div class="tm">${esc(fx.hn)} – ${esc(fx.an)}</div>
@@ -1018,18 +1065,19 @@ function mavg(x,r){
 }
 function oddFor(fx,r){return fx.odds&&fx.odds.m?fx.odds.m[r.id]:null}
 function dataCheck(it,S){const fx=it.fx,miss=[],af=state&&state.dsrc==='af';
-  if(it.hh.length<10||it.ah.length<10)miss.push('færre end 10 kampe for et af holdene');
+  const mm=M();if(it.hh.length<mm.g||it.ah.length<mm.g)miss.push(`færre end ${mm.g} kampe for et af holdene`);
   const hv=it.hh.slice(0,20).filter(m=>m.h===fx.h).length,av=it.ah.slice(0,20).filter(m=>m.a===fx.a).length;if(hv<4||av<4)miss.push('for få hjemme-/udekampe');
-  const h2r=it.h2.filter(m=>Date.parse(fx.d)-Date.parse(m.d)<=3*31557600000).length;if(h2r<2)miss.push(`kun ${h2r} indbyrdes opgør de seneste 3 år (kræver 2)`);
-  if(af){const cov=hh=>hh.slice(0,10).filter(m=>S[m.id]&&S[m.id].c!=null).length;if(cov(it.hh)<8||cov(it.ah)<8)miss.push('mangler kampstatistik');
+  const h2r=it.h2.filter(m=>Date.parse(fx.d)-Date.parse(m.d)<=3*31557600000).length;if(h2r<mm.h2h)miss.push(`kun ${h2r} indbyrdes opgør de seneste 3 år (kræver ${mm.h2h})`);
+  if(af){const cov=hh=>hh.slice(0,10).filter(m=>S[m.id]&&S[m.id].c!=null).length;if(cov(it.hh)<mm.st||cov(it.ah)<mm.st)miss.push('mangler kampstatistik');
     if(!fx.inj)miss.push('skader ikke hentet endnu');if(!fx.odds)miss.push('ingen Bet365-odds');if(!it.model)miss.push('ingen tabeldata til målmodellen')}
   return miss}
 const okVal=(fx,r)=>{const o=oddFor(fx,r),af=state&&state.dsrc==='af';
   if(af){if(fx.miss&&fx.miss.length)return false;
-    if(!o||o<(cfg.minO||1.2)||r.p<(cfg.minP||.7))return false;
+    const mm=M();if(!o||o<mm.o||r.p<mm.p)return false;
     if(/^k[ou]/.test(r.id)&&!(fx.refS&&fx.refS.n>=5))return false;
     if(r.grp==='hk'){const A=r.comps.find(c=>c.key==='A'),B=r.comps.find(c=>c.key==='B');if(!A||!B||A.n<8||B.n<8)return false}
-    if(cfg.q!=='normal'&&!(r.score>=70&&!r.against.length&&r.support>=4&&r.p*o-1>=0))return false}
+    if(!(r.score>=mm.sc&&r.against.length<=mm.ag&&r.support>=mm.sup&&r.p*o-1>=mm.ev))return false;
+    if(r.p-1/o>.25)return false}
   return !o||r.p*o-1>=-.05};
 function valueTag(fx,r){const o=oddFor(fx,r);if(!o)return '';const ev=r.p*o-1,c=ev>=.03?'var(--pos)':ev<=-.03?'var(--neg)':'var(--mute)';
   return `<span class="fair" title="Odds hos ${esc(fx.odds.b||'bookmaker')}. Værdi = modellens sandsynlighed × odds − 1.">Odds <b>${dk(o.toFixed(2))}</b> <span style="color:${c};font-weight:600">${ev>=0?'+':''}${Math.round(ev*100)} % værdi</span></span>`}
@@ -1072,7 +1120,7 @@ function render(){
   const best=all.map(a=>({fx:a.it.fx,it:a.it,r:a.res.find(r=>r.elig&&okVal(a.it.fx,r))})).filter(x=>x.r);
   PICKS=new Map();for(const x of best.sort((a,b)=>Date.parse(a.fx.d)-Date.parse(b.fx.d))){const k=dayKey(x.fx.d);if(!PICKS.has(k))PICKS.set(k,[]);PICKS.get(k).push(x)}
   for(const [k,l] of PICKS)PICKS.set(k,l.sort((a,b)=>b.r.score-a.r.score).slice(0,10));
-  $('#ruleTxt').textContent=`komplette data, over ${Math.round((cfg.minP||.7)*100)} % sandsynlighed og Bet365-odds på mindst ${dk((cfg.minO||1.2).toFixed(2))}${cfg.q!=='normal'?', score 70+, mindst 4 støttende kilder, ingen kilder imod og positiv værdi':''}`;
+  {const mm=M();$('#ruleTxt').textContent=`komplette data, mindst ${Math.round(mm.p*100)} % sandsynlighed, Bet365-odds på mindst ${dk(mm.o.toFixed(2))}, score ${mm.sc}+, mindst ${mm.sup} støttende kilder${mm.ag?'':', ingen kilder imod'} og ${mm.ev>0?'mindst +'+Math.round(mm.ev*100)+' % værdi':mm.ev===0?'positiv værdi':'højst 5 % negativ værdi'}`;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===cfg.mode))}
   drawTop();drawBoard();buildPlayers();drawPlayers();drawKombi();runFinder();
   $('#bNote').innerHTML=state.statNote?emptyMsg(esc(state.statNote)):'';
   const sortedItems=state.items.slice().sort((a,b)=>Date.parse(a.fx.d)-Date.parse(b.fx.d));

@@ -9,6 +9,8 @@ on:
     paths:
       - "scripts/fetch_data.py"
       - "scripts/fetch_af.py"
+      - "scripts/history.py"
+      - "scripts/log_picks.mjs"
       - ".github/workflows/update-data.yml"
       - ".github/trigger"
 
@@ -35,11 +37,22 @@ jobs:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
         run: python3 scripts/fetch_af.py
         continue-on-error: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Gem anbefalinger til historik
+        run: npm install --no-save --silent jsdom@24 && node scripts/log_picks.mjs
+        continue-on-error: true
+      - name: Afgør historik
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+        run: python3 scripts/history.py
+        continue-on-error: true
       - name: Gem data.json
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json data_af.json 2>/dev/null || git add data.json
+          git add data.json; for f in data_af.json history.json; do [ -f "$f" ] && git add "$f"; done; true
           if git diff --cached --quiet; then echo "Ingen ændringer"; exit 0; fi
           git commit -m "Opdater kampdata"
           git pull --rebase origin main
