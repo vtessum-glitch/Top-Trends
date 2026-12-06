@@ -19,6 +19,8 @@ on:
       - "scripts/calib.py"
       - "scripts/check_health.py"
       - "scripts/cands.mjs"
+      - "scripts/selection.mjs"
+      - "engine.js"
       - ".github/workflows/update-data.yml"
       - ".github/trigger"
 
@@ -85,7 +87,7 @@ jobs:
         continue-on-error: true
       - name: Dyb analyse (good.json – kun gode bets vises på siden)
         id: deep
-        run: npm install --no-save --silent jsdom@24 && node scripts/cands.mjs . cands.json && python3 scripts/deep.py all cands.json deep_all.json
+        run: node scripts/cands.mjs . cands.json && python3 scripts/deep.py all cands.json deep_all.json
         continue-on-error: true
       - name: Gem anbefalinger til historik
         id: log_picks
