@@ -1,9 +1,9 @@
 {
  "day": "2026-12-06",
- "generated": "2026-12-06T07:45:00+01:00",
+ "generated": "2026-12-06T08:30:00+01:00",
  "author": "Claude",
- "data": "API-Football (kampdata og odds hentet 5. dec. ca. kl. 00.15: Bet365, Pinnacle m.fl., skader, hjørnespark) + good.json/deep_all.json kørt 6. dec. kl. 07.40 + nyheder fra Sports Mole, Comuniate, KickOff og Starting11",
- "note": "Kun 4 bets i dag – alle value, 0 high probability. good.json havde ingen high probability-bets for i dag, og listen fyldes ikke op. Alle fire er hjørnesparkspil fundet af value-scannet: de bygger på Pinnacles pris, ikke på vores egne modeller, og har derfor ingen modeltal. Ingen bets blev fjernet pga. nyheder.",
+ "data": "API-Football (kampdata og odds hentet 5. dec. ca. kl. 00.15: Bet365, Pinnacle m.fl., skader, hjørnespark) + good.json (value- og high probability-bets som på siden) + nyheder fra Sports Mole, Comuniate, KickOff og Starting11, Sports Mole (Genoa–Torino, Erzurumspor–Kocaelispor)",
+ "note": "6 bets i dag: 4 value og 2 high probability – præcis de bets fra good.json, der spilles i dag, ét pr. kamp. Listen fyldes ikke op. Value-bettene er hjørnesparkspil fra Pinnacle-scannet; high probability-bettene har negativ EV (du betaler for sikkerheden). Ingen bets blev fjernet pga. nyheder.",
  "picks": [
   {
    "rank": 1,
@@ -160,6 +160,86 @@
     "Trabzonspor har 5 af seneste 10 kampe med over 9,5 hjørnespark."
    ],
    "risk": "Trabzonspor mangler bl.a. Savić (karantæne), Malinovskyi og Yokuşlu, og en tidlig føring kan få dem til at sætte tempoet ned; EV er tæt på grænsen."
+  },
+  {
+   "rank": 5,
+   "fid": 1584487,
+   "d": "2026-12-06T11:30:00+01:00",
+   "lg": "Turkey: Süper Lig",
+   "m": "Erzurumspor FK – Kocaelispor",
+   "mk": "u35",
+   "lab": "Under 3,5 mål i kampen",
+   "o": 1.2,
+   "p": 0.774,
+   "est": 0.774,
+   "pb": 0.833,
+   "pm": 0.796,
+   "pms": "Pinnacle",
+   "ev": -0.072,
+   "best": [
+    1.22,
+    "Betano"
+   ],
+   "o0": null,
+   "stake": 0,
+   "conf": "Høj",
+   "cat": "hp",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Siden vurderer 77 % for højst 3 mål, og Pinnacle siger næsten det samme (80 %).",
+    "Erzurumspor har kun scoret 10 mål i 13 ligakampe – et af ligaens svageste angreb.",
+    "Kocaelispor mangler angriberen Agyei samt Haidara og Show, og Susoho har karantæne.",
+    "Frost og højde i Erzurum ventes at give en kamp med lavt tempo; Sports Mole tipper 0-1.",
+    "Datagrundlag: Stærk (24 kampe)."
+   ],
+   "risk": "Du betaler for sikkerheden: oddset 1,20 svarer til 83 %, men vi vurderer 77 %, så den forventede værdi er −7,2 % pr. spil."
+  },
+  {
+   "rank": 6,
+   "fid": 1550221,
+   "d": "2026-12-06T12:30:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "Genoa – Torino",
+   "mk": "u35",
+   "lab": "Under 3,5 mål i kampen",
+   "o": 1.22,
+   "p": 0.761,
+   "est": 0.761,
+   "pb": 0.82,
+   "pm": 0.78,
+   "pms": "Bet365 uden margin",
+   "ev": -0.072,
+   "best": [
+    1.25,
+    "Betano"
+   ],
+   "o0": null,
+   "stake": 0,
+   "conf": "Høj",
+   "cat": "hp",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Siden vurderer 76 % for højst 3 mål; markedet uden margin siger 78 %.",
+    "Torino har færrest skud pr. kamp i Serie A og har ikke scoret i deres seneste fire besøg i Genova.",
+    "Genoa har kun 13 ligamål, og Colombo (korsbånd) og Ostigard (syg) er ude.",
+    "Torino mangler Cacciamani og Ismajli; Sports Mole tipper 2-1.",
+    "Datagrundlag: God (25 kampe)."
+   ],
+   "risk": "Du betaler for sikkerheden: oddset 1,22 svarer til 82 %, men vi vurderer 76 %, så den forventede værdi er −7,2 % pr. spil."
   }
  ],
  "summary": {
@@ -168,14 +248,14 @@
    2,
    3
   ],
-  "maxp": 1,
+  "maxp": 5,
   "maxev": 1,
-  "ou": null,
+  "ou": 5,
   "ah": null,
   "btts": null,
   "value": 1,
   "learn": "Alle fire bets er hjørnespark, hvor value-reglen kun læner sig op ad Pinnacle. Backtesten af den nye value-regel har kun 20 bets, så vi ved endnu ikke, om fordelen er reel – følg CLV (lukkeodds) på disse spil.",
-  "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris (uden margin), og Pinnacles sandsynlighed ≥ 50 %. EV = Pinnacles sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units. Statistik, ikke sikre gevinster."
+  "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units (0 ved negativ EV). Statistik, ikke sikre gevinster."
  },
  "rejected": []
 }
