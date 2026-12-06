@@ -85,6 +85,12 @@ def settle(mk, fx, pstats):
               "w1": hg > ag, "w2": ag > hg, "1x": hg >= ag, "x2": ag >= hg}
     if mk in simple:
         return simple[mk]
+    m = re.match(r"^(o|u)(\d+\.\d+)$", mk)  # mållinjer fx u4.0 (hel linje ramt præcist = push)
+    if m:
+        line = float(m.group(2))
+        if tot == line:
+            return None
+        return tot > line if m.group(1) == "o" else tot < line
     if mk in ("hf", "af"):
         f = first_scorer(fx)
         if f == "og":
