@@ -1,31 +1,71 @@
 {
- "day": "2026-12-06",
- "generated": "2026-12-06T08:30:00+01:00",
+ "day": "2026-12-07",
+ "generated": "2026-12-07T07:41:59+01:00",
  "author": "Claude",
- "data": "API-Football (kampdata og odds hentet 5. dec. ca. kl. 00.15: Bet365, Pinnacle m.fl., skader, hjørnespark) + good.json (value- og high probability-bets som på siden) + nyheder fra Sports Mole, Comuniate, KickOff og Starting11, Sports Mole (Genoa–Torino, Erzurumspor–Kocaelispor)",
- "note": "6 bets i dag: 4 value og 2 high probability – præcis de bets fra good.json, der spilles i dag, ét pr. kamp. Listen fyldes ikke op. Value-bettene er hjørnesparkspil fra Pinnacle-scannet; high probability-bettene har negativ EV (du betaler for sikkerheden). Ingen bets blev fjernet pga. nyheder.",
+ "data": "API-Football (kampdata og odds hentet 6. dec. ca. kl. 21.37: Bet365, Pinnacle m.fl., skader, hjørnespark) + good.json (value- og high probability-bets som på siden) + nyheder fra Starting11 og Sports Mole",
+ "note": "2 bets i dag: 2 value og 0 high probability – præcis de bets fra good.json, der spilles i dag, ét pr. kamp. Listen fyldes ikke op. Begge er hjørnesparkspil fra Pinnacle-scannet. Ingen bets blev fjernet pga. nyheder.",
  "picks": [
   {
    "rank": 1,
-   "fid": 1549074,
-   "d": "2026-12-06T14:00:00+01:00",
-   "lg": "Denmark: Superliga",
-   "m": "FC Nordsjaelland – Lyngby",
-   "mk": "co8.5",
-   "lab": "Over 8,5 hjørnespark i kampen",
-   "o": 1.73,
-   "p": 0.626,
-   "est": 0.626,
-   "pb": 0.578,
-   "pm": 0.626,
+   "fid": 1548573,
+   "d": "2026-12-07T18:00:00+01:00",
+   "lg": "Croatia: HNL",
+   "m": "HNK Rijeka – NK Lokomotiva Zagreb",
+   "mk": "hco6.5",
+   "lab": "HNK Rijeka over 6,5 egne hjørnespark",
+   "o": 2.0,
+   "p": 0.54,
+   "est": 0.54,
+   "pb": 0.5,
+   "pm": 0.54,
    "pms": "Pinnacle",
-   "ev": 0.083,
+   "ev": 0.081,
    "best": [
-    1.73,
+    2.0,
     "Bet365"
    ],
    "o0": null,
-   "stake": 1.25,
+   "stake": 0.75,
+   "conf": "Middel",
+   "cat": "value",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Bet365 giver 2,00, mens Pinnacle prissætter spillet til ca. 54 % – det svarer til fair odds omkring 1,85.",
+    "Forventet værdi mod Pinnacle: +8,1 %, dagens største.",
+    "Rijeka er stor favorit hjemme (Bet365 1,38 på sejr) og har vundet 27 af 44 indbyrdes opgør – kampen ventes spillet på Lokomotivas halvdel.",
+    "Rijeka har haft over 6,5 egne hjørnespark i 4 af sine seneste 8 ligakampe (12 mod Varaždin, 7 mod Gorica hjemme).",
+    "Ingen skader eller karantæner er meldt for kampen."
+   ],
+   "risk": "Rijeka spillede mod Dinamo Zagreb onsdag, så der kan komme rotation, og et tidligt mål kan få dem til at sænke tempoet og give færre hjørnespark."
+  },
+  {
+   "rank": 2,
+   "fid": 1584490,
+   "d": "2026-12-07T18:00:00+01:00",
+   "lg": "Turkey: Süper Lig",
+   "m": "Kasımpaşa – Göztepe",
+   "mk": "co9.5",
+   "lab": "Over 9,5 hjørnespark i kampen",
+   "o": 2.1,
+   "p": 0.503,
+   "est": 0.503,
+   "pb": 0.476,
+   "pm": 0.503,
+   "pms": "Pinnacle",
+   "ev": 0.056,
+   "best": [
+    2.1,
+    "Bet365"
+   ],
+   "o0": null,
+   "stake": 0.5,
    "conf": "Lav",
    "cat": "value",
    "mod": {
@@ -37,224 +77,26 @@
    "xg": null,
    "l510": [],
    "why": [
-    "Bet365 giver 1,73, mens Pinnacle (det skarpeste marked) prissætter spillet til ca. 63 % – det svarer til fair odds omkring 1,60.",
-    "Forventet værdi mod Pinnacle: +8,3 %, dagens største.",
-    "Nordsjælland er nr. 4 og stærk hjemme (5 sejre i 7), Lyngby nr. 11 og har tabt fire udekampe i træk – kampen ventes at foregå meget på Lyngbys halvdel.",
-    "Lyngby mangler målmand Snorre og forsvarsspiller Garananga; Nordsjælland mangler S. Alio."
+    "Bet365 giver 2,10; Pinnacle siger ca. 50 % (fair odds ca. 1,99).",
+    "Forventet værdi mod Pinnacle: +5,6 %.",
+    "Göztepes ligakampe har haft over 9,5 hjørnespark i 6 af de seneste 9 (bl.a. 13, 14 og 15).",
+    "Jævn kamp (2,55 – 3,30 – 2,55), hvor begge hold skal frem, og begge mangler forsvarsspillere (Kasımpaşa: Çorekçi, Frimpong; Göztepe: Bayır)."
    ],
-   "risk": "Prisforskellen mellem Pinnacle (1,50) og Bet365 (1,73) er usædvanlig stor, og vores egne kampdata peger den anden vej (over 8,5 hjørnespark i kun 2 af Nordsjællands seneste 10 og 3 af Lyngbys seneste 9) – tjek oddset inden spil, og der ventes rotation efter pokalkampen onsdag."
-  },
-  {
-   "rank": 2,
-   "fid": 1570477,
-   "d": "2026-12-06T18:30:00+01:00",
-   "lg": "Spain: La Liga",
-   "m": "Getafe – Valencia",
-   "mk": "hco4.5",
-   "lab": "Getafe over 4,5 egne hjørnespark",
-   "o": 1.8,
-   "p": 0.577,
-   "est": 0.577,
-   "pb": 0.556,
-   "pm": 0.577,
-   "pms": "Pinnacle",
-   "ev": 0.039,
-   "best": [
-    1.8,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 0.5,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,80; Pinnacle siger ca. 58 % (fair odds ca. 1,73).",
-    "Forventet værdi mod Pinnacle: +3,9 %.",
-    "Valencia mangler bl.a. Guido Rodríguez (karantæne), Canós, Dieng og Vázquez.",
-    "Begge hold står på 13 point, så der er noget at spille for."
-   ],
-   "risk": "Getafe har ikke scoret i seks officielle kampe og mangler Carvajal, Juanmi og Uche – et svagt angreb kan også give få hjørnespark."
-  },
-  {
-   "rank": 3,
-   "fid": 1561983,
-   "d": "2026-12-06T14:30:00+01:00",
-   "lg": "Austria: Bundesliga",
-   "m": "Wolfsberger AC – Austria Lustenau",
-   "mk": "co9.5",
-   "lab": "Over 9,5 hjørnespark i kampen",
-   "o": 1.82,
-   "p": 0.571,
-   "est": 0.571,
-   "pb": 0.549,
-   "pm": 0.571,
-   "pms": "Pinnacle",
-   "ev": 0.04,
-   "best": [
-    1.82,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 0.5,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,82; Pinnacle siger ca. 57 % (fair odds ca. 1,75).",
-    "Forventet værdi mod Pinnacle: +4,0 %.",
-    "Ingen meldte skader for nogen af holdene i vores data.",
-    "Austria Lustenaus kampe har haft over 9,5 hjørnespark i 4 af de seneste 7."
-   ],
-   "risk": "Wolfsbergs kampe har kun haft over 9,5 hjørnespark i 3 af de seneste 8, og der er ikke fundet konkrete holdnyheder før kampen."
-  },
-  {
-   "rank": 4,
-   "fid": 1584492,
-   "d": "2026-12-06T17:00:00+01:00",
-   "lg": "Turkey: Süper Lig",
-   "m": "Trabzonspor – Çorum FK",
-   "mk": "co9.5",
-   "lab": "Over 9,5 hjørnespark i kampen",
-   "o": 1.88,
-   "p": 0.549,
-   "est": 0.549,
-   "pb": 0.532,
-   "pm": 0.549,
-   "pms": "Pinnacle",
-   "ev": 0.032,
-   "best": [
-    1.93,
-    "Betano"
-   ],
-   "o0": null,
-   "stake": 0.25,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,88 (Betano 1,93); Pinnacle siger ca. 55 % (fair odds ca. 1,82).",
-    "Forventet værdi mod Pinnacle: +3,2 % – lige over grænsen.",
-    "Trabzonspor er nr. 2, har vundet otte i træk og alle seks hjemmekampe; Çorum har tabt tre i træk – Trabzonspor ventes at presse hele kampen.",
-    "Trabzonspor har 5 af seneste 10 kampe med over 9,5 hjørnespark."
-   ],
-   "risk": "Trabzonspor mangler bl.a. Savić (karantæne), Malinovskyi og Yokuşlu, og en tidlig føring kan få dem til at sætte tempoet ned; EV er tæt på grænsen."
-  },
-  {
-   "rank": 5,
-   "fid": 1584487,
-   "d": "2026-12-06T11:30:00+01:00",
-   "lg": "Turkey: Süper Lig",
-   "m": "Erzurumspor FK – Kocaelispor",
-   "mk": "u35",
-   "lab": "Under 3,5 mål i kampen",
-   "o": 1.2,
-   "p": 0.774,
-   "est": 0.774,
-   "pb": 0.833,
-   "pm": 0.796,
-   "pms": "Pinnacle",
-   "ev": -0.072,
-   "best": [
-    1.22,
-    "Betano"
-   ],
-   "o0": null,
-   "stake": 0,
-   "conf": "Høj",
-   "cat": "hp",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Siden vurderer 77 % for højst 3 mål, og Pinnacle siger næsten det samme (80 %).",
-    "Erzurumspor har kun scoret 10 mål i 13 ligakampe – et af ligaens svageste angreb.",
-    "Kocaelispor mangler angriberen Agyei samt Haidara og Show, og Susoho har karantæne.",
-    "Frost og højde i Erzurum ventes at give en kamp med lavt tempo; Sports Mole tipper 0-1.",
-    "Datagrundlag: Stærk (24 kampe)."
-   ],
-   "risk": "Du betaler for sikkerheden: oddset 1,20 svarer til 83 %, men vi vurderer 77 %, så den forventede værdi er −7,2 % pr. spil."
-  },
-  {
-   "rank": 6,
-   "fid": 1550221,
-   "d": "2026-12-06T12:30:00+01:00",
-   "lg": "Italy: Serie A",
-   "m": "Genoa – Torino",
-   "mk": "u35",
-   "lab": "Under 3,5 mål i kampen",
-   "o": 1.22,
-   "p": 0.761,
-   "est": 0.761,
-   "pb": 0.82,
-   "pm": 0.78,
-   "pms": "Bet365 uden margin",
-   "ev": -0.072,
-   "best": [
-    1.25,
-    "Betano"
-   ],
-   "o0": null,
-   "stake": 0,
-   "conf": "Høj",
-   "cat": "hp",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Siden vurderer 76 % for højst 3 mål; markedet uden margin siger 78 %.",
-    "Torino har færrest skud pr. kamp i Serie A og har ikke scoret i deres seneste fire besøg i Genova.",
-    "Genoa har kun 13 ligamål, og Colombo (korsbånd) og Ostigard (syg) er ude.",
-    "Torino mangler Cacciamani og Ismajli; Sports Mole tipper 2-1.",
-    "Datagrundlag: God (25 kampe)."
-   ],
-   "risk": "Du betaler for sikkerheden: oddset 1,22 svarer til 82 %, men vi vurderer 76 %, så den forventede værdi er −7,2 % pr. spil."
+   "risk": "Kasımpaşas kampe er gået den anden vej – kun 2 af de seneste 7 ligakampe havde over 9,5 hjørnespark (5 og 7 i de to seneste) – så det er et møntkast med lille fordel."
   }
  ],
  "summary": {
   "top3": [
    1,
-   2,
-   3
+   2
   ],
-  "maxp": 5,
+  "maxp": 1,
   "maxev": 1,
-  "ou": 5,
+  "ou": null,
   "ah": null,
   "btts": null,
   "value": 1,
-  "learn": "Alle fire bets er hjørnespark, hvor value-reglen kun læner sig op ad Pinnacle. Backtesten af den nye value-regel har kun 20 bets, så vi ved endnu ikke, om fordelen er reel – følg CLV (lukkeodds) på disse spil.",
+  "learn": "Igen er alle value-bets hjørnespark, hvor reglen kun læner sig op ad Pinnacle. Backtesten har for få bets til at vise, om fordelen er reel – følg CLV (lukkeodds) på disse spil. Ingen spil nåede high probability-grænsen i dag.",
   "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units (0 ved negativ EV). Statistik, ikke sikre gevinster."
  },
  "rejected": []
