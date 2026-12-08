@@ -1,15 +1,15 @@
 {
- "genereret": "2026-12-07T21:48:23+01:00",
+ "genereret": "2026-12-08T20:33:10+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
    "samlet": {
-    "bets": 8,
+    "bets": 15,
     "afgjort": 6,
     "vundet": 4,
     "tabt": 2,
     "annulleret": 0,
-    "afventer": 2,
+    "afventer": 9,
     "hitrate": 0.667,
     "units": 1.57,
     "roi": 0.262,
@@ -28,12 +28,12 @@
     "snitodds": null
    },
    "holdbets": {
-    "bets": 8,
+    "bets": 15,
     "afgjort": 6,
     "vundet": 4,
     "tabt": 2,
     "annulleret": 0,
-    "afventer": 2,
+    "afventer": 9,
     "hitrate": 0.667,
     "units": 1.57,
     "roi": 0.262,
@@ -53,24 +53,24 @@
    },
    "pr_marked": {
     "Kort": {
-     "bets": 2,
+     "bets": 7,
      "afgjort": 0,
      "vundet": 0,
      "tabt": 0,
      "annulleret": 0,
-     "afventer": 2,
+     "afventer": 7,
      "hitrate": null,
      "units": 0,
      "roi": null,
      "snitodds": null
     },
     "Hjørnespark": {
-     "bets": 6,
+     "bets": 8,
      "afgjort": 6,
      "vundet": 4,
      "tabt": 2,
      "annulleret": 0,
-     "afventer": 0,
+     "afventer": 2,
      "hitrate": 0.667,
      "units": 1.57,
      "roi": 0.262,
@@ -324,12 +324,12 @@
   "strategier_samlet": {
    "navn": "Value + high probability (unikke bets)",
    "samlet": {
-    "bets": 11,
+    "bets": 18,
     "afgjort": 9,
     "vundet": 5,
     "tabt": 4,
     "annulleret": 0,
-    "afventer": 2,
+    "afventer": 9,
     "hitrate": 0.556,
     "units": -0.23,
     "roi": -0.026,
