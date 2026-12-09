@@ -148,8 +148,8 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
   <div class="cards" id="cD10"><div class="empty">Henter dagens analyse …</div></div>
 </div></section>
 <section class="band sec" id="top10"><div class="wrap">
-  <h2>Bedste spil pr. dag</h2>
-  <p class="lead">To strategier: value bets og high probability bets.<span hidden id="ruleTxt"></span></p>
+  <h2>Dagens bedste bets</h2>
+  <p class="lead">Value bets og high probability bets fra den seneste opdatering. Morgenens nyhedstjek står ved det enkelte bet.<span hidden id="ruleTxt"></span></p>
   <div class="filters scroll" role="group" aria-label="Krav til spillene" hidden><button class="fb" type="button" data-mode="strict">Skrappest</button><button class="fb" type="button" data-mode="std">Standard</button><button class="fb" type="button" data-mode="loose">Alle gode bets</button></div>
   <div class="days scroll" id="dTabs" role="tablist" aria-label="Vælg dag"></div>
   <div id="cTop"><div class="empty">Henter kampdata …</div></div>
@@ -945,7 +945,7 @@ async function loadCal(){const c=(await getJSON(RAW_CAL))||(await getJSON('calib
   <p class="warn" style="margin:8px 0 0"><b>Konklusion:</b> streaks og målmodeller alene slår ikke ligaens gennemsnit og lover for meget ved høje procenter. Derfor er markedet ankeret, og modellerne bruges kun til at finde små afvigelser. Testen køres igen hver time, efterhånden som flere kampe spilles.</p>`}
 const RAW_D10='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/dagens10.json';
 let D10=null;
-async function loadD10(){D10=(await getJSON(RAW_D10))||(await getJSON('dagens10.json'));drawD10()}
+async function loadD10(){D10=(await getJSON(RAW_D10))||(await getJSON('dagens10.json'));drawD10();if(typeof ALL!=='undefined'&&ALL.length)try{drawTop()}catch(e){}}
 function drawD10(){const el=$('#cD10');if(!el)return;
   if(!D10||!D10.picks||!D10.picks.length){el.innerHTML=emptyMsg(D10&&D10.picks?`Ingen bets klarede kravene i dag. ${D10.note||''}`:'Dagens analyse er ikke klar endnu. Den laves hver morgen inden kl. 8.');$('#d10meta').textContent='';$('#d10sum').innerHTML='';return}
   const dn=dayName(D10.day),HE=e=>HIST&&HIST.entries&&(HIST.entries[`best|${e.fid}|${e.mk}`]||HIST.entries[`d10|${e.fid}|${e.mk}`]),st=e=>{const H=HE(e);return H&&H.status};
@@ -1044,11 +1044,18 @@ function drawHist(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hm]');if(b){hMode=b.dataset.hm;drawHist()}});
 loadHist();loadD10();loadCal();
+/* Dagens 10 er slået sammen med «Dagens bedste bets» (Viktors ønske 9. dec. 2026): ét sted med de bedste bets. Listen kommer
+   altid fra good.json (opdateres to gange om dagen); morgenens nyheds- og skadestjek fra dagens10.json vises på det kort, det handler om. */
+function d10Note(fx,r){
+  if(!D10||!D10.picks||D10.day!==dayKey(fx.d))return '';
+  const e=D10.picks.find(e=>String(e.fid)===String(fx.id)&&e.mk===r.id);if(!e)return '';
+  const w=(e.why||[]).slice(2,5);
+  return `<div class="d10n"><b>Morgenens tjek</b> <span>(${esc(fmtHM(D10.generated))})</span>${w.length?`<ul class="pts">${w.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${e.risk?`<p class="risk">${esc(e.risk)}</p>`:''}</div>`}
 function card(x,i,full,kind){
   const {fx,r}=x,g=goodOf(fx,r),o=oddFor(fx,r)||r.o;full=false;
   return `<article class="pick bc${full&&i===0?' first':''}"><div class="bc-h"><span class="bc-t">${kind?`<b class="top1">#${i+1}</b> · `:''}kl. ${esc(fmtHM(fx.d))}${soon(fx.d)} · ${esc(fx.lg)}</span>${g?catBadge(g,g.ev):''}</div>
   <div class="tm" data-open="${fx.id}" role="link" tabindex="0">${esc(fx.hn)} – ${esc(fx.an)}</div><div class="mk">${esc(r.label)}</div>
-  ${kpiFor(kind,{p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake,pb:g&&g.pb,g,mk:r.id})}${dataLine(g)}${topComp(r)}${h2Comp(r)}
+  ${kpiFor(kind,{p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake,pb:g&&g.pb,g,mk:r.id})}${dataLine(g)}${kind?d10Note(fx,r):''}${topComp(r)}${h2Comp(r)}
   <div class="bc-f"><button class="mvbtn" type="button" data-open="${fx.id}">Se analyse →</button>${addBtn(fx,r)}${mineBtn(fx,r.label,r.id,o)}</div>
   <details class="more"><summary>Flere detaljer</summary><p class="how">${esc(mdesc(fx,r))}</p>${mavg(x,r)}<div class="nums"><span>Score <b>${r.score}</b></span><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span>${valueTag(fx,r)}</div>${gline(fx,r)}
   ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}${window.TTM?TTM.badge(fx):''}`:''}
@@ -1726,7 +1733,7 @@ nav.tabs{background:#0b0c0ef0!important}nav.tabs a{font-weight:500!important;col
 .fab{background:var(--ink)!important;color:#0b0c0e!important;font-weight:600!important;box-shadow:0 8px 24px -8px #000!important}
 /* én skærm ad gangen */
 body[data-view] section.sec,body[data-view] #setup{display:none}
-body[data-view=bets] #dagens,body[data-view=bets] #top10,body[data-view=kombi] #kombi,body[data-view=mine] #historik,body[data-view=historik] #historik,
+body[data-view=bets] #top10,body[data-view=kombi] #kombi,body[data-view=mine] #historik,body[data-view=historik] #historik,
 body[data-view=spillere] #spillere,body[data-view=alle] #alle,body[data-view=board] #board,body[data-view=finder] #finder,body[data-view=metode] #metode,body[data-view=setup] #setup{display:block}
 body[data-view=bets] #top10{padding-top:4px!important}
 body[data-view=mine] #historik h2,body[data-view=mine] #historik .lead,body[data-view=mine] #hflt,body[data-view=mine] #historik .secbody>.lead{display:none}
@@ -1834,6 +1841,10 @@ window.TTRef=(function(){
 #updBar button .ic{font-size:17px;line-height:1}#updBar[data-busy] button .ic{animation:updspin 1.2s linear infinite}
 body[data-view]:not([data-view=bets]) #updBar{display:none}
 #updSheet[hidden]{display:none}
+#dagens{display:none!important}
+#updBar{margin-bottom:12px}
+.d10n{margin:8px 0 2px;padding:10px 12px;border-radius:10px;background:var(--chip,#1c1d21);font-size:13.5px;line-height:1.4}
+.d10n>b{color:var(--ink)}.d10n>span{color:var(--mute);font-size:12.5px}.d10n .pts{margin:6px 0 0}.d10n .risk{margin:6px 0 0}
 #updSheet .bx{width:100%;max-width:520px;background:var(--card,#141518);color:var(--ink);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.4);font-family:var(--ff,inherit)}
 #updSheet h2{margin:0 0 6px;font-size:18px}
 #updSheet p{margin:6px 0;font-size:14px;line-height:1.45;color:var(--mute)}
@@ -1895,7 +1906,7 @@ body[data-view]:not([data-view=bets]) #updBar{display:none}
 
   function openSheet(){sheet.hidden=false;paint();refresh()}
   /* Stor knap øverst på startsiden (Bets), så den er nem at finde på telefonen */
-  function bar(){const sec=$('#dagens');if(!sec||$('#updBar'))return;const b=document.createElement('div');b.id='updBar';
+  function bar(){const sec=$('#top10');if(!sec||$('#updBar'))return;const b=document.createElement('div');b.id='updBar';
     b.innerHTML='<div class="in"><div class="tx"><b>Opdater kampe og bets</b><span id="updBarT">Henter status …</span></div><button type="button"><span class="ic" aria-hidden="true">↻</span>Opdater</button></div>';
     sec.before(b);b.querySelector('button').addEventListener('click',openSheet);
     lastData().then(d=>{if(d){info.data=d;barT()}})}
