@@ -85,6 +85,12 @@ def settle(mk, fx, pstats):
               "w1": hg > ag, "w2": ag > hg, "1x": hg >= ag, "x2": ag >= hg}
     if mk in simple:
         return simple[mk]
+    if mk == "wx":
+        return hg == ag
+    m = re.match(r"^(o|u)(\d)5$", mk)  # alle halve mållinjer fra Pinnacle-scannet: o05, u15, o35, o45, u55 ...
+    if m:
+        line = int(m.group(2)) + 0.5
+        return tot > line if m.group(1) == "o" else tot < line
     m = re.match(r"^(o|u)(\d+\.\d+)$", mk)  # mållinjer fx u4.0 (hel linje ramt præcist = push)
     if m:
         line = float(m.group(2))

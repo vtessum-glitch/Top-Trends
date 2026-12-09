@@ -4,7 +4,6 @@ Læser data_af.json og cands.json (fra scripts/cands.mjs) og beriger hvert kandi
   * Elo-rating (bygget kronologisk på alle kampe i datasættet)
   * xG / xGA og mål for/imod de seneste 10 kampe
   * Dixon-Coles-sandsynlighed (Poisson med rettelse for lave scoringer) ud fra mål + xG og ligaens niveau
-  * Monte Carlo (10.000 simulerede kampe fra Dixon-Coles-fordelingen)
   * Bet365's implicitte sandsynlighed, markedets sandsynlighed uden margin (Pinnacle hvis muligt), bedste odds
     og oddsbevægelse siden første opslag
   * Samlet estimeret sandsynlighed med markedet som anker: est = marked + 0,3 × (model − marked), højst ±8 point
@@ -19,7 +18,6 @@ Alle tal kommer fra datafilerne; intet opfindes. Mangler data, står feltet som 
 """
 import json
 import math
-import random
 import re
 import sys
 from collections import defaultdict
@@ -29,7 +27,6 @@ CANDS = sys.argv[2] if len(sys.argv) > 2 else "cands.json"
 OUT = sys.argv[3] if len(sys.argv) > 3 else "deep.json"
 RHO = -0.08
 MAXDEV = 0.08
-SIMS = 10000
 
 d = json.load(open("data_af.json", encoding="utf-8"))
 try:
@@ -129,12 +126,6 @@ def dc_prob(mk, M):
     return sum(M[x][y] for x in range(11) for y in range(11) if test(mk, x, y))
 
 
-def mc_prob(mk, M, rng):
-    cells = [(x, y) for x in range(11) for y in range(11)]
-    w = [M[x][y] for x, y in cells]
-    hits = sum(1 for x, y in rng.choices(cells, weights=w, k=SIMS) if test(mk, x, y))
-    return hits / SIMS
-
 
 def pair_key(k):
     m = re.match(r"^(h|a)?(c|k)?([ou])(.+)$", k)
@@ -143,19 +134,42 @@ def pair_key(k):
     return {"btts": "bttsn", "bttsn": "btts"}.get(k)
 
 
+def shin(odds):
+    """Sandsynligheder uden margin efter Shins metode (Shin 1993; Štrumbelj 2014: mere præcis end proportional).
+
+    Proportional fjernelse lægger lige meget margin på alle udfald i forhold til prisen. I virkeligheden ligger
+    marginen tungest på de lange odds (favorit/longshot-bias), så Shin giver favoritten lidt mere og
+    outsideren lidt mindre. z = andelen af "insider"-penge, findes så sandsynlighederne summer til 1."""
+    pi = [1 / o for o in odds]
+    S = sum(pi)
+    if S <= 1:  # ingen margin (eller fejl i data): proportional
+        return [x / S for x in pi]
+
+    def ps(z):
+        return [(math.sqrt(z * z + 4 * (1 - z) * x * x / S) - z) / (2 * (1 - z)) for x in pi]
+
+    lo, hi = 0.0, 0.4
+    for _ in range(60):
+        z = (lo + hi) / 2
+        if sum(ps(z)) > 1:
+            lo = z
+        else:
+            hi = z
+    p = ps((lo + hi) / 2)
+    t = sum(p)
+    return [x / t for x in p]
+
+
 def novig(mk, book):
-    """Markedets sandsynlighed uden margin ud fra én bookmakers odds."""
+    """Markedets sandsynlighed uden margin ud fra én bookmakers odds (Shins metode)."""
     if not book:
         return None
     if mk in ("w1", "w2", "1x", "x2") and all(book.get(k) for k in ("w1", "wx", "w2")):
-        inv = {k: 1 / book[k] for k in ("w1", "wx", "w2")}
-        s = sum(inv.values())
-        p = {k: v / s for k, v in inv.items()}
+        p = dict(zip(("w1", "wx", "w2"), shin([book[k] for k in ("w1", "wx", "w2")])))
         return {"w1": p["w1"], "w2": p["w2"], "1x": p["w1"] + p["wx"], "x2": p["wx"] + p["w2"]}[mk]
     pk = pair_key(mk)
     if pk and book.get(mk) and book.get(pk):
-        a, b = 1 / book[mk], 1 / book[pk]
-        return a / (a + b)
+        return shin([book[mk], book[pk]])[0]
     return None
 
 
@@ -170,7 +184,6 @@ NOW = NOW_DT.astimezone(_dt.timezone(_dt.timedelta(hours=1))).isoformat()
 def started(d):
     """Er kampen startet? Sammenligner tidspunkter, ikke tekst (tekst gav en times fejl i sommertid, +02:00)."""
     return _dt.datetime.fromisoformat(d.replace("Z", "+00:00")) <= NOW_DT
-rng = random.Random(7)
 out = []
 for x in c.get("wide") or c["loose"]:
     if DAY != "all" and x["d"][:10] != DAY:
@@ -198,7 +211,6 @@ for x in c.get("wide") or c["loose"]:
     lam_a = la_avg * strength(fa, "gf", "xg") * strength(fh, "ga", "xga")
     M = dc_matrix(lam_h, lam_a)
     p_dc = None if player else dc_prob(mk, M)
-    p_mc = mc_prob(mk, M, rng) if p_dc is not None else None
 
     o = x.get("o")
     imp = 1 / o if o else None
@@ -220,7 +232,14 @@ for x in c.get("wide") or c["loose"]:
     # Kalibrering fra walk-forward-testen (calibration.json): streaks og Dixon-Coles er for selvsikre
     cs = (lambda v: min(0.97, max(0.03, FIT["streak"]["a"] + FIT["streak"]["b"] * v))) if FIT.get("streak") else (lambda v: v)
     cd = (lambda v: min(0.97, max(0.03, FIT["dixon_coles"]["a"] + FIT["dixon_coles"]["b"] * v))) if FIT.get("dixon_coles") else (lambda v: v)
-    p_site_c = cs(p_site)
+    # Fittet (a + b·p) er lavet på målmarkeder (calib.py: o15, o25, u35, btts), hvor skæringen a afspejler målmarkedernes
+    # basisrater (fx o15 ≈ 80 %). På hjørne- og kortmarkeder trak det alle tal mod ca. 64 %. Der bruges kun hældningen b,
+    # så streaken krympes mod markedets egen basisrate i ligaen (x["base"] fra engine.js).
+    if re.match(r"^(k[ou]|c[ou]|[ha]c[ou])", mk) and FIT.get("streak") and x.get("base") is not None:
+        b_ = FIT["streak"]["b"]
+        p_site_c = min(0.97, max(0.03, x["base"] + b_ * (p_site - x["base"])))
+    else:
+        p_site_c = cs(p_site)
     p_dc_c = cd(p_dc) if p_dc is not None else None
     # Kortspil: kortmodellen fra dommeranalysen (ligasnit × holdenes kortprofil × dommerens faktor, kalibreret walk-forward)
     # er den anden model i stedet for Dixon-Coles, som kun handler om mål.
@@ -313,7 +332,7 @@ for x in c.get("wide") or c["loose"]:
     out.append({**x, "stake": stake, "cat": cat, "avg_min": avg_min, "nobet": nobet, "n_data": n_data, "unc": round(unc, 3), "strength": strength,
                 "elo": {"h": round(elo[h]), "a": round(elo[a]), "diff": round(elo[h] + 65 - elo[a]), "nh": games[h], "na": games[a]},
                 "xg": {"h": fh, "a": fa}, "lam": [round(lam_h, 2), round(lam_a, 2)],
-                "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_card": p_card, "kmu": x.get("kmu"), "p_mc": p_mc and round(p_mc, 3),
+                "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_card": p_card, "kmu": x.get("kmu"),
                 "p_mkt": p_mkt and round(p_mkt, 3), "mkt_src": mkt_src, "p_book": imp and round(imp, 3),
                 "p_est": round(p_est, 3), "spread": round(spread, 3), "ev": ev is not None and round(ev, 3) or ev,
                 "best": best, "ev_best": ev_best and round(ev_best, 3), "sharp": sharp and round(sharp, 3), "p_mod": round(p_mod, 3), "p_site_cal": round(p_site_c, 3), "o0": m0, "nbook": od.get("n"),

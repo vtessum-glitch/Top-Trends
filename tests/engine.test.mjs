@@ -149,3 +149,28 @@ test('kombi: EV kun med kalibrerede estimater og ben fra hver sin kamp', () => {
   assert.equal(E.comboSum([a, { ...b, fid: 1 }]).ev, null);      // samme kamp
   assert.equal(E.comboSum([a, { ...b, o: null }]).ev, null);     // mangler odds
 });
+
+test('flere mållinjer (o35, u15 …) vises kun som value fra Pinnacle-scannet, aldrig som streak-kandidater', () => {
+  const now = Date.parse(exp.af.now), plain = load(FX, { now });
+  const a = plain.ALL.find((a) => a.res.some((r) => r.scan && E.oddFor(a.it.fx, r)));
+  assert.ok(a, 'fixtures har Bet365-odds på en ekstra mållinje');
+  const r = a.res.find((r) => r.scan && E.oddFor(a.it.fx, r)), key = `${a.it.fx.id}|${r.id}`;
+  assert.ok(!r.elig);
+  for (const m of CMODES) assert.ok(!E.cands(plain, m).some((c) => /^[ou][0-5]5$/.test(c.mk) && !['o15', 'o25', 'u25', 'u35'].includes(c.mk)));
+  const good = JSON.parse(fs.readFileSync(path.join(FX, 'good.json'), 'utf8'));
+  good.bets[key] = { est: 0.6, ev: 0.04, str: 'Pinnacle', n: null, cats: ['value'] };
+  const ctx = E.run(JSON.parse(fs.readFileSync(path.join(FX, 'data_af.json'), 'utf8')), null, { now, good });
+  const p = E.picks(ctx, 'value').find((p) => `${p.fid}|${p.mk}` === key);
+  assert.ok(p && /mål i kampen/.test(p.lab), key);
+});
+
+test('Shins metode: summer til 1, favoritten får lidt mere end proportionalt, og to-vejs = lige margin på begge', () => {
+  const p = E.shin([1.25, 4.2]);
+  assert.ok(Math.abs(p[0] + p[1] - 1) < 1e-9);
+  const prop = (1 / 1.25) / (1 / 1.25 + 1 / 4.2);
+  assert.ok(p[0] > prop);
+  const m = 1 / 1.25 + 1 / 4.2 - 1;
+  assert.ok(Math.abs(p[0] - (1 / 1.25 - m / 2)) < 1e-6);
+  const q = E.shin([2.1, 3.4, 3.6]);
+  assert.ok(Math.abs(q.reduce((a, b) => a + b, 0) - 1) < 1e-9 && q[0] > (1 / 2.1) / (1 / 2.1 + 1 / 3.4 + 1 / 3.6));
+});

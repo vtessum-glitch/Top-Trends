@@ -419,7 +419,7 @@ nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip)
 .soon{color:var(--acc2);font-size:13px;margin-left:6px}
 </style>
 <script src="motivation.js?v=1"></script>
-<script src="engine.js?v=7"></script>
+<script src="engine.js?v=9"></script>
 <script>
 {
 /* Analyse og udvælgelse af spil ligger i engine.js (window.TTE), som også bruges af scripts i GitHub Actions. */
@@ -658,6 +658,7 @@ async function scanFD(){
 
 const RAW='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/data.json';
 const RAW_AF='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/data_af.json';
+const RAW_AFW='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/data_af.web.json'; /* samme data uden API-cache, ca. 40 % mindre */
 async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}return null}
 /* Kvalitetsfilter fra den dybe analyse (scripts/deep.py): kun bets med EV ≥ +3 %, estimeret sandsynlighed ≥ 65 %,
    nok data og spillere med ≥ 70 min. i snit. Findes filen ikke, bruges sidens egne krav alene. */
@@ -673,7 +674,7 @@ function showStale(af,g){
   el.textContent=old.length?`Den automatiske opdatering ser ud til at være gået i stå: ${old.join(' og ')}. Odds, skader og bets kan være forældede.`:'';
 }
 async function loadGH(){
-  const [af,g]=await Promise.all([(async()=>(await getJSON(RAW_AF))||(await getJSON('data_af.json')))(),(async()=>(await getJSON(RAW_G))||(await getJSON('good.json')))()]);
+  const [af,g]=await Promise.all([(async()=>(await getJSON(RAW_AFW))||(await getJSON(RAW_AF))||(await getJSON('data_af.web.json'))||(await getJSON('data_af.json')))(),(async()=>(await getJSON(RAW_G))||(await getJSON('good.json')))()]);
   GOOD=g&&g.bets?g:null;if(typeof drawD10==='function')try{drawD10()}catch(e){}
   showStale(af,g);
   const fd=TTE.afFresh(af,Date.now())?null:(await getJSON(RAW))||(await getJSON('data.json'));
@@ -964,7 +965,7 @@ function drawD10(){const el=$('#cD10');if(!el)return;
     ${W.length?`<ul class="pts">${W.slice(0,2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${e.risk?`<p class="risk">${esc(e.risk)}</p>`:''}
     <div class="bc-f"><button class="mvbtn" type="button" data-open="${e.fid}">Se analyse →</button>${d10Leg(e)}${mineBtn({id:e.fid,m:e.m,d:e.d},e.lab,e.mk,e.o)}</div>
     <details class="more"><summary>Flere detaljer</summary><div class="nums"><span>Estimeret <b>${pct(pe(e))}</b></span><span>Bet365 <b>${e.o?dk(e.o.toFixed(2)):'–'}</b>${e.pb!=null?` (${pct(e.pb)})`:''}</span>${e.pm!=null?`<span title="${esc(e.pms||'')}">Marked uden margin <b>${pct(e.pm)}</b></span>`:''}${e.ev!=null?`<span>EV <b style="color:${e.ev>=0?'var(--pos)':'var(--neg)'}">${sg(e.ev)}</b></span>`:''}${e.best&&e.best[0]?`<span>Bedste odds <b>${dk(e.best[0].toFixed(2))}</b> ${esc(e.best[1]||'')}</span>`:''}${e.o0&&e.o&&e.o0!==e.o?`<span>Odds bevæget <b>${dk(e.o0.toFixed(2))} → ${dk(e.o.toFixed(2))}</b></span>`:''}${e.stake!=null?`<span title="1 unit = 1 % af bankroll · 1/10 Kelly, maks. 2 units">Indsats <b>${dk(e.stake)} units</b></span>`:''}<span>Tillid <b>${esc(e.conf||'')}</b></span></div>
-    ${M.site!=null||M.dc!=null?`<div class="nums" style="margin-top:6px"><span>Streak-model <b>${M.site!=null?pct(M.site):'–'}</b></span>${M.dc!=null?`<span>Dixon-Coles <b>${pct(M.dc)}</b></span>`:''}${M.mc!=null?`<span>Monte Carlo 10.000 <b>${pct(M.mc)}</b></span>`:''}${M.elo?`<span>Elo-forskel <b>${esc(M.elo)}</b></span>`:''}</div>`:''}
+    ${M.site!=null||M.dc!=null?`<div class="nums" style="margin-top:6px"><span>Streak-model <b>${M.site!=null?pct(M.site):'–'}</b></span>${M.dc!=null?`<span>Dixon-Coles <b>${pct(M.dc)}</b></span>`:''}${M.elo?`<span>Elo-forskel <b>${esc(M.elo)}</b></span>`:''}</div>`:''}
     ${e.xg?`<p class="warn" style="margin:8px 0 0"><b>xG/xGA (seneste 10):</b> ${esc(e.xg)}</p>`:''}
     ${e.l510&&e.l510.length?`<div class="srows">${srowsFromText(e.l510)}</div>`:''}${W.length>2?`<ul class="pts">${W.slice(2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</details></article>`}).join('')
   try{if(ALL&&ALL.length)drawKombi()}catch(e){}}
@@ -1070,7 +1071,7 @@ const chips=r=>{const h=heat(r);return `<div class="hc">${COLS.map(([k,l,t])=>`<
 const scls=s=>s>=80?'h4':s>=65?'h3':s>=50?'h2':'h1';
 const GROUPS=[['all','Alle'],['ou','Over/under'],['btts','BTTS'],['maal','Hold scorer'],['hk','Hjørne og kort'],['res','1X/X2']];
 let ALL=[],SS={},bS={g:'all',day:'all',rec:true,sort:'score',dir:-1},ROWS=[];
-const lineOf=mk=>({o15:1.5,o25:2.5,u25:2.5,u35:3.5,h15:1.5,a15:1.5})[mk.id]??(mk.type==='tc'?mk.line:/^[ck][ou]/.test(mk.id)?parseFloat(mk.id.slice(2)):(mk.prop==='sc'?.5:null));
+const lineOf=mk=>({h15:1.5,a15:1.5})[mk.id]??(/^[ou]\d5$/.test(mk.id)?+mk.id[1]+.5:null)??(mk.type==='tc'?mk.line:/^[ck][ou]/.test(mk.id)?parseFloat(mk.id.slice(2)):(mk.prop==='sc'?.5:null));
 function numOf(mk,m,S,T,H,A){
   if(mk.grp==='ou'||mk.grp==='btts')return tot(m);
   if(mk.type==='tc'){const subj=mk.subj==='H'?H:A;return T==null||T===subj?tcOwn(m,S,subj):tcOpp(m,S,T)}
@@ -1122,7 +1123,7 @@ function tstat(hist,T,S){const L=hist.slice(0,10),n=L.length;if(!n)return null;c
     sog:av(m=>{const v=side(m,'sog');return v&&v[0]}),co:av(m=>{const v=side(m,'cs');return v&&v[0]}),coa:av(m=>{const v=side(m,'cs');return v&&v[1]}),ca:av(m=>{const v=side(m,'ks');return v&&v[0]}),
     btts:L.map(m=>m.hg>0&&m.ag>0),o25:L.map(m=>m.hg+m.ag>=3),cs:L.map(m=>gag(m,T)===0),fts:L.map(m=>gfor(m,T)===0)}}
 const f1=o=>o?dk(o.v.toFixed(1)):'–',f2=o=>o?dk(o.v.toFixed(2)):'–',fr=s=>s&&s.length?sbar(s.filter(Boolean).length,s.length,s):'–';
-function novigJS(book,keys){if(!book||!keys.every(k=>book[k]))return null;const inv=keys.map(k=>1/book[k]),s=inv.reduce((a,b)=>a+b,0);return inv.map(v=>v/s)}
+function novigJS(book,keys){if(!book||!keys.every(k=>book[k]))return null;return TTE.shin(keys.map(k=>book[k]))} /* Shins metode, som deep.py */
 function reasonFor(fx,r,g,a){const out=[],sup=r.comps.filter(c=>c.n>=4&&c.rate>=r.base+.15).sort((x,y)=>y.rate-x.rate).slice(0,3);
   out.push(`<b>Hvad spillet er:</b> ${esc(mdesc(fx,r))}`);
   const vis=r.comps.filter(c=>c.n&&!c.model);
