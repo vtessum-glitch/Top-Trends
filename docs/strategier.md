@@ -103,3 +103,15 @@ Hent data og kør igen: `python3 scripts/backtest.py --hent hist/` og `python3 s
   - Ved 75 % ville der være 3 bets, alle til odds 1,20–1,22 og med EV omkring −6 til −7 %.
   - Årsagen er matematisk: odds på 1,20 svarer til 83 % med margin og ca. 79–80 % uden. Et markedsforankret estimat når kun 80 %+, når markedet selv næsten er der.
   - Bets på 1,30+ med 80 %+ vil derfor være sjældne. Når de dukker op, vil de typisk have positiv EV og også kvalificere sig som value bets.
+
+## Dommeranalyse – kort og frispark (december 2026)
+
+Aktiveres automatisk for alle kortspil (samlede kort over/under) og spillerspil på kort og frispark.
+
+**Data (API-Football, `scripts/fetch_af.py`):** den udpegede dommer står på kampen. For hver udpeget dommer findes hans seneste op til 30 kampe i de ligaer og UEFA-turneringer vi henter (denne og sidste sæson; kampprogrammerne gemmes i `refcache.json`). For hver kamp hentes kort (gule/røde pr. hold), fouls pr. hold, dømte straffespark og hvornår kortene kom (0–30, 31–60, 61+ min.). Spillernes begåede frispark hentes også. Forkortede navne (M. Oliver) kobles kun med det fulde navn, når det er entydigt.
+
+**Model (`engine.js`):** forventede kort = ligasnit (hjemme/ude) × holdets egne kort × modstanderens "fremprovokerede" kort × dommerens faktor × kampens intensitet (`fx.mot.intF` fra motivationsanalysen, ellers 1). Hver faktor krympes mod ligasnittet: (sum + k × snit) / (n + k). Antal kort følger en negativ binomialfordeling. Frispark beregnes på samme måde. Parametrene (kT, kR, r) kalibreres walk-forward ved hver opdatering (`scripts/kortkalib.mjs` → `kortkalib.json` og `data_af.json.kcal`). Første kalibrering (9. dec. 2026, 979 kampe): dommeren forbedrer prognosen en smule, holdenes kortprofil næsten ikke (kraftig krympning); kun 33 kampe havde ≥ 5 tidligere dommerkampe, så dommerens vægt bliver mere præcis, når dommerhistorikken er hentet.
+
+**Udvælgelse:** kortmodellen indgår som komponent K (vægt 0,30) i streak-modellen og som anden model i `deep.py` (i stedet for Dixon-Coles). Markedet (Pinnacle uden margin) er stadig ankeret. Et kortspil kan kun blive anbefalet, når dommeren er udpeget og har mindst 8 kampe med kortdata; i value-scannet afvises kortspil desuden, hvis kortmodellen ligger mere end 10 point under Pinnacle.
+
+**Begrænsninger:** "frispark" = fouls i API-Footballs statistik. Bet365 har ingen linjer for samlede frispark i dataene, så der vises forventning og sandsynligheder, men ingen EV. Formatet på Bet365's spillerfrisparks-odds ("Player Fouls Committed") er ikke set endnu. Gule/røde, straffespark og korttidspunkter fyldes ud efterhånden som statistikken hentes igen. Indbyrdes kort vises, men indgår ikke i modellen.

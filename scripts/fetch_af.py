@@ -2,8 +2,9 @@
 
 Kører i GitHub Actions med nøglen i miljøvariablen API_FOOTBALL_KEY (repo-secret).
 Henter: kommende kampe (top-20-ligaer, UEFA-turneringer og nationale pokaler),
-holdenes seneste kampe i alle turneringer, kampstatistik (hjørnespark, kort, skud, xG,
-første mål), indbyrdes opgør, tabeller (inkl. hjemme/ude-mål), skader, opstillinger og odds.
+holdenes seneste kampe i alle turneringer, kampstatistik (hjørnespark, kort, frispark/fouls, skud, xG,
+første mål, straffespark og hvornår kortene blev givet), indbyrdes opgør, tabeller (inkl. hjemme/ude-mål),
+dommernes seneste kampe (op til 30, denne og sidste sæson), skader, opstillinger og odds.
 Data der allerede er hentet genbruges, så hver kørsel kun bruger få kald.
 """
 import datetime as dt
@@ -79,7 +80,8 @@ def ref_name(f):
 
 
 def stat_of(f):
-    o = {"c": None, "k": None, "f": None, "sh": None, "sog": None, "xg": None, "cs": None, "ks": None, "fo": None, "ref": ref_name(f)}
+    o = {"c": None, "k": None, "f": None, "sh": None, "sog": None, "xg": None, "cs": None, "ks": None, "fo": None, "ref": ref_name(f),
+         "yc": None, "rc": None, "pen": None, "kb": None}
     st = f.get("statistics") or []
     if len(st) == 2:
         home_id = f["teams"]["home"]["id"]
@@ -106,6 +108,8 @@ def stat_of(f):
         if not (None in y and None in rd):
             o["k"] = int(sum(v or 0 for v in y + rd))
             o["ks"] = [int((y[i] or 0) + (rd[i] or 0)) for i in range(2)]
+            o["yc"] = [int(v or 0) for v in y]
+            o["rc"] = [int(v or 0) for v in rd]
         sh = [val(t, "Total Shots") for t in st]
         if None not in sh:
             o["sh"] = [int(v) for v in sh]
@@ -118,6 +122,17 @@ def stat_of(f):
         xg = [val(t, "expected_goals") for t in st]
         if None not in xg and any(xg):
             o["xg"] = [round(v, 2) for v in xg]
+    # Hændelser: dømte straffespark (scoret eller brændt) og hvornår kortene kom (0-30, 31-60, 61+ min.).
+    # Kun når kampen har hændelser; ellers forbliver felterne None (ingen gæt).
+    evs = f.get("events") or []
+    if evs:
+        o["pen"] = sum(1 for e in evs if e.get("type") == "Goal" and e.get("detail") in ("Penalty", "Missed Penalty"))
+        kb = [0, 0, 0]
+        for e in evs:
+            if e.get("type") == "Card":
+                mn = (e.get("time") or {}).get("elapsed") or 0
+                kb[0 if mn <= 30 else 1 if mn <= 60 else 2] += 1
+        o["kb"] = kb
     goals = f.get("goals") or {}
     ft = (f.get("score") or {}).get("fulltime") or {}
     hg = ft.get("home") if ft.get("home") is not None else goals.get("home")
@@ -130,6 +145,101 @@ def stat_of(f):
         if ev and ev[0].get("detail") != "Own Goal" and (ev[0]["time"]["elapsed"] or 0) <= 90:
             o["f"] = ev[0]["team"]["id"]
     return o
+
+
+def ref_norm(name):
+    """Dommernavn uden accenter og tegn, små bogstaver: 'Á. Pérez-Gil' -> 'a perez gil'."""
+    import unicodedata
+    s = unicodedata.normalize("NFD", name or "")
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn").lower()
+    return " ".join(re.sub(r"[^a-z ]", " ", s).split())
+
+
+def ref_key(name):
+    """Forbogstav + efternavn, så 'M. Oliver' og 'Michael Oliver' kan kobles."""
+    p = ref_norm(name).split()
+    return (p[0][0] + " " + p[-1]) if len(p) >= 2 else ref_norm(name)
+
+
+def referee_history(fixtures, results, stats, now, errors, max_n=30):
+    """Finder de udpegede dommeres seneste kampe og sørger for at de har statistik.
+    Returnerer {dommernavn: [kamp-id, nyeste først]} for dommerne i de kommende kampe."""
+    want = {f["ref"] for f in fixtures if f.get("ref")}
+    if not want:
+        return {}
+    try:
+        with open("refcache.json", encoding="utf-8") as fh:
+            rc = json.load(fh)
+    except (OSError, ValueError):
+        rc = {}
+    seas = rc.get("seasons") or {}
+    if not seas or now - rc.get("seasons_t", 0) > 24 * 3600:
+        try:
+            seas = {str(x["league"]["id"]): next((s["year"] for s in x.get("seasons") or [] if s.get("current")), None)
+                    for x in get("leagues", current="true").get("response", []) if x["league"]["id"] in TOP + UEFA}
+            rc["seasons"], rc["seasons_t"] = seas, now
+        except RuntimeError as e:
+            errors.append(str(e))
+    lists = rc.get("lists") or {}
+    for lid in TOP + UEFA:
+        cur = seas.get(str(lid))
+        if not cur:
+            continue
+        for season, max_age in ((cur, 12 * 3600), (cur - 1, 30 * 86400)):
+            key = f"{lid}-{season}"
+            if key in lists and now - lists[key]["t"] < max_age:
+                continue
+            try:
+                rows = [[f["fixture"]["id"], f["fixture"]["date"][:10], ref_name(f)]
+                        for f in get("fixtures", league=lid, season=season).get("response", [])
+                        if f["fixture"]["status"]["short"] in OLD_STATUSES and ref_name(f)]
+                lists[key] = {"t": now, "m": rows}
+            except RuntimeError as e:
+                errors.append(str(e))
+    keep = {f"{lid}-{y}" for lid in TOP + UEFA for y in ((seas.get(str(lid)) or 0), (seas.get(str(lid)) or 0) - 1)}
+    rc["lists"] = {k: v for k, v in lists.items() if k in keep}
+    # Saml dommernes kampe: fra kampprogrammerne og fra de kampe vi allerede har (holdenes seneste kampe).
+    by_name = {}
+    seen = set()
+    for v in rc["lists"].values():
+        for fid, day, name in v["m"]:
+            if fid not in seen:
+                seen.add(fid)
+                by_name.setdefault(name, []).append((day, fid))
+    for r in results.values():
+        if r.get("ref") and r["id"] not in seen:
+            seen.add(r["id"])
+            by_name.setdefault(r["ref"], []).append((r["d"][:10], r["id"]))
+    # Kobl forkortede navne (M. Oliver) med det fulde navn (Michael Oliver) – kun når det er entydigt:
+    # samme forbogstav + efternavn og højst ét fuldt fornavn i gruppen. Ellers bruges kun det præcise navn.
+    groups = {}
+    for name in by_name:
+        groups.setdefault(ref_key(name), set()).add(name)
+    out, need = {}, []
+    for name in sorted(want):
+        names = {name}
+        grp = groups.get(ref_key(name), set())
+        full = {n for n in grp if not ref_norm(n).split()[0:1] or len(ref_norm(n).split()[0]) > 1}
+        if len(full) <= 1:
+            names = grp | {name}
+        ms = sorted({x for n in names for x in by_name.get(n, [])}, reverse=True)[:max_n]
+        out[name] = [fid for _, fid in ms]
+        need += [fid for fid in out[name] if str(fid) not in stats or "kb" not in stats[str(fid)] or fid not in results]
+    need = list(dict.fromkeys(need))[:800]
+    for i in range(0, len(need), 20):
+        try:
+            for f in get("fixtures", ids="-".join(map(str, need[i:i + 20]))).get("response", []):
+                stats[str(f["fixture"]["id"])] = stat_of(f)
+                if f["fixture"]["status"]["short"] in OLD_STATUSES:
+                    results[f["fixture"]["id"]] = compact(f)
+        except RuntimeError as e:
+            errors.append(str(e))
+    # Kun kampe vi faktisk har statistik og resultat for
+    out = {n: [fid for fid in L if fid in results and str(fid) in stats] for n, L in out.items()}
+    with open("refcache.json", "w", encoding="utf-8") as fh:
+        json.dump(rc, fh, ensure_ascii=False, separators=(",", ":"))
+    print(f"Dommere: {len(out)} udpegede, {sum(len(v) for v in out.values())} dommerkampe, {len(need)} hentet")
+    return out
 
 
 def wanted(league):
@@ -200,7 +310,7 @@ def main():
         for t in (f["h"], f["a"]):
             for fid in (teams_c.get(str(t), {}).get("ids") or [])[:10]:
                 s = stats.get(str(fid))
-                if (s is None or (("cs" not in s or "fo" not in s) and len(need) < 600)) and fid not in need:
+                if (s is None or (("cs" not in s or "fo" not in s or "kb" not in s) and len(need) < 600)) and fid not in need:
                     need.append(fid)
     for i in range(0, len(need), 20):
         chunk = need[i:i + 20]
@@ -247,6 +357,15 @@ def main():
             if lid in TOP or tid not in table:
                 table[tid] = row
 
+    # Dommere: hver udpeget dommers seneste kampe (op til 30) i de ligaer og UEFA-turneringer vi følger,
+    # denne og sidste sæson, med kampstatistik (kort, frispark, straffespark, korttidspunkter).
+    # Kampprogrammerne (id, dato, dommer) gemmes i refcache.json, som siden ikke henter.
+    refs_out = {}
+    try:
+        refs_out = referee_history(fixtures, results, stats, now, errors)
+    except Exception as ex:  # dommerdata må aldrig stoppe resten af datahentningen
+        errors.append(f"dommere: {ex}")
+
     # Skader (kampe de næste 48 timer, opdateres hver 4. time)
     injuries = {}
     horizon = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=48)
@@ -285,7 +404,7 @@ def main():
             soon_teams[f["a"]] = seasons.get(f["code"])
     for t, season in soon_teams.items():
         key = str(t)
-        if season and (key not in pl_c or now - pl_c[key]["t"] > 24 * 3600):
+        if season and (key not in pl_c or now - pl_c[key]["t"] > 24 * 3600 or (pl_c[key]["p"] and "fc" not in pl_c[key]["p"][0])):
             try:
                 agg, page, total = {}, 1, 1
                 while page <= total and page <= 4:
@@ -293,7 +412,7 @@ def main():
                     total = (j.get("paging") or {}).get("total") or 1
                     for row in j.get("response", []):
                         pl = row["player"]
-                        a = agg.setdefault(pl["id"], {"id": pl["id"], "n": pl["name"], "pos": None, "app": 0, "min": 0, "g": 0, "sh": 0, "sot": 0, "yc": 0, "rc": 0})
+                        a = agg.setdefault(pl["id"], {"id": pl["id"], "n": pl["name"], "pos": None, "app": 0, "min": 0, "g": 0, "sh": 0, "sot": 0, "yc": 0, "rc": 0, "fc": 0})
                         for s in row.get("statistics") or []:
                             if (s.get("team") or {}).get("id") != t:
                                 continue
@@ -306,6 +425,7 @@ def main():
                             a["sot"] += (s.get("shots") or {}).get("on") or 0
                             a["yc"] += (s.get("cards") or {}).get("yellow") or 0
                             a["rc"] += (s.get("cards") or {}).get("red") or 0
+                            a["fc"] += (s.get("fouls") or {}).get("committed") or 0
                     page += 1
                 pl_c[key] = {"t": now, "p": [a for a in agg.values() if a["min"] > 0]}
             except RuntimeError as e:
@@ -313,10 +433,15 @@ def main():
                 continue
         if key in pl_c:
             players[key] = pl_c[key]["p"]
+    refetch = 0
     for t in soon_teams:
         for fid in (teams_c.get(str(t), {}).get("ids") or [])[:6]:
-            if str(fid) in pm_c:
-                continue
+            old_rows = pm_c.get(str(fid))
+            if old_rows is not None:
+                # ældre rækker mangler begåede frispark (fc): hent igen, højst 150 kampe pr. kørsel
+                if all("fc" in r for L in old_rows.values() for r in L) or refetch >= 150:
+                    continue
+                refetch += 1
             try:
                 rows = {}
                 for tm in get("fixtures/players", fixture=fid).get("response", []):
@@ -329,7 +454,8 @@ def main():
                         lst.append({"id": p["player"]["id"], "min": gm.get("minutes") or 0, "sub": bool(gm.get("substitute")),
                                     "g": (s.get("goals") or {}).get("total") or 0, "sh": (s.get("shots") or {}).get("total") or 0,
                                     "sot": (s.get("shots") or {}).get("on") or 0,
-                                    "c": ((s.get("cards") or {}).get("yellow") or 0) + ((s.get("cards") or {}).get("red") or 0)})
+                                    "c": ((s.get("cards") or {}).get("yellow") or 0) + ((s.get("cards") or {}).get("red") or 0),
+                                    "fc": (s.get("fouls") or {}).get("committed") or 0})
                     rows[str(tm["team"]["id"])] = lst
                 pm_c[str(fid)] = rows
             except RuntimeError as e:
@@ -381,7 +507,8 @@ def main():
             errors.append(str(e))
 
     keep_pm = {str(fid) for t in soon_teams for fid in (teams_c.get(str(t), {}).get("ids") or [])[:6]}
-    keep_ids = {fid for v in teams_c.values() for fid in v.get("ids", [])} | {m["id"] for v in h2h_c.values() for m in v["m"]}
+    keep_ids = {fid for v in teams_c.values() for fid in v.get("ids", [])} | {m["id"] for v in h2h_c.values() for m in v["m"]} \
+        | {fid for L in refs_out.values() for fid in L}
     # Oddshistorik til fremtidig backtest: gem Bet365- og Pinnacle-odds for kampe inden for 48 timer,
     # kun når de har ændret sig siden sidste snapshot. Én gzip-fil pr. dag i oddshist/.
     try:
@@ -424,7 +551,7 @@ def main():
         "results": sorted((r for r in results.values() if r["id"] in keep_ids), key=lambda r: r["d"]),
         "stats": {k: v for k, v in stats.items() if int(k) in keep_ids},
         "players": players, "pmatch": {k: v for k, v in pm_c.items() if k in keep_pm},
-        "h2h": h2h, "table": table, "injuries": injuries, "lineups": lineups, "odds": odds,
+        "h2h": h2h, "table": table, "refs": refs_out, "injuries": injuries, "lineups": lineups, "odds": odds,
         "errors": errors[:30], "calls": calls,
         "bet_names": bet_names,
         "cache": {"bet_names": bet_names, "players": pl_c, "teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c,
@@ -437,7 +564,7 @@ def main():
         print("Fejl:", e)
 
 
-PLAYER_BET = re.compile(r"scorer|to score|booked|card|shots", re.I)
+PLAYER_BET = re.compile(r"scorer|to score|booked|card|shots|foul", re.I)
 
 
 def player_odds(bets):

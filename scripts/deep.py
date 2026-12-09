@@ -41,6 +41,7 @@ res = sorted(d["results"], key=lambda r: r["d"])
 stats = d.get("stats", {})
 odds = d.get("odds", {})
 fx_by = {f["id"]: f for f in d["fixtures"]}
+KORT = c.get("kort") or {}  # kortmodellen fra dommeranalysen (engine.js) for alle kampe
 
 
 # ---------- Elo ----------
@@ -212,7 +213,10 @@ for x in c.get("wide") or c["loose"]:
     cd = (lambda v: min(0.97, max(0.03, FIT["dixon_coles"]["a"] + FIT["dixon_coles"]["b"] * v))) if FIT.get("dixon_coles") else (lambda v: v)
     p_site_c = cs(p_site)
     p_dc_c = cd(p_dc) if p_dc is not None else None
-    mods = [v for v in (p_site_c, p_dc_c) if v is not None]
+    # Kortspil: kortmodellen fra dommeranalysen (ligasnit × holdenes kortprofil × dommerens faktor, kalibreret walk-forward)
+    # er den anden model i stedet for Dixon-Coles, som kun handler om mål.
+    p_card = x.get("pk") if re.match(r"^k[ou]", mk) else None
+    mods = [v for v in (p_site_c, p_dc_c, p_card) if v is not None]
     p_mod = sum(mods) / len(mods)
     if p_mkt is None:
         p_est = p_mod * 0.8 + 0.5 * 0.2
@@ -237,9 +241,11 @@ for x in c.get("wide") or c["loose"]:
     if player and x.get("pid"):
         rows = sorted(((int(f), r) for f, tm in (d.get("pmatch") or {}).items() for L in tm.values() for r in L if r["id"] == x["pid"]),
                       key=lambda t: -t[0])[:10]
-        key = re.search(r"(g|sot|sh|card)$", mk).group(1)
-        need = 2 if key == "sh" else 1
-        val = lambda r: r["c"] if key == "card" else r[key]
+        key = re.search(r"(fo1|fo2|card|sot|sh|g)$", mk).group(1)
+        need = 2 if key in ("sh", "fo2") else 1
+        val = lambda r: r["c"] if key == "card" else r.get("fc") if key.startswith("fo") else r[key]
+        if key.startswith("fo"):
+            rows = [t for t in rows if t[1].get("fc") is not None]
         hits = [val(r) >= need for _, r in rows]
         x["comps"] = [f"Seneste {len(rows)} kampe: {sum(hits)}/{len(rows)} ramte (" + ", ".join(f"{val(r)} på {r['min']} min." for _, r in rows) + ")",
                       f"Seneste 5: {sum(hits[:5])}/{min(5, len(rows))}"] if rows else []
@@ -252,7 +258,7 @@ for x in c.get("wide") or c["loose"]:
     if player and x.get("pid"):
         mins = [r["min"] for _, r in rows[:5]] if rows else []
         avg_min = round(sum(mins) / len(mins)) if mins else None
-    cat = ("psot" if mk.endswith("sot") else "psh" if mk.endswith("sh") else "pg" if mk.endswith("g") else "pcard") if player else \
+    cat = ("pfoul" if re.search(r"fo[12]$", mk) else "psot" if mk.endswith("sot") else "psh" if mk.endswith("sh") else "pg" if mk.endswith("g") else "pcard") if player else \
         "ou" if re.match(r"^[ou]\d\d$", mk) else "btts" if mk.startswith("btts") else "dc" if mk in ("1x", "x2", "w1", "w2") else \
         "tg" if mk in ("hs", "as", "h15", "a15") else "corn" if re.match(r"^[ha]?c[ou]", mk) else "card" if re.match(r"^k[ou]", mk) else "andet"
     if player:
@@ -277,6 +283,12 @@ for x in c.get("wide") or c["loose"]:
         nobet.append("lille stikprøve")
     if sharp is not None and sharp < -0.03:
         nobet.append("Bet365 betaler under Pinnacles fair pris")
+    # Dommeranalyse: kort- og frisparkspil kræver en udpeget dommer med mindst 8 kampe med kortdata
+    if cat in ("card", "pcard", "pfoul"):
+        if not x.get("ref"):
+            nobet.append("dommer ikke udpeget")
+        elif (x.get("refN") or 0) < 8:
+            nobet.append("for få kampe for dommeren")
     # Datagrundlag: antal unikke kampe bag tallene (seneste-10 for hvert hold + indbyrdes; hjemme/ude er delmængder og tælles ikke igen)
     if player:
         n_data = len(rows)
@@ -292,7 +304,7 @@ for x in c.get("wide") or c["loose"]:
     out.append({**x, "stake": stake, "cat": cat, "avg_min": avg_min, "nobet": nobet, "n_data": n_data, "unc": round(unc, 3), "strength": strength,
                 "elo": {"h": round(elo[h]), "a": round(elo[a]), "diff": round(elo[h] + 65 - elo[a]), "nh": games[h], "na": games[a]},
                 "xg": {"h": fh, "a": fa}, "lam": [round(lam_h, 2), round(lam_a, 2)],
-                "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_mc": p_mc and round(p_mc, 3),
+                "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_card": p_card, "kmu": x.get("kmu"), "p_mc": p_mc and round(p_mc, 3),
                 "p_mkt": p_mkt and round(p_mkt, 3), "mkt_src": mkt_src, "p_book": imp and round(imp, 3),
                 "p_est": round(p_est, 3), "spread": round(spread, 3), "ev": ev is not None and round(ev, 3) or ev,
                 "best": best, "ev_best": ev_best and round(ev_best, 3), "sharp": sharp and round(sharp, 3), "p_mod": round(p_mod, 3), "p_site_cal": round(p_site_c, 3), "o0": m0, "nbook": od.get("n"),
@@ -316,10 +328,21 @@ if DAY == "all":
             sharp = o * p_mkt - 1
             if sharp < 0.03 or p_mkt < 0.50:  # kan alligevel ikke blive value
                 continue
+            nb = ["odds under 1,20"] if o < 1.20 else []
+            kt = KORT.get(str(fx["id"])) if re.match(r"^k[ou]", mk) else None
+            if re.match(r"^k[ou]", mk):
+                # Dommeranalysen: kortspil kun med udpeget dommer (≥ 8 kampe), og kortmodellen må ikke være klart uenig med Pinnacle
+                if not fx.get("ref"):
+                    nb.append("dommer ikke udpeget")
+                elif not kt or kt.get("refN", 0) < 8:
+                    nb.append("for få kampe for dommeren")
+                if kt and kt["p"].get(mk) is not None and kt["p"][mk] < p_mkt - 0.10:
+                    nb.append("kortmodellen (dommer + hold) er uenig")
             best = (od.get("best") or {}).get(mk)
             out.append({"fid": fx["id"], "d": fx["d"], "lg": fx.get("lg"), "m": f"{fx.get('hn')} – {fx.get('an')}", "mk": mk,
                         "lab": mk, "o": o, "p": p_mkt, "h": fx.get("h"), "a": fx.get("a"), "hn": fx.get("hn"), "an": fx.get("an"),
-                        "scan": True, "nobet": ["odds under 1,20"] if o < 1.20 else [], "stake": 0.0, "cat": None,
+                        "scan": True, "nobet": nb, "stake": 0.0, "cat": "card" if kt is not None or re.match(r"^k[ou]", mk) else None,
+                        "p_card": kt["p"].get(mk) if kt else None, "kmu": kt["mu"] if kt else None,
                         "n_data": None, "unc": 0.02, "strength": "Pinnacle", "p_mkt": round(p_mkt, 3), "mkt_src": "Pinnacle",
                         "p_book": round(1 / o, 3), "p_est": round(p_mkt, 3), "spread": 0.0, "ev": round(sharp, 3), "best": best,
                         "sharp": round(sharp, 3), "q": 0})
@@ -389,4 +412,4 @@ json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"{len(out)} kandidater for {DAY}; Pinnacle-linjer: {sum(1 for z in out if z['mkt_src'] == 'Pinnacle')}")
 for z in out[:30]:
     print(f"{z['q']:5.1f} {z['d'][11:16]} {z['m'][:34]:34} {z['lab'][:38]:38} o {z['o']} est {z['p_est']:.2f} "
-          f"(site {z['p_site']:.2f} dc {z['p_dc']} mkt {z['p_mkt']} {z['mkt_src']}) EV {z['ev']} best {z['best']}")
+          f"(site {z.get('p_site')} dc {z.get('p_dc')} mkt {z['p_mkt']} {z['mkt_src']}) EV {z['ev']} best {z['best']}")

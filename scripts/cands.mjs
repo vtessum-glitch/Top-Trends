@@ -6,5 +6,6 @@ import { E, load } from './selection.mjs';
 const ctx = load(process.argv[2] || '.');
 const out = {};
 for (const m of ['strict', 'std', 'loose', 'wide']) out[m] = ctx ? E.cands(ctx, m) : [];
+out.kort = ctx ? E.cardTable(ctx) : {}; // dommeranalysens kortmodel for alle kampe (bruges af deep.py til kortspil)
 fs.writeFileSync(process.argv[3], JSON.stringify(out, null, 1));
-console.log(Object.entries(out).map(([k, v]) => k + '=' + v.length).join(' '));
+console.log(Object.entries(out).map(([k, v]) => k + '=' + (Array.isArray(v) ? v.length : Object.keys(v).length)).join(' '));
