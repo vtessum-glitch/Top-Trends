@@ -103,3 +103,6 @@ Hent data og kør igen: `python3 scripts/backtest.py --hent hist/` og `python3 s
   - Ved 75 % ville der være 3 bets, alle til odds 1,20–1,22 og med EV omkring −6 til −7 %.
   - Årsagen er matematisk: odds på 1,20 svarer til 83 % med margin og ca. 79–80 % uden. Et markedsforankret estimat når kun 80 %+, når markedet selv næsten er der.
   - Bets på 1,30+ med 80 %+ vil derfor være sjældne. Når de dukker op, vil de typisk have positiv EV og også kvalificere sig som value bets.
+
+## Kortspil markeres som usikre (9. dec. 2026)
+Viktors valg efter auditten: kortspil (samlede kort og spillerkort) vises med konklusionen «Interessant, men utilstrækkeligt datagrundlag», også når de står som value. Grunden er, at det ikke er tjekket, om Bet365 og Pinnacle tæller røde kort og andet gule kort ens. Gør de ikke, er prisforskellen en regelforskel og ikke en fordel. Spillene logges og vises stadig, så CLV og resultater kan følges. Markeringen sidder i `verdict()` i `engine.js` og fjernes, når reglerne er tjekket.

@@ -3,3 +3,4 @@ picks_now.json
 cands.json
 deep.json
 deep_all.json
+__pycache__/

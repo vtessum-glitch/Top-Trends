@@ -2,10 +2,11 @@ name: Opdater kampdata
 
 on:
   schedule:
-    # To opdateringer om dagen: formiddag og eftermiddag (dansk tid 8–10 og 14–16 om vinteren, en time senere om sommeren).
-    # GitHub starter planlagte kørsler "efter bedste evne" og dropper nogle, så hver opdatering har fire forsøg
-    # (xx:07 og xx:37 i to timer). Jobbet "gate" springer et forsøg over, når data allerede er hentet i den runde.
-    - cron: "7,37 7,8,13,14 * * *"
+    # To opdateringer om dagen: en formiddagsrunde fra kl. 8 og en eftermiddagsrunde fra kl. 14 dansk tid.
+    # GitHub starter planlagte kørsler sent eller dropper dem (i dec. 2026 kom kun én kørsel i døgnet, 5–6 timer for sent),
+    # så der forsøges hver halve time fra ca. kl. 6 til 24 dansk tid. Jobbet "gate" (scripts/gate.py) kører kun den fulde
+    # opdatering, når den seneste runde ikke allerede er hentet; et sprunget forsøg indhentes ved det næste.
+    - cron: "7,37 5-22 * * *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -18,6 +19,7 @@ on:
       - "scripts/tracker.py"
       - "scripts/calib.py"
       - "scripts/check_health.py"
+      - "scripts/gate.py"
       - "scripts/cands.mjs"
       - "scripts/selection.mjs"
       - "engine.js"
@@ -39,26 +41,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: data_af.json
+          sparse-checkout: |
+            data_af.json
+            scripts/gate.py
           sparse-checkout-cone-mode: false
       - name: Er data allerede hentet i denne runde?
         id: check
         env:
           EVENT: ${{ github.event_name }}
-        run: |
-          python3 - <<'PY'
-          import datetime as dt, json, os
-          run = "true"
-          if os.environ["EVENT"] == "schedule":
-              try:
-                  t = dt.datetime.fromisoformat(json.load(open("data_af.json"))["generated"])
-                  if dt.datetime.now(dt.timezone.utc) - t < dt.timedelta(hours=2):
-                      run = "false"
-                      print(f"Data blev hentet {t.isoformat()} – springer over.")
-              except Exception as e:
-                  print("Kunne ikke læse data_af.json:", e)
-          open(os.environ["GITHUB_OUTPUT"], "a").write(f"run={run}\n")
-          PY
+        run: python3 scripts/gate.py data_af.json
   update:
     needs: gate
     if: needs.gate.outputs.run == 'true'

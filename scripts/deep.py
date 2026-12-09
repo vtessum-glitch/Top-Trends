@@ -159,13 +159,22 @@ def novig(mk, book):
 
 
 import datetime as _dt
-NOW = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=1))).isoformat()
+import os as _os
+# TT_NOW (ISO-tid) kan sætte "nu" i tests, som i scripts/selection.mjs
+NOW_DT = (_dt.datetime.fromisoformat(_os.environ["TT_NOW"].replace("Z", "+00:00")) if _os.environ.get("TT_NOW")
+          else _dt.datetime.now(_dt.timezone.utc))
+NOW = NOW_DT.astimezone(_dt.timezone(_dt.timedelta(hours=1))).isoformat()
+
+
+def started(d):
+    """Er kampen startet? Sammenligner tidspunkter, ikke tekst (tekst gav en times fejl i sommertid, +02:00)."""
+    return _dt.datetime.fromisoformat(d.replace("Z", "+00:00")) <= NOW_DT
 rng = random.Random(7)
 out = []
 for x in c.get("wide") or c["loose"]:
     if DAY != "all" and x["d"][:10] != DAY:
         continue
-    if DAY == "all" and x["d"] < NOW:
+    if DAY == "all" and started(x["d"]):
         continue
     fx = fx_by.get(x["fid"]) or {}
     od = odds.get(str(x["fid"])) or {}
@@ -304,7 +313,7 @@ if DAY == "all":
     seen = {(z["fid"], z["mk"]) for z in out}
     for fid_s, od in odds.items():
         fx = fx_by.get(int(fid_s)) if fid_s.isdigit() else None
-        if not fx or not fx.get("d") or fx["d"] < NOW:
+        if not fx or not fx.get("d") or started(fx["d"]):
             continue
         pin, b365 = od.get("pin") or {}, od.get("m") or {}
         for mk, o in b365.items():
@@ -387,6 +396,9 @@ if DAY == "all":
     print(f"good.json: {len(good)} bets ud af {len(out)} kandidater · pr. dag {perday}")
 json.dump(out, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(f"{len(out)} kandidater for {DAY}; Pinnacle-linjer: {sum(1 for z in out if z['mkt_src'] == 'Pinnacle')}")
+# Oversigt i loggen. Spil fra Pinnacle-scannet har ingen site-/Dixon-Coles-tal (før: KeyError 'p_site', så hver kørsel blev rød).
 for z in out[:30]:
-    print(f"{z['q']:5.1f} {z['d'][11:16]} {z['m'][:34]:34} {z['lab'][:38]:38} o {z['o']} est {z['p_est']:.2f} "
-          f"(site {z['p_site']:.2f} dc {z['p_dc']} mkt {z['p_mkt']} {z['mkt_src']}) EV {z['ev']} best {z['best']}")
+    ps = z.get("p_site")
+    print(f"{z['q']:5.1f} {z['d'][11:16]} {z['m'][:34]:34} {str(z['lab'])[:38]:38} o {z['o']} est {z['p_est']:.2f} "
+          f"(site {'–' if ps is None else f'{ps:.2f}'} dc {z.get('p_dc')} mkt {z.get('p_mkt')} {z.get('mkt_src')}) EV {z.get('ev')} best {z.get('best')}"
+          + (" [Pinnacle-scan]" if z.get("scan") else ""))
