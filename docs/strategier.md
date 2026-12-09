@@ -118,3 +118,18 @@ Aktiveres automatisk for alle kortspil (samlede kort over/under) og spillerspil 
 
 ## Kortspil markeres som usikre (9. dec. 2026)
 Viktors valg efter auditten: kortspil (samlede kort og spillerkort) vises med konklusionen «Interessant, men utilstrækkeligt datagrundlag», også når de står som value. Grunden er, at det ikke er tjekket, om Bet365 og Pinnacle tæller røde kort og andet gule kort ens. Gør de ikke, er prisforskellen en regelforskel og ikke en fordel. Spillene logges og vises stadig, så CLV og resultater kan følges. Markeringen sidder i `verdict()` i `engine.js` og fjernes, når reglerne er tjekket.
+
+## Margin fjernes med Shins metode (9. dec. 2026)
+
+Pinnacles sandsynlighed uden margin regnes nu med Shins metode i stedet for proportionalt (deep.py `shin()`,
+engine.js `TTE.shin`, samme tal på siden). Marginen ligger tungest på de lange odds, så favoritten får lidt mere.
+
+Tjek på Pinnacles lukkeodds, 17.591 markeder (1X2 og over/under 2,5; 8 ligaer, 2022/23–2024/25, football-data.co.uk):
+
+| Metode | Log-loss | Udfald ≥ 50 %: forudsagt / faktisk |
+|---|---|---|
+| Proportional | 0,81670 | 59,6 % / 61,2 % |
+| Shin | 0,81637 | 59,9 % / 61,1 % |
+
+Shin er en smule bedre kalibreret; begge undervurderer stadig favoritter lidt. Effekt den 9. dec.: 3 value-bets i stedet
+for 2 (alle kortspil, så de vises stadig som usikre). To-vejs markeder får samme resultat som at trække halv margin fra hver side.

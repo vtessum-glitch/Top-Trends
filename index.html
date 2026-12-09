@@ -419,7 +419,7 @@ nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip)
 .soon{color:var(--acc2);font-size:13px;margin-left:6px}
 </style>
 <script src="motivation.js?v=1"></script>
-<script src="engine.js?v=8"></script>
+<script src="engine.js?v=9"></script>
 <script>
 {
 /* Analyse og udvælgelse af spil ligger i engine.js (window.TTE), som også bruges af scripts i GitHub Actions. */
@@ -1123,7 +1123,7 @@ function tstat(hist,T,S){const L=hist.slice(0,10),n=L.length;if(!n)return null;c
     sog:av(m=>{const v=side(m,'sog');return v&&v[0]}),co:av(m=>{const v=side(m,'cs');return v&&v[0]}),coa:av(m=>{const v=side(m,'cs');return v&&v[1]}),ca:av(m=>{const v=side(m,'ks');return v&&v[0]}),
     btts:L.map(m=>m.hg>0&&m.ag>0),o25:L.map(m=>m.hg+m.ag>=3),cs:L.map(m=>gag(m,T)===0),fts:L.map(m=>gfor(m,T)===0)}}
 const f1=o=>o?dk(o.v.toFixed(1)):'–',f2=o=>o?dk(o.v.toFixed(2)):'–',fr=s=>s&&s.length?sbar(s.filter(Boolean).length,s.length,s):'–';
-function novigJS(book,keys){if(!book||!keys.every(k=>book[k]))return null;const inv=keys.map(k=>1/book[k]),s=inv.reduce((a,b)=>a+b,0);return inv.map(v=>v/s)}
+function novigJS(book,keys){if(!book||!keys.every(k=>book[k]))return null;return TTE.shin(keys.map(k=>book[k]))} /* Shins metode, som deep.py */
 function reasonFor(fx,r,g,a){const out=[],sup=r.comps.filter(c=>c.n>=4&&c.rate>=r.base+.15).sort((x,y)=>y.rate-x.rate).slice(0,3);
   out.push(`<b>Hvad spillet er:</b> ${esc(mdesc(fx,r))}`);
   const vis=r.comps.filter(c=>c.n&&!c.model);

@@ -134,19 +134,42 @@ def pair_key(k):
     return {"btts": "bttsn", "bttsn": "btts"}.get(k)
 
 
+def shin(odds):
+    """Sandsynligheder uden margin efter Shins metode (Shin 1993; Štrumbelj 2014: mere præcis end proportional).
+
+    Proportional fjernelse lægger lige meget margin på alle udfald i forhold til prisen. I virkeligheden ligger
+    marginen tungest på de lange odds (favorit/longshot-bias), så Shin giver favoritten lidt mere og
+    outsideren lidt mindre. z = andelen af "insider"-penge, findes så sandsynlighederne summer til 1."""
+    pi = [1 / o for o in odds]
+    S = sum(pi)
+    if S <= 1:  # ingen margin (eller fejl i data): proportional
+        return [x / S for x in pi]
+
+    def ps(z):
+        return [(math.sqrt(z * z + 4 * (1 - z) * x * x / S) - z) / (2 * (1 - z)) for x in pi]
+
+    lo, hi = 0.0, 0.4
+    for _ in range(60):
+        z = (lo + hi) / 2
+        if sum(ps(z)) > 1:
+            lo = z
+        else:
+            hi = z
+    p = ps((lo + hi) / 2)
+    t = sum(p)
+    return [x / t for x in p]
+
+
 def novig(mk, book):
-    """Markedets sandsynlighed uden margin ud fra én bookmakers odds."""
+    """Markedets sandsynlighed uden margin ud fra én bookmakers odds (Shins metode)."""
     if not book:
         return None
     if mk in ("w1", "w2", "1x", "x2") and all(book.get(k) for k in ("w1", "wx", "w2")):
-        inv = {k: 1 / book[k] for k in ("w1", "wx", "w2")}
-        s = sum(inv.values())
-        p = {k: v / s for k, v in inv.items()}
+        p = dict(zip(("w1", "wx", "w2"), shin([book[k] for k in ("w1", "wx", "w2")])))
         return {"w1": p["w1"], "w2": p["w2"], "1x": p["w1"] + p["wx"], "x2": p["wx"] + p["w2"]}[mk]
     pk = pair_key(mk)
     if pk and book.get(mk) and book.get(pk):
-        a, b = 1 / book[mk], 1 / book[pk]
-        return a / (a + b)
+        return shin([book[mk], book[pk]])[0]
     return None
 
 

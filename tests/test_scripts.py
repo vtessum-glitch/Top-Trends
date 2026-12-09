@@ -140,5 +140,26 @@ class Weblite(unittest.TestCase):
         self.assertEqual(weblite.lite(d), {"generated": "x", "fixtures": [1], "odds": {"1": {}}})
 
 
+
+
+class Margin(unittest.TestCase):
+    def test_shin_som_engine(self):
+        # deep.py kører ved import, så funktionen hentes ud af kildekoden
+        src = open(os.path.join(ROOT, "scripts", "deep.py"), encoding="utf-8").read()
+        start = src.index("def shin(")
+        ns = {"math": __import__("math")}
+        exec(src[start:src.index("\ndef novig(")], ns)
+        p = ns["shin"]([1.25, 4.2])
+        m = 1 / 1.25 + 1 / 4.2 - 1
+        self.assertAlmostEqual(sum(p), 1, places=9)
+        self.assertAlmostEqual(p[0], 1 / 1.25 - m / 2, places=6)
+        q = ns["shin"]([2.1, 3.4, 3.6])
+        self.assertAlmostEqual(sum(q), 1, places=9)
+        out = subprocess.run(["node", "-e", "console.log(JSON.stringify(require('./engine.js').shin([2.1,3.4,3.6])))"],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        for a, b in zip(q, json.loads(out)):
+            self.assertAlmostEqual(a, b, places=9)
+
+
 if __name__ == "__main__":
     unittest.main()

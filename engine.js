@@ -328,6 +328,13 @@ function pOdds(fx,kind,name){const P=fx.odds&&fx.odds.p;if(!P)return null;const 
       return {o,b:bn}}}
   return null}
 
+/* Sandsynligheder uden margin efter Shins metode – samme som deep.py's shin(). Marginen ligger tungest på de lange
+   odds, så favoritten får lidt mere end ved proportional fjernelse. */
+function shin(odds){const pi=odds.map(o=>1/o),S=pi.reduce((a,b)=>a+b,0);if(S<=1)return pi.map(x=>x/S);
+  const ps=z=>pi.map(x=>(Math.sqrt(z*z+4*(1-z)*x*x/S)-z)/(2*(1-z)));let lo=0,hi=.4;
+  for(let i=0;i<60;i++){const z=(lo+hi)/2;if(ps(z).reduce((a,b)=>a+b,0)>1)lo=z;else hi=z}
+  const p=ps((lo+hi)/2),t=p.reduce((a,b)=>a+b,0);return p.map(x=>x/t)}
+
 /* ---------- datakilde og forberedelse (det scanGH gjorde med de hentede data) ---------- */
 // Vælger datasæt som siden: API-Football så længe det er under 36 timer gammelt og har kampe, der ikke er startet,
 // ellers football-data.org, ellers det gamle API-Football. (Tidligere 6 timer: med to opdateringer om dagen skiftede siden
@@ -471,7 +478,7 @@ function run(af,fd,o){o=o||{};const now=o.now!=null?o.now:Date.now();
 
 return {dk,gfor,gag,tot,sOf,firstOf,cornOf,cardOf,PROPS,MK,NOTE,tcOwn,tcOpp,W,YEAR,poissonModel,teamModel,computeBase,evalRec,analyzeMatch,teamStreaks,
   LEAGUES,RANK,FDC,FDRANK,MODES,modeOf,teamModelTable,teamAvg,PK,norm,pOdds,oddFor,goodOf,dataCheck,okVal,buildPlayers,
-  afFresh,pickSource,prepare,analyzeAll,cands,picks,run,VERDICTS,verdict,isCardMarket,comboSum,
+  afFresh,pickSource,prepare,analyzeAll,cands,picks,run,VERDICTS,verdict,isCardMarket,comboSum,shin,
   KCAL,kcalOf,REFMIN,kOk,KLINES,FLINES,nbOver,leagueCards,teamCardProfile,cardLambda,refRows,refSummary,cardModel,cardMarketP,isCardMk,refReport,cardTable,
   motVeto,motRot,TTM};
 });

@@ -163,3 +163,14 @@ test('flere mållinjer (o35, u15 …) vises kun som value fra Pinnacle-scannet, 
   const p = E.picks(ctx, 'value').find((p) => `${p.fid}|${p.mk}` === key);
   assert.ok(p && /mål i kampen/.test(p.lab), key);
 });
+
+test('Shins metode: summer til 1, favoritten får lidt mere end proportionalt, og to-vejs = lige margin på begge', () => {
+  const p = E.shin([1.25, 4.2]);
+  assert.ok(Math.abs(p[0] + p[1] - 1) < 1e-9);
+  const prop = (1 / 1.25) / (1 / 1.25 + 1 / 4.2);
+  assert.ok(p[0] > prop);
+  const m = 1 / 1.25 + 1 / 4.2 - 1;
+  assert.ok(Math.abs(p[0] - (1 / 1.25 - m / 2)) < 1e-6);
+  const q = E.shin([2.1, 3.4, 3.6]);
+  assert.ok(Math.abs(q.reduce((a, b) => a + b, 0) - 1) < 1e-9 && q[0] > (1 / 2.1) / (1 / 2.1 + 1 / 3.4 + 1 / 3.6));
+});
