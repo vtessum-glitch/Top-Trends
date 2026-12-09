@@ -1,0 +1,108 @@
+{
+ "generated": "2026-12-09T15:30:07.998Z",
+ "data": "2026-12-08T19:33:04+00:00",
+ "kort": {
+  "n": 979,
+  "nRef5": 33,
+  "best": {
+   "kT": 50,
+   "kR": 15,
+   "r": 100
+  },
+  "ll": -2.1123,
+  "llLeagueOnly": -2.1184,
+  "llNoRef": -2.1156,
+  "refGainPerMatch": 0.0346,
+  "mean": 4.08,
+  "predMean": 4.11,
+  "calib": {
+   "line": 4.5,
+   "bins": [
+    {
+     "fra": 0,
+     "til": 0.2,
+     "n": 7,
+     "forventet": 0.186,
+     "faktisk": 0.143
+    },
+    {
+     "fra": 0.2,
+     "til": 0.35,
+     "n": 291,
+     "forventet": 0.298,
+     "faktisk": 0.296
+    },
+    {
+     "fra": 0.35,
+     "til": 0.5,
+     "n": 561,
+     "forventet": 0.412,
+     "faktisk": 0.405
+    },
+    {
+     "fra": 0.5,
+     "til": 0.65,
+     "n": 120,
+     "forventet": 0.542,
+     "faktisk": 0.533
+    }
+   ]
+  }
+ },
+ "frispark": {
+  "n": 977,
+  "nRef5": 32,
+  "best": {
+   "kT": 10,
+   "kR": 25,
+   "r": 100
+  },
+  "ll": -3.0807,
+  "llLeagueOnly": -3.121,
+  "llNoRef": -3.0816,
+  "refGainPerMatch": 0.0329,
+  "mean": 24.68,
+  "predMean": 24.35,
+  "calib": {
+   "line": 22.5,
+   "bins": [
+    {
+     "fra": 0.2,
+     "til": 0.35,
+     "n": 37,
+     "forventet": 0.303,
+     "faktisk": 0.378
+    },
+    {
+     "fra": 0.35,
+     "til": 0.5,
+     "n": 195,
+     "forventet": 0.445,
+     "faktisk": 0.436
+    },
+    {
+     "fra": 0.5,
+     "til": 0.65,
+     "n": 390,
+     "forventet": 0.583,
+     "faktisk": 0.631
+    },
+    {
+     "fra": 0.65,
+     "til": 0.8,
+     "n": 284,
+     "forventet": 0.713,
+     "faktisk": 0.768
+    },
+    {
+     "fra": 0.8,
+     "til": 1.01,
+     "n": 71,
+     "forventet": 0.86,
+     "faktisk": 0.915
+    }
+   ]
+  }
+ },
+ "note": "kT/kR: krympning mod ligasnittet (antal kunstige ligakampe). 1e9 = faktoren bruges ikke. r: spredning i negativ binomial. ll: gns. log-likelihood pr. kamp (højere er bedre)."
+}

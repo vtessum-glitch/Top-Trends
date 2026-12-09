@@ -75,7 +75,10 @@ test('scripts/cands.mjs og scripts/log_picks.mjs skriver de samme spil', () => {
   for (const f of ['data_af.json', 'data.json', 'good.json']) fs.copyFileSync(path.join(FX, f), path.join(dir, f));
   const env = { ...process.env, TT_NOW: exp.af.now };
   execFileSync('node', [path.join(ROOT, 'scripts/cands.mjs'), dir, path.join(dir, 'cands.json')], { env });
-  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'cands.json'), 'utf8')), exp.af.cands);
+  const cj = JSON.parse(fs.readFileSync(path.join(dir, 'cands.json'), 'utf8'));
+  assert.ok(cj.kort && typeof cj.kort === 'object', 'cands.json har kortmodellen (dommeranalyse)');
+  delete cj.kort;
+  assert.deepEqual(cj, exp.af.cands);
   execFileSync('node', [path.join(ROOT, 'scripts/log_picks.mjs')], { env, cwd: dir });
   const p = JSON.parse(fs.readFileSync(path.join(dir, 'picks_now.json'), 'utf8')).picks;
   assert.deepEqual(p, { value: exp.af.picks.value, hp: exp.af.picks.hp });
@@ -86,6 +89,43 @@ test('siden bruger engine.js og har ikke sin egen kopi af logikken', () => {
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   assert.match(html, /<script src="engine\.js[^"]*"><\/script>/);
   for (const name of ['function analyzeMatch', 'function computeBase', 'function prepare', 'PLAY.push(']) assert.ok(!html.includes(name), name);
+});
+
+/* ---------- dommeranalyse: kort og frispark ---------- */
+test('negativ binomial: P(over) stemmer med Poisson for stort r og summerer korrekt', () => {
+  const pois = (mu, l) => { let p = Math.exp(-mu), c = 0; for (let x = 0; x <= Math.floor(l); x++) { c += p; p *= mu / (x + 1); } return 1 - c; };
+  for (const mu of [2.5, 4.2, 6]) for (const l of [3.5, 4.5]) assert.ok(Math.abs(E.nbOver(mu, 1e6, l) - pois(mu, l)) < 1e-4);
+  assert.ok(E.nbOver(4.2, 5, 4.5) > 0 && E.nbOver(4.2, 5, 4.5) < 1);
+  assert.ok(E.nbOver(4.2, 5, 8.5) > E.nbOver(4.2, 1e6, 8.5), 'større spredning giver tykkere hale');
+});
+test('statistik uden data (0 skud og 0 frispark) tæller ikke som 0 kort', () => {
+  assert.equal(E.kOk({ k: 0, ks: [0, 0], fo: [0, 0], sh: [0, 0] }), false);
+  assert.equal(E.kOk({ k: 3, ks: [1, 2], fo: [12, 10], sh: [9, 11] }), true);
+});
+test('dommerens faktor krympes mod ligasnittet, og intensitet ganges på', () => {
+  const L = { h: 2, a: 2 }, t = { n: 10, own: 20, prov: 20 }, P = { kT: 6, kR: 10 };
+  const no = E.cardLambda(L, t, t, null, P, 1), hi = E.cardLambda(L, t, t, { n: 10, rs: 15 }, P, 1);
+  assert.ok(Math.abs(no.mu - 4) < 1e-9);
+  assert.ok(Math.abs(hi.fR - 1.25) < 1e-9, '10 kampe med 1,5× ligasnittet og kR=10 giver 1,25');
+  assert.ok(Math.abs(E.cardLambda(L, t, t, null, P, 1.1).mu - 4.4) < 1e-9);
+});
+test('kortspil kræver udpeget dommer med mindst 8 kampe', () => {
+  const r = { id: 'ko4.5', grp: 'hk', p: .8, score: 99, against: [], support: 9, comps: [{ key: 'A', n: 10 }, { key: 'B', n: 10 }] };
+  const mm = E.modeOf('loose'), fx = { odds: { m: { 'ko4.5': 1.6 } }, miss: [] };
+  assert.equal(E.okVal({ ...fx }, r, { af: true, mm }), false, 'ingen dommer');
+  assert.equal(E.okVal({ ...fx, ref: 'X', refS: { n: 5 } }, r, { af: true, mm }), false, 'for få kampe');
+  assert.equal(E.okVal({ ...fx, ref: 'X', refS: { n: 12 } }, r, { af: true, mm }), true);
+});
+test('dommeranalysen siger det tydeligt, når dommeren ikke er udpeget, og opfinder ingen dommertal', () => {
+  const ctx = load(FX, { now: Date.parse(exp.af.now) });
+  const a = ctx.ALL.find(a => a.it.kc), it = a.it;
+  const saved = it.fx.ref; it.fx.ref = null; it.kc = { ...it.kc, ref: null }; it.kmod = null;
+  const rr = E.refReport(it, ctx.S, ctx.PD, 'ko4.5');
+  assert.equal(rr.appointed, false);
+  assert.ok(rr.warn.some(w => /ikke udpeget/.test(w)));
+  assert.equal(rr.R, null); assert.equal(rr.fit, null);
+  for (const l of rr.cardLines) assert.ok(l.ref == null);
+  it.fx.ref = saved;
 });
 
 test('konklusion: høj sandsynlighed med negativ EV er ingen dokumenteret værdi', () => {

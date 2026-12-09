@@ -362,7 +362,7 @@ section.sec.folded h2{margin-bottom:0}
   <p><b>Kravniveauer.</b> «Skrappest»: 75 %+, score 75+, 4+ støttende kilder, ingen imod, mindst +3 % værdi, 3+ indbyrdes opgør på 3 år og statistik for 9 af 10 kampe. «Standard»: 70 %+, score 70+, 4+ kilder, ingen imod, positiv værdi, 2+ indbyrdes opgør og 8 af 10 kampe. «Alle gode bets» (standard): alle spil der klarer kvalitetskravene nedenfor. Oven i alle tre niveauer gælder kvalitetsfilteret fra den dybe analyse: estimeret sandsynlighed (streak-model + Dixon-Coles + marked uden margin) mindst 65 %, streak-model mindst 70 %, forventet værdi mindst +3 % ved Bet365-odds på mindst 1,20, nok kampe at bygge på og spillere med mindst 70 minutter i snit.</p>
   <p><b>Kun komplette kampe.</b> En kamp bruges kun, hvis begge hold har mindst 10 kampe og 4 hjemme-/udekampe i datasættet, der er mindst 2 indbyrdes opgør inden for de seneste 3 år (ældre opgør bruges slet ikke), kampstatistik for mindst 8 af de seneste 10 kampe, skadelisten er hentet, Bet365 har odds, og tabellen giver en målmodel. Kortspil kræver desuden en kendt dommer med mindst 5 kampe. Kampe der mangler noget, står under «Alle kampe» med årsagen. Med «Kun de bedste» skal spillet også have score 70+, mindst 4 støttende kilder, ingen kilder imod og positiv værdi.</p>
   <p><b>Spillerspil.</b> For spillere der har startet mindst 3 af holdets seneste 5 kampe og ikke er skadet (og står i startopstillingen, når den kendes): forventet antal mål, skud på mål, skud og kort = halvt sæsonens og halvt de seneste kampes tal pr. 90 min × forventede minutter, justeret for modstanderens forsvar (0,7–1,4). Sandsynligheden regnes med Poisson. Spillernes tal trækkes mod et typisk niveau for deres position (svarende til 10 kampe), så få gode kampe ikke giver urealistiske tal. Afviger modellen mere end 25 procentpoint fra bookmakerens sandsynlighed, bruges spillet ikke – så er det oftest modellen, der tager fejl. Spillerodds matches på navn og kan i sjældne tilfælde mangle.</p>
-  <p><b>Inspireret af FootyMetrics.</b> Holdenes egne hjørnespark som spil, dommerens kort og frispark pr. kamp, formvurdering 0–5 (sejre, over 2,5 mål og BTTS i de seneste 10 kampe × 5) og kampfinderen er bygget på dine egne API-Football-data – der hentes intet fra FootyMetrics. Dommerens tal kommer fra de kampe i datasættet, han har dømt, og indgår med 15 % vægt i kortspil, når han har mindst 5 kampe.</p>
+  <p><b>Inspireret af FootyMetrics.</b> Holdenes egne hjørnespark som spil, dommerens kort og frispark pr. kamp, formvurdering 0–5 (sejre, over 2,5 mål og BTTS i de seneste 10 kampe × 5) og kampfinderen er bygget på dine egne API-Football-data – der hentes intet fra FootyMetrics. Dommerens tal kommer fra hans seneste op til 30 kampe (denne og sidste sæson) i de ligaer og UEFA-turneringer vi henter. De indgår i kortmodellen (ligasnit × holdenes kortprofil × dommerens faktor, kalibreret på afsluttede kampe), og kortspil anbefales kun, når dommeren er udpeget og har mindst 8 kampe med kortdata.</p>
   <p><b>Kombi-bygger.</b> De færdige kombier bruger kun spil, der klarer alle krav, og højst ét spil pr. kamp. Samlet sandsynlighed = benenes sandsynligheder ganget sammen; samlet odds = Bet365-odds ganget sammen (fair odds hvor Bet365 mangler). Værdien vises kun, når alle ben har rigtige odds.</p>
   <p><b>Fair odds og form.</b> Fair odds er 1 delt med modellens sandsynlighed. Er bookmakerens odds lavere, betaler spillet for lidt i forhold til statistikken. Formkurven viser de seneste 5 kampe: V = vundet, U = uafgjort, T = tabt. Inspireret af hvad sider som Forebet og FootyStats viser.</p>
   <p><b>Begrænsninger.</b> Siden henter ikke odds, så den kan ikke sige, om prisen er god. Bookmakerne kender de samme tal. Skader, rotation og motivation indgår ikke. Kort tælles som gule + røde.</p>
@@ -414,7 +414,7 @@ nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip)
 .abs{display:grid;gap:3px;margin:10px 0 2px;font-size:14px;line-height:1.4}
 .soon{color:var(--acc2);font-size:13px;margin-left:6px}
 </style>
-<script src="engine.js?v=5"></script>
+<script src="engine.js?v=6"></script>
 <script>
 {
 /* Analyse og udvælgelse af spil ligger i engine.js (window.TTE), som også bruges af scripts i GitHub Actions. */
@@ -1199,6 +1199,7 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
     ${g&&g.sharp!=null?`<p class="muted">Bet365 mod Pinnacles fair pris: <b class="ink">${sgn(g.sharp)}</b>${OD.n?` · ${OD.n} bookmakere sammenlignet`:''}</p>`:OD.n?`<p class="muted">${OD.n} bookmakere sammenlignet.</p>`:''}`:''}
     <details class="more"><summary>Hovedmarkeder</summary><div class="ot"><table class="stt odt"><tbody>${oddsRow('1X2',['w1','wx','w2'],['1','X','2'])}${oddsRow('Mål',['o25','u25'],['Over 2,5','Under 2,5'])}${oddsRow('Begge scorer',['btts','bttsn'],['Ja','Nej'])}</tbody></table></div><p class="muted">Store tal = Bet365. Små tal = sandsynlighed uden margin.</p></details></section>`:''}
 
+  ${(()=>{if(!window.TTRef||!TTE.refReport||!it.kc)return '';const rk=[R,...others].find(r=>r&&TTE.isCardMk(r.id));return TTRef.html(TTE.refReport(it,S,PD,rk?rk.id:null),rk?rk.id:null,!!rk)})()}
   <section class="mvsec" id="mv-more"><h3>Mere</h3>
     <details class="more"><summary>Yderligere kampstatistik</summary>
       <div class="ovmeta">${it.model?`<span class="pill">Forventede mål <b>${n1(it.model.lh)}–${n1(it.model.la)}</b></span>`:''}${H&&A&&H.xg&&A.xg?`<span class="pill">xG <b>${n2(H.xg.v)}–${n2(A.xg.v)}</b></span>`:''}${pos(fx.ph)||pos(fx.pa)?`<span class="pill">Placering <b>${pos(fx.ph)||'–'}. – ${pos(fx.pa)||'–'}.</b></span>`:''}</div>
@@ -1313,7 +1314,8 @@ function gline(fx,r){const g=goodOf(fx,r);if(!g)return '';const s=v=>(v>=0?'+':'
 function valueTag(fx,r){const o=oddFor(fx,r);if(!o)return '';const ev=r.p*o-1,c=ev>=.03?'var(--pos)':ev<=-.03?'var(--neg)':'var(--mute)';
   return `<span class="fair" title="Odds hos ${esc(fx.odds.b||'bookmaker')}. Værdi = modellens sandsynlighed × odds − 1.">Odds <b>${dk(o.toFixed(2))}</b> <span style="color:${c};font-weight:600">${ev>=0?'+':''}${Math.round(ev*100)} % værdi</span></span>`}
 function absent(fx){if(!fx.inj&&!fx.lu&&!fx.refS)return '';const out=[];
-  if(fx.refS)out.push(`<div>Dommer <b>${esc(fx.ref)}</b>: ${dk(fx.refS.k.toFixed(1))} kort${fx.refS.fo!=null?` og ${dk(fx.refS.fo.toFixed(0))} frispark`:''} pr. kamp <span style="color:var(--mute)">(${fx.refS.n} kampe i datasættet)</span></div>`);
+  if(fx.refS)out.push(`<div>Dommer <b>${esc(fx.ref)}</b>: ${dk(fx.refS.k.toFixed(1))} kort${fx.refS.fo!=null?` og ${dk(fx.refS.fo.toFixed(0))} frispark`:''} pr. kamp <span style="color:var(--mute)">(${fx.refS.n} kampe i datasættet · se Dommeranalyse)</span></div>`);
+  else if(fx.ref)out.push(`<div>Dommer <b>${esc(fx.ref)}</b> <span style="color:var(--mute)">(ingen kampe med kortdata endnu)</span></div>`);
   for(const [T,n] of [[fx.h,fx.hn],[fx.a,fx.an]]){const l=(fx.inj||[]).filter(x=>x.t===T);
     if(l.length)out.push(`<div><b>${esc(n)}</b> mangler ${l.length}: ${l.slice(0,5).map(x=>esc(x.n)+(x.r?` <span style="color:var(--mute)">(${esc(x.r)})</span>`:'')).join(', ')}${l.length>5?' …':''}</div>`)}
   if(fx.lu)out.push(`<div style="color:var(--pos)">Startopstillinger bekræftet${Object.values(fx.lu).map(x=>x.f?' · '+esc(x.f):'').join('')}</div>`);
@@ -1727,6 +1729,44 @@ body[data-view=kombi] .fab{display:none!important}
     const upd=()=>{const b=mu.querySelector('b');sh.textContent=b?'Opdateret '+b.textContent:mu.textContent};upd();new MutationObserver(upd).observe(mu,{childList:true,subtree:true,characterData:true})}
   /* historikken tegnes asynkront – vælg «Mine spil» igen når den er klar */
   const hf=document.getElementById('hflt');if(hf)new MutationObserver(()=>{const v=document.body.dataset.view,cur=hf.querySelector('[aria-pressed="true"]');if(v==='mine'&&cur&&cur.dataset.hm!=='mine'){const b=hf.querySelector('[data-hm="mine"]');if(b)b.click()}}).observe(hf,{childList:true});}
+</script>
+<style id="v11-dommer">
+.refa .rhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+.refa .rhd b{font-size:17px}
+.refa .warn{background:var(--chip);border-left:3px solid #d9a13b;border-radius:8px;padding:8px 10px;font-size:14px;display:grid;gap:4px}
+.refa .fit{border-radius:8px;padding:8px 10px;font-size:15px;background:var(--chip)}
+.refa .fit.up{border-left:3px solid var(--pos)}.refa .fit.dn{border-left:3px solid var(--neg)}.refa .fit.nt{border-left:3px solid var(--mute)}
+.refa .stt{font-size:14px}.refa .stt td,.refa .stt th{padding:7px 4px;white-space:nowrap}.refa .stt th{font-size:12px}
+.refa .tm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.refa .tm>div{background:var(--chip);border-radius:10px;padding:8px 10px;font-size:13px;display:grid;gap:3px}
+.refa .tm h4{margin:0 0 2px;font-size:14px}
+.refa .kb{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--line)}.refa .kb i{display:block;background:var(--acc2)}.refa .kb i:nth-child(2){opacity:.7}.refa .kb i:nth-child(3){opacity:.45}
+.refa .pos{color:var(--pos)}.refa .neg{color:var(--neg)}
+</style>
+<script id="v11-dommer-js">
+/* DOMMERANALYSE: viser dommerens kort-/frisparksstatistik, holdenes profiler og kortmodellen for en kamp.
+   Tallene beregnes i engine.js (TTE.refReport); her formateres de kun. Kaldes fra renderMatch. */
+window.TTRef=(function(){
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const n1=v=>v==null?'–':String(v.toFixed(1)).replace('.',','),n2=v=>v==null?'–':String(v.toFixed(2)).replace('.',','),pc=v=>v==null?'–':Math.round(v*100)+' %',dl=l=>String(l).replace('.',',');
+  const sg=v=>v==null?'':`<b class="${v>=0?'pos':'neg'}">${v>=0?'+':''}${Math.round(v*100)} %</b>`;
+  const av=(o,f)=>o&&o[f]?o[f].v:null;
+  function html(r,mk,open){if(!r)return '';const R=r.R,blk=(lab,b)=>b?`<tr><td>${lab} <span class="muted">(${b.n})</span></td><td>${n1(av(b,'k'))}</td><td>${n2(av(b,'y'))}</td><td>${n2(av(b,'r'))}</td><td>${n1(av(b,'fo'))}</td></tr>`:'';
+    const head=`<div class="rhd"><div>Dommer: <b>${r.name?esc(r.name):'Ikke udpeget endnu'}</b></div>${R&&R.n?`<span class="muted">${R.n} kampe ${R.first?esc(R.first.slice(0,10))+' – '+esc(R.last.slice(0,10)):''}</span>`:''}</div>`;
+    const fit=r.fit?`<div class="fit ${r.fit.txt==='understøtter'?'up':r.fit.txt==='svækker'?'dn':'nt'}">Dommerens historik <b>${r.fit.txt}</b> spillet${r.fit.small?' (lille stikprøve – vægtes lavt)':''}. ${esc(r.fit.why)}.</div>`:'';
+    const kv=R&&R.n?`<div class="kv"><div><span>Kort pr. kamp</span><b>${n1(av(R.all,'k'))}</b><em>liga ${n1(R.lgK&&R.lgK.v)}</em></div><div><span>Gule / røde</span><b>${n1(av(R.all,'y'))} / ${n2(av(R.all,'r'))}</b></div><div><span>Frispark pr. kamp</span><b>${n1(av(R.all,'fo'))}</b><em>liga ${n1(R.lgF&&R.lgF.v)}</em></div><div><span>Frispark pr. hold</span><b>${n1(R.foTeam&&R.foTeam.v)}</b></div><div><span>Straffespark</span><b>${n2(R.pen&&R.pen.v)}</b><em>${R.pen?R.pen.n+' kampe':'ingen data'}</em></div><div><span>Kort hjemme / ude</span><b>${n1(R.home&&R.home.v)} / ${n1(R.away&&R.away.v)}</b></div></div>`:'';
+    const split=R&&R.n?`<table class="stt"><thead><tr><th>Dommerens kampe</th><th>Kort</th><th>Gule</th><th>Røde</th><th>Frispark</th></tr></thead><tbody>${blk('Denne sæson',R.season)}${blk('Denne turnering',R.comp)}${blk('Alle (maks. 30)',R.all)}</tbody></table>`:'';
+    const ov=R&&R.n?`<table class="stt"><thead><tr><th>Over kort</th><th>Dommeren</th><th>Over frispark</th><th>Dommeren</th></tr></thead><tbody>${[3.5,4.5,5.5].map((l,i)=>{const a=R.over[l],fl=[20.5,22.5,24.5][i],b=R.foOver[fl];return `<tr><td>${dl(l)}</td><td>${a?`${a.k}/${a.n} <span class="muted">${pc(a.v)}</span>`:'–'}</td><td>${dl(fl)}</td><td>${b?`${b.k}/${b.n} <span class="muted">${pc(b.v)}</span>`:'–'}</td></tr>`}).join('')}</tbody></table>`:'';
+    const kb=R&&R.kb?`<div><div class="muted" style="font-size:13px;margin-bottom:4px">Hvornår kortene kommer (${R.kb.n} kampe): 0–30 min ${pc(R.kb.s[0])} · 31–60 min ${pc(R.kb.s[1])} · 61+ min ${pc(R.kb.s[2])}</div><div class="kb">${R.kb.s.map(v=>`<i style="width:${Math.round(v*100)}%"></i>`).join('')}</div></div>`:'';
+    const exp=r.K||r.F?`<div class="kv"><div><span>Forventede kort</span><b>${n1(r.K&&r.K.mu)}</b><em>${r.K?n1(r.K.lh)+' – '+n1(r.K.la):''}</em></div>${r.K0?`<div><span>Uden dommeren</span><b>${n1(r.K0.mu)}</b><em>dommerfaktor ${n2(r.K.fR)}</em></div>`:''}<div><span>Forventede frispark</span><b>${n1(r.F&&r.F.mu)}</b><em>${r.F?n1(r.F.lh)+' – '+n1(r.F.la):''}</em></div><div><span>Ligasnit</span><b>${n1(r.lgK)}</b><em>kort · ${n1(r.lgF)} frispark</em></div>${r.intF&&r.intF!==1?`<div><span>Intensitet</span><b>× ${n2(r.intF)}</b><em>kampens betydning</em></div>`:''}</div>`:'';
+    const cl=r.cardLines.length?`<table class="stt"><thead><tr><th>Kort</th><th>Model over</th><th>Bet365 over</th><th>Bet365 under</th></tr></thead><tbody>${r.cardLines.map(x=>`<tr${mk&&new RegExp('^k[ou]'+String(x.l).replace('.','\\.')+'$').test(mk)?' class="bt"':''}><td>${dl(x.l)}</td><td>${pc(x.p)}</td><td>${x.oo?n2(x.oo)+' '+sg(x.evo):'–'}</td><td>${x.ou?n2(x.ou)+' '+sg(x.evu):'–'}</td></tr>`).join('')}</tbody></table><p class="muted" style="margin:0;font-size:13px">EV = modellens sandsynlighed × odds − 1. Det er ikke en anbefaling: et spil anbefales kun, når den samlede model (markedet som anker) også finder værdi, og dommeren er udpeget med mindst 8 kampe.</p>`:'';
+    const fl=r.foulLines.length?`<table class="stt"><thead><tr><th>Frispark</th>${r.foulLines.map(x=>`<th>${dl(x.l)}</th>`).join('')}</tr></thead><tbody><tr><td>Model over</td>${r.foulLines.map(x=>`<td>${pc(x.p)}</td>`).join('')}</tr></tbody></table>`:'';
+    const tm=`<div class="tm">${r.teams.map(t=>`<div><h4>${esc(t.name)}</h4><div>Kort: <b>${n1(t.own)}</b> egne · ${n1(t.prov)} modstander <span class="muted">(${t.nk})</span></div><div>Frispark: <b>${n1(t.fo)}</b> begået · ${n1(t.fd)} tilkendt <span class="muted">(${t.nf})</span></div>${t.foul.length?`<div class="muted">Flest frispark/90: ${t.foul.map(p=>esc(p.n)+' '+n1(p.v)).join(', ')}</div>`:''}${t.card.length?`<div class="muted">Flest kort/90: ${t.card.map(p=>esc(p.n)+' '+n2(p.v)).join(', ')}</div>`:''}</div>`).join('')}</div>${r.h2?`<p class="muted" style="margin:0;font-size:13px">Indbyrdes (${r.h2.n} kampe): ${n1(r.h2.k)} kort${r.h2.fo!=null?' og '+n1(r.h2.fo)+' frispark':''} pr. kamp – vises kun, indgår ikke i modellen.</p>`:''}`;
+    const warn=r.warn.length?`<div class="warn">${r.warn.map(w=>`<div>${esc(w)}</div>`).join('')}</div>`:'';
+    const cal=r.cal?`<p class="muted" style="margin:0;font-size:12px">Model: ligasnit × holdenes kortprofil (seneste 10) × dommerens faktor (seneste 30), krympet mod ligasnittet og kalibreret walk-forward${r.cal.n?` på ${r.cal.n} kampe (${esc(r.cal.date||'')})`:''}. Kilde: API-Football.</p>`:'';
+    const body=`${head}${fit}${kv}${split}${ov}${kb}<h4 style="margin:4px 0 0">Kampens prognose</h4>${exp}${cl}${fl}<h4 style="margin:4px 0 0">Holdenes kort- og frisparksprofil</h4>${tm}${warn}${cal}`;
+    return open?`<section class="mvsec refa" id="mv-ref"><h3>Dommeranalyse</h3>${body}</section>`:`<section class="mvsec refa" id="mv-ref"><details class="more"><summary>Dommeranalyse – kort og frispark</summary><div style="display:grid;gap:12px;margin-top:10px">${body}</div></details></section>`}
+  return {html};
+})();
 </script>
 <style id="v11">
 /* Konklusion pr. spil (TTE.verdict) */

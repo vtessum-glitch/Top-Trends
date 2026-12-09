@@ -50,7 +50,7 @@ const tcOwn=(m,S,T)=>{const s=sOf(m,S);return s&&s.cs?s.cs[m.h===T?0:1]:null};
 const tcOpp=(m,S,T)=>{const s=sOf(m,S);return s&&s.cs?s.cs[m.h===T?1:0]:null};
 for(const side of ['H','A'])for(const l of [3.5,4.5,5.5,6.5])for(const dir of ['o','u'])
   MK.push({id:(side==='H'?'h':'a')+'c'+dir+l,grp:'hk',type:'tc',subj:side,line:l,dir,L:f=>`${side==='H'?f.hn:f.an} ${dir==='o'?'over':'under'} ${dk(l)} egne hjørnespark`});
-const W={A:.22,B:.22,C:.2,D:.2,E:.16,P:.22,R:.15};
+const W={A:.22,B:.22,C:.2,D:.2,E:.16,P:.22,R:0,K:.3}; // R (dommerens rå hitrate) vises, men tæller i kortmodellen K – ikke to gange
 const YEAR=31557600000;
 
 function poissonModel(lh,la){
@@ -118,6 +118,8 @@ function analyzeMatch(it,S,base,good){
       if(mk.type==='t'&&c.T!=null){const subj=mk.subj==='H'?H:A,own=c.T===subj;label+=' · '+NOTE[mk.prop][own?0:1]}
       return {key:c.key,label,k,n,rate:n?k/n:null,wk,wn,streak,seq};
     });
+    const km=/^k[ou]/.test(mk.id)?cardModel(it):null,pK=km?cardMarketP(km,mk.id):null;
+    if(pK!=null)comps.push({key:'K',label:km.ref&&km.ref.n?`Kortmodel (hold + dommer ${it.fx.ref})`:'Kortmodel (hold, ingen dommerdata)',k:Math.round(pK*10),n:10,rate:pK,wk:pK*10,wn:10,streak:0,seq:[],model:true});
     if(it.refK&&it.refK.length>=5&&/^k[ou]/.test(mk.id)){const l=parseFloat(mk.id.slice(2)),seq=it.refK.map(v=>mk.id[1]==='o'?v>l:v<l),k=seq.filter(Boolean).length;
       comps.push({key:'R',label:`Dommer ${it.fx.ref}`,k,n:seq.length,rate:k/seq.length,wk:k,wn:seq.length,streak:0,seq,ref:true})}
     if(it.model&&it.model.pm&&it.model.pm[mk.id]!=null){const pr=it.model.pm[mk.id];
@@ -163,6 +165,102 @@ function teamStreaks(hist,T,S){
   return res.sort((a,b)=>b.k/b.n-a.k/a.n||b.st-a.st);
 }
 
+/* ---------- dommeranalyse: kort og frispark ----------
+   Forventede kort og frispark (fouls) i en kamp = ligaens snit (hjemme/ude) × holdenes egne tal × modstanderens tal
+   × dommerens faktor × kampens intensitet. Alle faktorer krympes mod ligasnittet, så små stikprøver ikke dominerer:
+   faktor = (sum + k × snit) / (n + k) / snit. Dommerens faktor er snittet af (kort i kampen / ligasnittet i den turnering)
+   over hans kampe, krympet med kR. Antal kort/frispark følger en negativ binomialfordeling (varians = μ + μ²/r).
+   kT, kR og r er fundet ved walk-forward-kalibrering på afsluttede kampe (scripts/kortkalib.mjs → kortkalib.json).
+   Intensitet: fx.mot.intF fra motivationsanalysen (1,0 hvis den mangler). Frispark = fouls i API-Footballs statistik. */
+// Standard = walk-forward-fit 9. dec. 2026 (979 kampe). Workflowet kører kalibreringen igen ved hver opdatering og lægger
+// de nye parametre i data_af.json (kcal); de bruges, når de bygger på mindst 300 kampe.
+const KCAL={k:{kT:50,kR:15,r:100},fo:{kT:10,kR:25,r:100}};
+const kcalOf=d=>{const c=d&&d.kcal,ok=x=>x&&[x.kT,x.kR,x.r].every(v=>typeof v==='number'&&v>0);return c&&c.n>=300&&ok(c.k)&&ok(c.fo)?{k:c.k,fo:c.fo,n:c.n,date:c.date}:KCAL};
+const REFMIN=8; // mindst 8 dommerkampe med kortdata, før et kortspil kan anbefales
+const KLINES=[2.5,3.5,4.5,5.5,6.5],FLINES=[18.5,20.5,22.5,24.5,26.5];
+// Statistik uden data (alle skud og fouls 0) tæller som manglende, ikke som 0 kort
+const kOk=s=>!!(s&&s.ks&&!(s.fo&&s.fo[0]+s.fo[1]===0&&(!s.sh||s.sh[0]+s.sh[1]===0)));
+function nbOver(mu,r,line){if(!(mu>0))return 0;const q=mu/(r+mu);let p=Math.pow(r/(r+mu),r),cdf=0;
+  for(let x=0;x<=Math.floor(line);x++){cdf+=p;p*=(x+r)/(x+1)*q}return Math.min(1,Math.max(0,1-cdf))}
+// Ligasnit pr. turnering (og 'all'): kort og frispark for hjemme- og udehold. Små turneringer blandes med det samlede snit.
+function leagueCards(results,S){const acc={};
+  for(const m of results){const s=S[m.id];if(!kOk(s))continue;for(const c of [m.c,'all']){if(c==null)continue;const a=acc[c]||(acc[c]={nk:0,kh:0,ka:0,nf:0,fh:0,fa:0});
+    if(s.ks){a.nk++;a.kh+=s.ks[0];a.ka+=s.ks[1]}if(s.fo){a.nf++;a.fh+=s.fo[0];a.fa+=s.fo[1]}}}
+  const all=acc.all||{nk:0,kh:0,ka:0,nf:0,fh:0,fa:0},AK=all.nk?[all.kh/all.nk,all.ka/all.nk]:[2.1,2.3],AF=all.nf?[all.fh/all.nf,all.fa/all.nf]:[11.5,11.8];
+  const out={};for(const [c,a] of Object.entries(acc))out[c]={nk:a.nk,nf:a.nf,kh:(a.kh+30*AK[0])/(a.nk+30),ka:(a.ka+30*AK[1])/(a.nk+30),fh:(a.fh+30*AF[0])/(a.nf+30),fa:(a.fa+30*AF[1])/(a.nf+30)};
+  out._all={nk:all.nk,nf:all.nf,kh:AK[0],ka:AK[1],fh:AF[0],fa:AF[1]};return out}
+const lgOf=(LC,c)=>LC[c]||LC._all;
+// Et holds kort- og frisparksprofil i de seneste n kampe med statistik: egne kort, modstanderens kort, begåede og tilkendte frispark.
+function teamCardProfile(hist,T,S,n=10){const o={nk:0,own:0,prov:0,nf:0,fo:0,fd:0};
+  for(const m of hist.slice(0,n)){const s=S[m.id];if(!kOk(s))continue;const i=m.h===T?0:1;if(s.ks){o.nk++;o.own+=s.ks[i];o.prov+=s.ks[1-i]}if(s.fo){o.nf++;o.fo+=s.fo[i];o.fd+=s.fo[1-i]}}return o}
+// Kernen i modellen (bruges også af kalibreringen): L={h,a} ligasnit, th/ta={n,own,prov}, ref={n,rs} (rs = sum af kampforhold)
+function cardLambda(L,th,ta,ref,P,intF){const Lt=(L.h+L.a)/2,f=(s,n)=>(s+P.kT*Lt)/(n+P.kT)/Lt;
+  const fhO=f(th.own,th.n),fhP=f(th.prov,th.n),faO=f(ta.own,ta.n),faP=f(ta.prov,ta.n),fR=ref&&ref.n?(ref.rs+P.kR)/(ref.n+P.kR):1,i=intF||1;
+  const lh=L.h*fhO*faP*fR*i,la=L.a*faO*fhP*fR*i;return {lh,la,mu:lh+la,fR,fhO,fhP,faO,faP}}
+const seasonStart=(d,code)=>{const t=new Date(d),y=t.getUTCFullYear();return code===103?Date.UTC(y,0,1):Date.UTC(t.getUTCMonth()>=6?y:y-1,6,1)};
+// Dommerens kampe (nyeste først) som rækker med kort, gule, røde, frispark, straffespark og korttidspunkter.
+function refRows(d,S,name,byId){if(!name)return [];const ids=new Set(((d.refs||{})[name])||[]);
+  for(const m of d.results)if(m.ref===name)ids.add(m.id);
+  const rows=[];for(const id of ids){const m=byId.get(id),s=S[id];if(!m||!kOk(s))continue;
+    rows.push({id,d:m.d,c:m.c,lg:m.lg,h:m.h,a:m.a,hn:m.hn,an:m.an,k:s.k,ks:s.ks,y:s.yc?s.yc[0]+s.yc[1]:null,r:s.rc?s.rc[0]+s.rc[1]:null,fo:s.fo?s.fo[0]+s.fo[1]:null,fos:s.fo,pen:s.pen??null,kb:s.kb||null})}
+  return rows.sort((a,b)=>Date.parse(b.d)-Date.parse(a.d)).slice(0,30)}
+const avgOf=(L,f)=>{const v=L.map(f).filter(x=>x!=null);return v.length?{v:v.reduce((a,b)=>a+b,0)/v.length,n:v.length}:null};
+const shareOf=(L,f)=>{const v=L.map(f).filter(x=>x!=null);return v.length?{v:v.filter(Boolean).length/v.length,k:v.filter(Boolean).length,n:v.length}:null};
+// Sammenfatning af dommerens statistik til analysen. Felter er null, når data mangler – intet gættes.
+function refSummary(rows,fx,LC){const ss=seasonStart(fx.d,fx.code),sea=rows.filter(r=>Date.parse(r.d)>=ss),comp=rows.filter(r=>r.c===fx.code),wf=rows.filter(r=>r.fo!=null);
+  const blk=L=>L.length?{n:L.length,k:avgOf(L,r=>r.k),y:avgOf(L,r=>r.y),r:avgOf(L,r=>r.r),fo:avgOf(L,r=>r.fo)}:null;
+  const kbN=rows.filter(r=>r.kb),kbT=kbN.reduce((a,r)=>[a[0]+r.kb[0],a[1]+r.kb[1],a[2]+r.kb[2]],[0,0,0]),kbS=kbT[0]+kbT[1]+kbT[2];
+  const lk=r=>{const l=lgOf(LC,r.c);return l.kh+l.ka},lf=r=>{const l=lgOf(LC,r.c);return l.fh+l.fa};
+  return {n:rows.length,nF:wf.length,all:blk(rows),season:blk(sea),comp:blk(comp),
+    over:Object.fromEntries(KLINES.map(l=>[l,shareOf(rows,r=>r.k>l)])),foOver:Object.fromEntries(FLINES.map(l=>[l,shareOf(wf,r=>r.fo>l)])),
+    foTeam:avgOf(wf,r=>r.fo/2),pen:avgOf(rows,r=>r.pen),kb:kbS?{n:kbN.length,s:kbT.map(v=>v/kbS)}:null,
+    home:avgOf(rows,r=>r.ks?r.ks[0]:null),away:avgOf(rows,r=>r.ks?r.ks[1]:null),
+    lgK:avgOf(rows,lk),lgF:avgOf(wf,lf),rsK:rows.reduce((a,r)=>a+r.k/lk(r),0),rsF:wf.reduce((a,r)=>a+r.fo/lf(r),0),
+    first:rows.length?rows[rows.length-1].d:null,last:rows.length?rows[0].d:null}}
+// Forventede kort og frispark for en kamp (cache på it). Kræver API-Football-data (it.kc sat i prepare).
+function cardModel(it){const kc=it.kc;if(!kc)return null;const fx=it.fx,intF=(fx.mot&&fx.mot.intF)||1;
+  if(it.kmod&&it.kmod.intF===intF)return it.kmod;
+  const L=kc.L,R=kc.ref,th=kc.th,ta=kc.ta,P=kc.P||KCAL;
+  const K=th.nk>=3&&ta.nk>=3?cardLambda({h:L.kh,a:L.ka},{n:th.nk,own:th.own,prov:th.prov},{n:ta.nk,own:ta.own,prov:ta.prov},R&&R.n?{n:R.n,rs:R.rsK}:null,P.k,intF):null;
+  const F=th.nf>=3&&ta.nf>=3?cardLambda({h:L.fh,a:L.fa},{n:th.nf,own:th.fo,prov:th.fd},{n:ta.nf,own:ta.fo,prov:ta.fd},R&&R.nF?{n:R.nF,rs:R.rsF}:null,P.fo,intF):null;
+  const K0=K&&R&&R.n?cardLambda({h:L.kh,a:L.ka},{n:th.nk,own:th.own,prov:th.prov},{n:ta.nk,own:ta.own,prov:ta.prov},null,P.k,intF):null;
+  const pk=K?Object.fromEntries(KLINES.map(l=>[l,nbOver(K.mu,P.k.r,l)])):null,pf=F?Object.fromEntries(FLINES.map(l=>[l,nbOver(F.mu,P.fo.r,l)])):null;
+  it.kmod={intF,K,F,K0,pk,pf,ref:R,appointed:!!fx.ref,L,th,ta,P};return it.kmod}
+// Sandsynlighed for et kortmarked (ko4.5/ku4.5) fra modellen
+function cardMarketP(km,id){if(!km||!km.K)return null;const m=/^k([ou])(\d+(?:\.\d)?)$/.exec(id);if(!m)return null;const p=nbOver(km.K.mu,km.P.k.r,parseFloat(m[2]));return m[1]==='o'?p:1-p}
+/* Samlet DOMMERANALYSE for en kamp (bruges af siden). mk: det analyserede marked (fx 'ko4.5' eller 'P123card'), PD: spillerdata.
+   Returnerer kun tal fra data; mangler noget, står det i warn. */
+function refReport(it,S,PD,mk){const fx=it.fx,km=cardModel(it);if(!km)return null;const R=km.ref,warn=[];
+  if(!fx.ref)warn.push('Dommeren er ikke udpeget endnu (eller ikke offentliggjort i API-Football). Kortspil vurderes kun ud fra holdene og anbefales ikke, før dommeren kendes.');
+  else if(!R||!R.n)warn.push(`Ingen kampe med kortstatistik for ${fx.ref} i datasættet – dommerens tendens indgår ikke.`);
+  else if(R.n<REFMIN)warn.push(`Kun ${R.n} kampe med kortdata for dommeren – for lidt til at stole på; dommerens tal vægtes lavt, og kortspil anbefales ikke.`);
+  else if(R.n<20)warn.push(`${R.n} dommerkampe i datasættet (målet er 20–30) – tallene er usikre.`);
+  if(R&&R.n&&R.nF<R.n)warn.push(`Frispark kendes kun fra ${R.nF} af dommerens ${R.n} kampe.`);
+  if(R&&R.n&&(!R.pen||R.pen.n<R.n))warn.push(`Straffespark og korttidspunkter kendes kun fra ${R.pen?R.pen.n:0} af kampene (kræver hændelsesdata).`);
+  if(!km.K)warn.push('For få af holdenes kampe har kortstatistik – ingen forventet kortprognose.');
+  if(!km.F)warn.push('For få af holdenes kampe har frisparksstatistik – ingen forventet frisparksprognose.');
+  warn.push('Frispark = fouls i API-Footballs kampstatistik (frispark for offside og hånd kan mangle). Bet365-odds på samlede frispark findes ikke i dataene, så der beregnes ingen EV for dem.');
+  const od=(fx.odds&&fx.odds.m)||{},pin=(fx.odds&&fx.odds.pin)||{};
+  const cardLines=km.K?KLINES.map(l=>{const p=km.pk[l],oo=od['ko'+l],ou=od['ku'+l],rs=R&&R.over[l];
+    return {l,p,pNoRef:km.K0?nbOver(km.K0.mu,km.P.k.r,l):null,ref:rs,oo,ou,po:pin['ko'+l]||null,pu:pin['ku'+l]||null,evo:oo?p*oo-1:null,evu:ou?(1-p)*ou-1:null}}):[];
+  const foulLines=km.F?FLINES.map(l=>({l,p:km.pf[l],ref:R&&R.foOver[l]})):[];
+  const tp=T=>{const L=(PD&&PD.players[String(T)])||[];const q=L.filter(p=>p.min>=450);
+    return {foul:q.filter(p=>p.fc!=null).map(p=>({n:p.n,v:p.fc/p.min*90})).sort((a,b)=>b.v-a.v).slice(0,3),card:q.map(p=>({n:p.n,v:(p.yc+p.rc)/p.min*90,c:p.yc+p.rc})).sort((a,b)=>b.v-a.v).slice(0,3)}};
+  const prof=(t,T,name)=>({name,nk:t.nk,own:t.nk?t.own/t.nk:null,prov:t.nk?t.prov/t.nk:null,nf:t.nf,fo:t.nf?t.fo/t.nf:null,fd:t.nf?t.fd/t.nf:null,...tp(T)});
+  const h2k=it.h2.slice(0,6).map(m=>S[m.id]).filter(s=>s&&s.k!=null),h2=h2k.length?{n:h2k.length,k:h2k.reduce((a,s)=>a+s.k,0)/h2k.length,fo:(()=>{const f=h2k.filter(s=>s.fo);return f.length?f.reduce((a,s)=>a+s.fo[0]+s.fo[1],0)/f.length:null})()}:null;
+  // Passer dommeren til markedet? Ud fra dommerens faktor (kort i hans kampe / ligasnittet, krympet) og retningen på spillet.
+  let fit=null;const m=mk&&/^k([ou])(\d+(?:\.\d)?)$/.exec(mk),pm=mk&&/^P\d+(card|fo[12])$/.exec(mk);
+  if((m||pm)&&R&&R.n){const over=m?m[1]==='o':true,f=m||(pm&&pm[1]==='card')?(km.K?km.K.fR:null):(km.F?km.F.fR:null);
+    if(f!=null){const d=f-1,txt=Math.abs(d)<.05?'neutral':(d>0)===over?'understøtter':'svækker';
+      fit={f,txt,small:R.n<REFMIN,why:`Dommeren giver ${d>=0?'+':''}${Math.round(d*100)} % ${m||pm[1]==='card'?'kort':'frispark'} i forhold til ligasnittet (krympet mod snittet efter ${R.n} kampe)`}}}
+  return {name:fx.ref||null,appointed:!!fx.ref,R:R?Object.assign({},R,{rows:undefined}):null,rows:R?R.rows:[],K:km.K,K0:km.K0,F:km.F,intF:km.intF,lgK:km.L.kh+km.L.ka,lgF:km.L.fh+km.L.fa,
+    cardLines,foulLines,teams:[prof(km.th,fx.h,fx.hn),prof(km.ta,fx.a,fx.an)],h2,fit,warn,cal:km.P}}
+// Kortmodellen for alle analyserede kampe (til deep.py's value-scan): {fid: {mu, ref, refN, p: {'ko4.5': …, 'ku4.5': …}}}
+function cardTable(ctx){const out={};for(const a of (ctx&&ctx.ALL)||[]){const it=a.it,km=cardModel(it);if(!km||!km.K)continue;const p={};
+  for(const l of KLINES){p['ko'+l]=+km.pk[l].toFixed(3);p['ku'+l]=+(1-km.pk[l]).toFixed(3)}
+  out[it.fx.id]={mu:+km.K.mu.toFixed(2),ref:it.fx.ref||null,refN:km.ref?km.ref.n:0,p}}return out}
+const isCardMk=id=>/^k[ou]/.test(id)||/^P\d+(card|fo[12])$/.test(id);
+
 /* ---------- konklusion og kombi (ærlige tal) ---------- */
 // Konklusion for et spil ud fra good.json-posten (g). Skalaen: Ingen dokumenteret værdi / Interessant, men utilstrækkeligt
 // datagrundlag / Mulig værdi / Stærkere statistisk understøttelse. Den sidste bruges først, når et marked har en valideret
@@ -206,14 +304,16 @@ function teamAvg(hist,T,S){let sh=0,xg=0,ns=0,nx=0;for(const m of hist.slice(0,1
   if(s.sh){sh+=s.sh[i];ns++}if(s.xg){xg+=s.xg[i];nx++}}return {sh:ns?sh/ns:null,xg:nx?xg/nx:null}}
 
 /* ---------- spillerodds ---------- */
-const PK=[['g','Målscorer','scorer mindst ét mål'],['sot','1+ skud på mål','mindst ét skud på mål'],['sh','2+ skud','mindst 2 skud i alt (på og ved siden af mål)'],['card','Får kort','får mindst ét gult eller rødt kort']];
+const PK=[['g','Målscorer','scorer mindst ét mål'],['sot','1+ skud på mål','mindst ét skud på mål'],['sh','2+ skud','mindst 2 skud i alt (på og ved siden af mål)'],['card','Får kort','får mindst ét gult eller rødt kort'],
+  ['fo1','1+ frispark begået','begår mindst ét frispark (foul)'],['fo2','2+ frispark begået','begår mindst 2 frispark (fouls)']];
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 function pOdds(fx,kind,name){const P=fx.odds&&fx.odds.p;if(!P)return null;const nm=norm(name).replace(/\./g,''),parts=nm.split(' ').filter(Boolean),last=parts[parts.length-1],fi=parts.length>1?parts[0][0]:null;
   for(const [bn,vals] of Object.entries(P)){const b=bn.toLowerCase();
-    const ok=kind==='g'?/anytime goal ?scorer/.test(b):kind==='sot'?/player shots on target/.test(b):kind==='sh'?/player shots$/.test(b):/booked|player.*card/.test(b);
+    const ok=kind==='g'?/anytime goal ?scorer/.test(b):kind==='sot'?/player shots on target/.test(b):kind==='sh'?/player shots$/.test(b):/^fo/.test(kind)?/player fouls? committed/.test(b):/booked|player.*card/.test(b);
     if(!ok)continue;
     for(const [lab,o] of Object.entries(vals)){const l=norm(lab);if(!l.includes(last))continue;if(fi&&!l.split(/[\s.-]+/).some(w=>w[0]===fi))continue;
-      if(kind==='sot'&&!/(-\s*1|over 0[.,]5|1\+)\s*$/.test(l))continue;if(kind==='sh'&&!/(-\s*2|over 1[.,]5|2\+)\s*$/.test(l))continue;if(/under|no goal/.test(l))continue;
+      if(kind==='sot'&&!/(-\s*1|over 0[.,]5|1\+)\s*$/.test(l))continue;if(kind==='sh'&&!/(-\s*2|over 1[.,]5|2\+)\s*$/.test(l))continue;
+      if(kind==='fo1'&&!/(-\s*1|over 0[.,]5|1\+)\s*$/.test(l))continue;if(kind==='fo2'&&!/(-\s*2|over 1[.,]5|2\+)\s*$/.test(l))continue;if(/under|no goal/.test(l))continue;
       return {o,b:bn}}}
   return null}
 
@@ -246,14 +346,16 @@ function prepare(d,o){
   const tb=d.table||{},pos=T=>tb[String(T)]||null;
   const AFS=isAF?(d.stats||{}):{};
   const PD=isAF?{players:d.players||{},pmatch:d.pmatch||{},teams:d.teams||{},table:d.table||{}}:null;
-  const refMap=new Map();if(isAF)for(const m of d.results){const s=AFS[m.id];if(!m.ref||!s||s.k==null)continue;if(!refMap.has(m.ref))refMap.set(m.ref,[]);refMap.get(m.ref).push({k:s.k,fo:s.fo?s.fo[0]+s.fo[1]:null})}
+  const LC=isAF?leagueCards(d.results,AFS):null; // ligasnit for kort/frispark (dommeranalysen)
   const items=pick.map(f=>{const hh=last(f.h),ah=last(f.a);
     if(hh.length<4||ah.length<4)return {fx:f,fail:'For få afsluttede kampe i datasættet til en analyse.'};
     const model=isAF?teamModelTable(tb,f.code,f.h,f.a):(f.code!=='CL'&&d.results[0]&&d.results[0].c!==undefined?teamModel(d.results,f.code,f.h,f.a):null);
     const extra={rh:rest(f.h,f.d),ra:rest(f.a,f.d),ph:pos(f.h),pa:pos(f.a)};
-    let refK=null;if(isAF&&f.ref&&refMap.has(f.ref)){const L=refMap.get(f.ref);refK=L.map(x=>x.k);const fo=L.filter(x=>x.fo!=null);extra.refS={n:L.length,k:refK.reduce((a,b)=>a+b,0)/L.length,fo:fo.length?fo.reduce((a,x)=>a+x.fo,0)/fo.length:null}}
+    let refK=null,kc=null;if(isAF){const rows=refRows(d,AFS,f.ref,byId),R=rows.length?Object.assign(refSummary(rows,f,LC),{rows}):null,lg=lgOf(LC,f.code);
+      if(R){refK=rows.map(x=>x.k);extra.refS={n:R.n,k:R.all.k.v,fo:R.all.fo?R.all.fo.v:null}}
+      kc={L:lg,ref:R,th:teamCardProfile(hh,f.h,AFS),ta:teamCardProfile(ah,f.a,AFS),P:kcalOf(d)}}
     if(isAF){const id=String(f.id);Object.assign(extra,{inj:(d.injuries||{})[id]||null,lu:(d.lineups||{})[id]||null,odds:(d.odds||{})[id]||null,avh:teamAvg(hh,f.h,AFS),ava:teamAvg(ah,f.a,AFS)})}
-    return {fx:Object.assign({},f,extra),hh,ah,h2:d.h2h[String(f.id)]||[],t:gen,model,refK}});
+    return {fx:Object.assign({},f,extra),hh,ah,h2:d.h2h[String(f.id)]||[],t:gen,model,refK,kc}});
   const bases={};for(const c of new Set(pick.map(f=>f.code))){const L=d.results.filter(m=>m.c===c);if(L.length>=40)bases[c]=computeBase([{hh:L,ah:[],h2:[]}],AFS)}
   let note=isAF?'':'football-data.org leverer ikke hjørnespark, kort eller første målscorer, så de spil vurderes ikke.';
   if(d.errors&&d.errors.length)note+=' Nogle data kunne ikke hentes ved sidste opdatering.';
@@ -282,7 +384,7 @@ function okVal(fx,r,c){const o=oddFor(fx,r);
   if(c.af){if(fx.miss&&fx.miss.length)return false;
     if(c.good)return !!goodOf(c.good,fx,r)&&!!o;
     const mm=c.mm;if(!o||o<mm.o||r.p<mm.p)return false;
-    if(/^k[ou]/.test(r.id)&&!(fx.refS&&fx.refS.n>=5))return false;
+    if(/^k[ou]/.test(r.id)&&!(fx.ref&&fx.refS&&fx.refS.n>=REFMIN))return false; // kortspil kræver udpeget dommer med nok kampe
     if(r.grp==='hk'){const A=r.comps.find(c=>c.key==='A'),B=r.comps.find(c=>c.key==='B');if(!A||!B||A.n<8||B.n<8)return false}
     if(!(r.score>=mm.sc&&r.against.length<=mm.ag&&r.support>=mm.sup&&r.p*o-1>=mm.ev))return false;
     if(r.p-1/o>.25)return false}
@@ -297,21 +399,25 @@ function buildPlayers(ALL,PD,af,good,mm){
       const ro=tb[String(O)];let defF=1;if(ro&&ro.pl){const rows=Object.values(tb).filter(x=>x.c===ro.c&&x.pl),lg=rows.reduce((s,x)=>s+x.hga+x.aga,0)/Math.max(1,rows.reduce((s,x)=>s+x.pl,0));defF=Math.min(1.4,Math.max(.7,((ro.hga+ro.aga)/ro.pl)/(lg||1)))}
       const injN=(fx.inj||[]).filter(x=>x.t===T).map(x=>norm(x.n));
       const lu=fx.lu&&fx.lu[String(T)]?fx.lu[String(T)].p.map(norm):null;
+      // Dommerens faktor og kampens intensitet påvirker spillerkort og -frispark (kun med udpeget dommer; ellers 1)
+      const km=cardModel(it),fRk=km&&km.K&&km.ref&&km.ref.n?km.K.fR:1,fRf=km&&km.F&&km.ref&&km.ref.nF?km.F.fR:1,iF=km?km.intF:1;
       for(const pl of PD.players[String(T)]||[]){if(pl.min<450)continue;
         if(injN.includes(norm(pl.n)))continue;if(lu&&!lu.includes(norm(pl.n)))continue;
         const rec=fids.map(f=>PD.pmatch[String(f)][String(T)].find(x=>x.id===pl.id)||null),l5=rec.slice(0,5);
         const starts=l5.filter(x=>x&&!x.sub&&x.min>=45);if(starts.length<3)continue;
         const expMin=Math.min(90,starts.reduce((s,x)=>s+x.min,0)/starts.length);
         const played=rec.filter(Boolean),rmin=played.reduce((s,x)=>s+x.min,0);
-        const pos=/attack|forward/i.test(pl.pos||'')?'F':/mid/i.test(pl.pos||'')?'M':'D',PRI={g:{F:.35,M:.12,D:.05},sot:{F:1,M:.5,D:.2},sh:{F:2.4,M:1.4,D:.6},card:{F:.15,M:.2,D:.2}};
+        const pos=/attack|forward/i.test(pl.pos||'')?'F':/mid/i.test(pl.pos||'')?'M':'D',PRI={g:{F:.35,M:.12,D:.05},sot:{F:1,M:.5,D:.2},sh:{F:2.4,M:1.4,D:.6},card:{F:.15,M:.2,D:.2},fo:{F:1.1,M:1.3,D:1.1}};
         const per=(sv,rv,kk)=>{const pr=PRI[kk][pos],s90=(sv+pr*10)/(pl.min+900)*90;if(rmin<270)return s90;return .5*s90+.5*((played.reduce((s,x)=>s+rv(x),0)+pr*3)/(rmin+270)*90)};
-        const lam={g:per(pl.g,x=>x.g,'g')*expMin/90*defF,sot:per(pl.sot,x=>x.sot,'sot')*expMin/90*defF,sh:per(pl.sh,x=>x.sh,'sh')*expMin/90*defF,card:per(pl.yc+pl.rc,x=>x.c,'card')*expMin/90};
-        const hitF={g:x=>x.g>=1,sot:x=>x.sot>=1,sh:x=>x.sh>=2,card:x=>x.c>=1},pl5=played.slice(0,5);
-        for(const [k,lab,desc] of PK){const L=lam[k];if(!(L>0))continue;const p=k==='sh'?1-Math.exp(-L)*(1+L):1-Math.exp(-L);
+        const foOk=pl.fc!=null&&played.every(x=>x.fc!=null),lamFo=foOk?per(pl.fc,x=>x.fc,'fo')*expMin/90*fRf*iF:null;
+        const lam={g:per(pl.g,x=>x.g,'g')*expMin/90*defF,sot:per(pl.sot,x=>x.sot,'sot')*expMin/90*defF,sh:per(pl.sh,x=>x.sh,'sh')*expMin/90*defF,card:per(pl.yc+pl.rc,x=>x.c,'card')*expMin/90*fRk*iF,fo1:lamFo,fo2:lamFo};
+        const hitF={g:x=>x.g>=1,sot:x=>x.sot>=1,sh:x=>x.sh>=2,card:x=>x.c>=1,fo1:x=>x.fc>=1,fo2:x=>x.fc>=2},pl5=played.slice(0,5);
+        for(const [k,lab,desc] of PK){const L=lam[k];if(!(L>0))continue;const p=k==='sh'||k==='fo2'?1-Math.exp(-L)*(1+L):1-Math.exp(-L);
           const hits=pl5.filter(hitF[k]).length,od=pOdds(fx,k,pl.n),o=od?od.o:null,ev=o?p*o-1:null;
-          const pass=good?!!o&&!!good.bets[`${fx.id}|P${pl.id}${k}`]:!!o&&o>=mm.o&&p>=mm.p&&ev>=mm.ev&&hits>=mm.hits&&p-1/o<=.25;
+          const refOk=!/^(card|fo)/.test(k)||!!(fx.ref&&fx.refS&&fx.refS.n>=REFMIN);
+          const pass=good?!!o&&!!good.bets[`${fx.id}|P${pl.id}${k}`]:refOk&&!!o&&o>=mm.o&&p>=mm.p&&ev>=mm.ev&&hits>=mm.hits&&p-1/o<=.25;
           const r={id:'P'+pl.id+k,label:`${pl.n} – ${lab}`,p,o,grp:'pl'};
-          PLAY.push({fx,T,tn,pl,k,lab,desc,p,hits,n:pl5.length,expMin,rate:{g:pl.g,sot:pl.sot,sh:pl.sh,card:pl.yc+pl.rc}[k]/pl.min*90,o,ev,b:od&&od.b,pass,defF,r})}}}}
+          PLAY.push({fx,T,tn,pl,k,lab,desc,p,hits,n:pl5.length,expMin,rate:{g:pl.g,sot:pl.sot,sh:pl.sh,card:pl.yc+pl.rc,fo1:pl.fc,fo2:pl.fc}[k]/pl.min*90,ref:/^(card|fo)/.test(k)?{f:k==='card'?fRk:fRf,i:iF,name:fx.ref||null}:null,o,ev,b:od&&od.b,pass,defF,r})}}}}
   PLAY.sort((x,y)=>(y.pass-x.pass)||y.p-x.p);
   return PLAY;
 }
@@ -324,9 +430,12 @@ function cands(ctx,mode){const mm=modeOf(mode),PLAY=applyMode(ctx,mm),c={af:ctx.
   for(const a of ctx.ALL){const fx=a.it.fx;if(fx.miss&&fx.miss.length)continue;
     for(const r of a.res.filter(r=>r.elig&&(mode==='wide'?!!oddFor(fx,r):okVal(fx,r,c))))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(3),base:+r.base.toFixed(3),o:oddFor(fx,r),sc:r.score,
       comps:r.comps.filter(c=>c.n).map(c=>`${c.label}: ${c.k}/${c.n}`+(c.key!=='E'&&c.key!=='P'&&c.key!=='R'&&c.seq&&c.seq.length>=5?` (seneste 5: ${c.seq.slice(0,5).filter(Boolean).length}/5)`:'')+(c.streak>=3?` · streak ${c.streak}`:'')),against:r.against.map(c=>c.label),h:fx.h,a:fx.a,hn:fx.hn,an:fx.an,
-      inj:(fx.inj||[]).filter(x=>x.y!=='Questionable').map(x=>(x.t===fx.h?fx.hn:fx.an)+': '+x.n+' ('+x.r+')'),ref:fx.ref||null,refK:fx.refS?+fx.refS.k.toFixed(2):null})}
-  for(const x of PLAY)if(mode==='wide'?x.o:x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player',h:x.fx.h,a:x.fx.a,hn:x.fx.hn,an:x.fx.an});
+      inj:(fx.inj||[]).filter(x=>x.y!=='Questionable').map(x=>(x.t===fx.h?fx.hn:fx.an)+': '+x.n+' ('+x.r+')'),ref:fx.ref||null,refK:fx.refS?+fx.refS.k.toFixed(2):null,...cardFields(a.it,r.id)})}
+  for(const x of PLAY)if(mode==='wide'?x.o:x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player',h:x.fx.h,a:x.fx.a,hn:x.fx.hn,an:x.fx.an,...(x.r.id.match(/(card|fo[12])$/)?{ref:x.fx.ref||null,refN:x.fx.refS?x.fx.refS.n:0}:{})});
   return out}
+// Ekstra felter til deep.py for kortspil: modellens sandsynlighed, forventede kort og dommerens datagrundlag
+function cardFields(it,id){if(!/^k[ou]/.test(id))return {};const km=cardModel(it),pk=cardMarketP(km,id);
+  return {pk:pk!=null?+pk.toFixed(3):null,kmu:km&&km.K?+km.K.mu.toFixed(2):null,refN:it.fx.refS?it.fx.refS.n:0}}
 
 /* De spil siden anbefaler. mode: value/hp (strategierne i good.json), best, eller en tilstand. */
 function picks(ctx,mode){const good=ctx.good,mm=modeOf(['best','value','hp'].includes(mode)?'loose':mode),PLAY=applyMode(ctx,mm),c={af:ctx.af,good,mm};
@@ -347,5 +456,6 @@ function run(af,fd,o){o=o||{};const now=o.now!=null?o.now:Date.now();
 
 return {dk,gfor,gag,tot,sOf,firstOf,cornOf,cardOf,PROPS,MK,NOTE,tcOwn,tcOpp,W,YEAR,poissonModel,teamModel,computeBase,evalRec,analyzeMatch,teamStreaks,
   LEAGUES,RANK,FDC,FDRANK,MODES,modeOf,teamModelTable,teamAvg,PK,norm,pOdds,oddFor,goodOf,dataCheck,okVal,buildPlayers,
-  afFresh,pickSource,prepare,analyzeAll,cands,picks,run,VERDICTS,verdict,isCardMarket,comboSum};
+  afFresh,pickSource,prepare,analyzeAll,cands,picks,run,VERDICTS,verdict,isCardMarket,comboSum,
+  KCAL,kcalOf,REFMIN,kOk,KLINES,FLINES,nbOver,leagueCards,teamCardProfile,cardLambda,refRows,refSummary,cardModel,cardMarketP,isCardMk,refReport,cardTable};
 });
