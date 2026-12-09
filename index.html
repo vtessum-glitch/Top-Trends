@@ -1789,5 +1789,104 @@ window.TTRef=(function(){
 .verdict.v-weak b{color:#d8b45a}
 .verdict.v-none b{color:var(--neg,#d9675b)}
 </style>
+<style id="v13-opdater">
+/* OPDATER-KNAP: start den fulde opdatering på GitHub og hent nye data automatisk, når den er færdig */
+#updBtn{display:inline-flex;align-items:center;gap:5px;margin-left:8px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2,#2f3137);background:var(--chip,#1c1d21);color:var(--ink);font:500 12.5px var(--ff,inherit);cursor:pointer;white-space:nowrap;vertical-align:middle}
+#updBtn .ic{display:inline-block;font-size:14px;line-height:1}
+#updBtn[data-busy] .ic{animation:updspin 1.2s linear infinite}
+@keyframes updspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#updBtn[data-busy] .ic{animation:none}}
+#updSheet{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#updSheet[hidden]{display:none}
+#updSheet .bx{width:100%;max-width:520px;background:var(--card,#141518);color:var(--ink);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.4);font-family:var(--ff,inherit)}
+#updSheet h2{margin:0 0 6px;font-size:18px}
+#updSheet p{margin:6px 0;font-size:14px;line-height:1.45;color:var(--mute)}
+#updSheet p b{color:var(--ink);font-weight:600}
+#updSheet .st{padding:10px 12px;border-radius:10px;background:var(--chip,#1c1d21);margin:10px 0}
+#updSheet .bt{display:block;width:100%;margin-top:10px;padding:13px 14px;border-radius:12px;border:0;font:600 15px var(--ff,inherit);text-align:center;text-decoration:none;cursor:pointer}
+#updSheet .b1{background:var(--pos,#3fb37f);color:#06140c}
+#updSheet .b2{background:var(--chip,#1c1d21);color:var(--ink);border:1px solid var(--line2,#2f3137)}
+#updSheet .b3{background:none;color:var(--mute);font-weight:500}
+#updToast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:1001;padding:10px 14px;border-radius:10px;background:var(--ink);color:var(--card,#141518);font:600 14px var(--ff,inherit);box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:90vw;text-align:center}
+#updToast[hidden]{display:none}
+</style>
+<script>
+/* Opdater-knap. Siden må aldrig indeholde en GitHub-nøgle, så knappen åbner workflowet «Opdater kampdata» på GitHub, hvor
+   Viktor (logget ind) trykker «Run workflow». Manuelle kørsler springer gate-tjekket over og kører altid den fulde opdatering.
+   Imens følger siden kørslen via GitHubs åbne API (ingen nøgle) og genindlæser selv, når de nye data er gemt.
+   Kommer man tilbage til siden senere, tjekkes det også, om der er gemt nyere data, siden siden blev åbnet. */
+{const REPO='vtessum-glitch/Top-Trends',WF='update-data.yml',API='https://api.github.com/repos/'+REPO;
+  const RUN_URL='https://github.com/'+REPO+'/actions/workflows/'+WF;
+  const KEY='tt_upd_req',LOADED=Date.now(),MAXWAIT=40*6e4;
+  const $=s=>document.querySelector(s);
+  const hm=t=>new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',hour:'2-digit',minute:'2-digit'}).format(new Date(t));
+  const ago=t=>{const m=Math.round((Date.now()-t)/6e4);return m<1?'lige nu':m<60?`for ${m} min. siden`:m<48*60?`for ${Math.round(m/60)} t. siden`:`for ${Math.round(m/1440)} dage siden`};
+  const gj=async u=>{try{const r=await fetch(u,{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});if(r.ok)return await r.json()}catch(e){}return null};
+  const req=()=>{try{const v=+localStorage.getItem(KEY);return v&&Date.now()-v<MAXWAIT?v:0}catch(e){return 0}};
+  const setReq=v=>{try{v?localStorage.setItem(KEY,String(v)):localStorage.removeItem(KEY)}catch(e){}};
+  /* Tidspunkt for seneste gemte kampdata = seneste commit, der ændrede good.json/data_af.json */
+  const lastData=async()=>{const c=await gj(API+'/commits?path=data_af.json&per_page=1');const d=c&&c[0]&&c[0].commit&&c[0].commit.committer&&c[0].commit.committer.date;return d?Date.parse(d):0};
+  const lastRun=async()=>{const j=await gj(API+'/actions/workflows/'+WF+'/runs?per_page=5');return j&&j.workflow_runs||null};
+
+  let btn,sheet,toast,timer=null,info={data:0,runs:null};
+  const toastMsg=(t,ms)=>{toast.textContent=t;toast.hidden=false;clearTimeout(toast._t);if(ms)toast._t=setTimeout(()=>toast.hidden=true,ms)};
+  const busy=on=>{if(btn)btn.toggleAttribute('data-busy',!!on);if(btn)btn.querySelector('.tx').textContent=on?'Opdaterer …':'Opdater'};
+  const reloadSoon=msg=>{setReq(0);busy(false);toastMsg(msg,0);setTimeout(()=>location.reload(),1200)};
+
+  function statusHTML(){
+    const r=req(),runs=info.runs||[],cur=runs.find(x=>x.status!=='completed'),mine=r?runs.find(x=>x.event==='workflow_dispatch'&&Date.parse(x.created_at)>=r-2*6e4):null;
+    let s=info.data?`Kampdata og bets sidst gemt <b>${hm(info.data)}</b> (${ago(info.data)}).`:'Henter status …';
+    if(cur)s+=`<br>En opdatering kører nu (startet ${hm(cur.created_at)}). Siden henter selv de nye data, når den er færdig.`;
+    else if(r&&!mine)s+=`<br>Venter på, at du starter opdateringen på GitHub …`;
+    return s;
+  }
+  const paint=()=>{const st=$('#updSt');if(st)st.innerHTML=statusHTML()};
+  async function refresh(){const [d,runs]=await Promise.all([lastData(),lastRun()]);if(d)info.data=d;if(runs)info.runs=runs;paint();return {d,runs}}
+
+  /* Følg en startet opdatering: hvert minut, kun mens siden er synlig */
+  async function poll(){
+    timer=null;const r=req();if(!r){busy(false);return}
+    if(document.visibilityState!=='visible')return;
+    const {d,runs}=await refresh();
+    const mine=runs&&runs.find(x=>x.event==='workflow_dispatch'&&Date.parse(x.created_at)>=r-2*6e4);
+    if(d&&d>r&&d>LOADED)return reloadSoon('Nye data er klar – opdaterer siden …');
+    if(mine&&mine.status==='completed'){
+      if(mine.conclusion==='success')return reloadSoon('Opdateringen er færdig – henter de nye data …');
+      setReq(0);busy(false);toastMsg('Opdateringen på GitHub fejlede. Prøv igen om lidt, eller se kørslen på GitHub.',8000);paint();return}
+    busy(true);timer=setTimeout(poll,6e4);
+  }
+  const startPoll=()=>{if(!timer&&req())timer=setTimeout(poll,1500)};
+
+  function openSheet(){sheet.hidden=false;paint();refresh()}
+  function build(){
+    const anchor=$('#mShort')||$('#mUpd');if(!anchor||$('#updBtn'))return;
+    btn=document.createElement('button');btn.id='updBtn';btn.type='button';btn.innerHTML='<span class="ic" aria-hidden="true">↻</span><span class="tx">Opdater</span>';
+    btn.setAttribute('aria-haspopup','dialog');anchor.after(btn);btn.addEventListener('click',openSheet);
+    sheet=document.createElement('div');sheet.id='updSheet';sheet.hidden=true;sheet.innerHTML=`<div class="bx" role="dialog" aria-modal="true" aria-labelledby="updH">
+      <h2 id="updH">Opdater kampe og bets</h2>
+      <div class="st"><p id="updSt">Henter status …</p></div>
+      <p>Den fulde opdatering henter nye kampe, odds, skader og opstillinger og regner alle bets igennem igen. Den tager <b>ca. 5–10 minutter</b>.</p>
+      <p>Tryk på knappen, og tryk så <b>Run workflow</b> → <b>Run workflow</b> på GitHub. Kom tilbage hertil bagefter – siden genindlæser selv, når de nye data er klar.</p>
+      <a class="bt b1" id="updGo" href="${RUN_URL}" target="_blank" rel="noopener">Start fuld opdatering på GitHub</a>
+      <button class="bt b2" type="button" id="updNow">Hent nyeste gemte data nu</button>
+      <button class="bt b3" type="button" id="updX">Luk</button></div>`;
+    document.body.appendChild(sheet);
+    toast=document.createElement('div');toast.id='updToast';toast.hidden=true;toast.setAttribute('role','status');document.body.appendChild(toast);
+    sheet.addEventListener('click',e=>{if(e.target===sheet||e.target.id==='updX')sheet.hidden=true});
+    $('#updNow').addEventListener('click',()=>location.reload());
+    $('#updGo').addEventListener('click',()=>{setReq(Date.now());busy(true);paint();startPoll()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.hidden=true});
+    if(req()){busy(true);startPoll()}
+  }
+  /* Tilbage til siden: følg en startet opdatering, eller hent nye data, hvis der er gemt nyere siden siden blev åbnet */
+  let lastChk=LOADED;
+  document.addEventListener('visibilitychange',async()=>{
+    if(document.visibilityState!=='visible')return;
+    if(req()){if(timer){clearTimeout(timer);timer=null}poll();return}
+    if(Date.now()-lastChk<5*6e4)return;lastChk=Date.now();
+    const d=await lastData();if(d){info.data=d;if(d>LOADED)reloadSoon('Der er kommet nye data – opdaterer siden …')}
+  });
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();}
+</script>
 </body>
 </html>
