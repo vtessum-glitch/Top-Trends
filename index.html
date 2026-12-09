@@ -414,7 +414,8 @@ nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip)
 .abs{display:grid;gap:3px;margin:10px 0 2px;font-size:14px;line-height:1.4}
 .soon{color:var(--acc2);font-size:13px;margin-left:6px}
 </style>
-<script src="engine.js?v=3"></script>
+<script src="motivation.js?v=1"></script>
+<script src="engine.js?v=4"></script>
 <script>
 {
 /* Analyse og udvælgelse af spil ligger i engine.js (window.TTE), som også bruges af scripts i GitHub Actions. */
@@ -1017,7 +1018,7 @@ function card(x,i,full,kind){
   ${kpiFor(kind,{p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake,pb:g&&g.pb})}${dataLine(g)}${topComp(r)}${h2Comp(r)}
   <div class="bc-f"><button class="mvbtn" type="button" data-open="${fx.id}">Se analyse →</button>${addBtn(fx,r)}${mineBtn(fx,r.label,r.id,o)}</div>
   <details class="more"><summary>Flere detaljer</summary><p class="how">${esc(mdesc(fx,r))}</p>${mavg(x,r)}<div class="nums"><span>Score <b>${r.score}</b></span><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span>${valueTag(fx,r)}</div>${gline(fx,r)}
-  ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}`:''}
+  ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}${window.TTM?TTM.badge(fx):''}`:''}
   ${x.it&&fx.miss&&!fx.miss.length&&state.dsrc==='af'?`<div class="dck">Datatjek ✓ ${x.it.hh.length>=10&&x.it.ah.length>=10?'10/10 kampe':''} · H2H ${x.it.h2.filter(m=>Date.parse(fx.d)-Date.parse(m.d)<=3*31557600000).length} inden for 3 år · statistik ${x.it.hh.slice(0,10).filter(m=>SS[m.id]&&SS[m.id].c!=null).length}/10 og ${x.it.ah.slice(0,10).filter(m=>SS[m.id]&&SS[m.id].c!=null).length}/10 · skader hentet${fx.refS&&fx.refS.n>=5?` · dommer ${fx.refS.n} kampe`:''}${fx.lu?' · opstillinger':''}</div>`:''}
   ${chips(r)}${signals(r)}${compTable(r)}</details></article>`;
 }
@@ -1197,6 +1198,7 @@ function renderMatch(fid){const a=ALL.find(z=>String(z.it.fx.id)===String(fid)),
     <details class="more"><summary>Hovedmarkeder</summary><div class="ot"><table class="stt odt"><tbody>${oddsRow('1X2',['w1','wx','w2'],['1','X','2'])}${oddsRow('Mål',['o25','u25'],['Over 2,5','Under 2,5'])}${oddsRow('Begge scorer',['btts','bttsn'],['Ja','Nej'])}</tbody></table></div><p class="muted">Store tal = Bet365. Små tal = sandsynlighed uden margin.</p></details></section>`:''}
 
   ${(()=>{if(!window.TTRef||!TTE.refReport||!it.kc)return '';const rk=[R,...others].find(r=>r&&TTE.isCardMk(r.id));return TTRef.html(TTE.refReport(it,S,PD,rk?rk.id:null),rk?rk.id:null,!!rk)})()}
+  ${window.TTM?TTM.html(fx):''}
   <section class="mvsec" id="mv-more"><h3>Mere</h3>
     <details class="more"><summary>Yderligere kampstatistik</summary>
       <div class="ovmeta">${it.model?`<span class="pill">Forventede mål <b>${n1(it.model.lh)}–${n1(it.model.la)}</b></span>`:''}${H&&A&&H.xg&&A.xg?`<span class="pill">xG <b>${n2(H.xg.v)}–${n2(A.xg.v)}</b></span>`:''}${pos(fx.ph)||pos(fx.pa)?`<span class="pill">Placering <b>${pos(fx.ph)||'–'}. – ${pos(fx.pa)||'–'}.</b></span>`:''}</div>
@@ -1764,5 +1766,16 @@ window.TTRef=(function(){
   return {html};
 })();
 </script>
+<style id="v12-mot">/* KAMPMOTIVATION (motivation.js) */
+.motl{font-size:12.5px;color:var(--mute);margin:4px 0}.motl b{color:var(--ink);font-weight:600}
+.motk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:4px 0 10px;color:var(--mute)}.motk b{color:var(--ink)}
+.motg{display:grid;gap:12px}@media(min-width:700px){.motg{grid-template-columns:1fr 1fr}}
+.motm{border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:10px 12px}
+.motn{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px}
+.mots{font-weight:700;font-size:18px}.mots.hi{color:var(--pos)}.mots.lo{color:var(--neg)}
+.motr{font-size:13.5px;color:var(--mute);margin:4px 0;line-height:1.4}.motr b{color:var(--ink);font-weight:600}
+.motw{margin:4px 0 8px 18px;padding:0;font-size:13.5px;line-height:1.45}.motw li{margin:2px 0}
+#mv-mot h4{margin:12px 0 4px;font-size:14px}
+</style>
 </body>
 </html>

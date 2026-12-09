@@ -339,17 +339,22 @@ def main():
     table = {}
     for lid, season in seasons.items():
         key = str(lid)
-        if key not in tab_c or now - tab_c[key]["t"] > 12 * 3600:
+        if key not in tab_c or now - tab_c[key]["t"] > 5 * 3600 or tab_c[key].get("v") != 2:
             try:
                 rows = {}
                 for lg in get("standings", league=lid, season=season).get("response", []):
                     for grp in lg["league"]["standings"]:
                         for row in grp:
+                            al = row.get("all") or {}
                             rows[str(row["team"]["id"])] = {
-                                "p": row["rank"], "pts": row["points"], "pl": row["all"]["played"], "c": lid, "n": len(grp),
+                                "p": row["rank"], "pts": row["points"], "pl": al.get("played"), "c": lid, "n": len(grp),
                                 "hp": row["home"]["played"], "hgf": row["home"]["goals"]["for"], "hga": row["home"]["goals"]["against"],
-                                "ap": row["away"]["played"], "agf": row["away"]["goals"]["for"], "aga": row["away"]["goals"]["against"]}
-                tab_c[key] = {"t": now, "rows": rows}
+                                "ap": row["away"]["played"], "agf": row["away"]["goals"]["for"], "aga": row["away"]["goals"]["against"],
+                                # til kampmotivation (motivation.js): gruppe, zone fra API-Football, målforskel, form
+                                "tn": row["team"].get("name"), "g": row.get("group"), "desc": row.get("description"),
+                                "gd": row.get("goalsDiff"), "gf": (al.get("goals") or {}).get("for"), "ga": (al.get("goals") or {}).get("against"),
+                                "w": al.get("win"), "dr": al.get("draw"), "l": al.get("lose"), "form": row.get("form")}
+                tab_c[key] = {"t": now, "rows": rows, "s": season, "v": 2}
             except RuntimeError as e:
                 errors.append(str(e))
                 continue
@@ -365,6 +370,25 @@ def main():
         refs_out = referee_history(fixtures, results, stats, now, errors)
     except Exception as ex:  # dommerdata må aldrig stoppe resten af datahentningen
         errors.append(f"dommere: {ex}")
+
+    # Fulde tabeller pr. turnering og resten af sæsonens kampprogram (til kampmotivation i motivation.js).
+    # Programmet giver præcist antal kampe tilbage, resterende modstandere og holdenes næste kampe.
+    stand = {str(lid): {"s": seasons[lid], "t": tab_c[str(lid)]["t"], "rows": [dict(r, team=int(tid)) for tid, r in tab_c[str(lid)]["rows"].items()]}
+             for lid in seasons if str(lid) in tab_c and tab_c[str(lid)].get("rows")}
+    sch_c = cache.get("sched", {})
+    sched = {}
+    for lid, season in seasons.items():
+        key = str(lid)
+        if key not in sch_c or now - sch_c[key]["t"] > 5 * 3600 or sch_c[key].get("s") != season:
+            try:
+                fl = [[x["fixture"]["id"], x["fixture"]["date"], x["teams"]["home"]["id"], x["teams"]["away"]["id"], (x.get("league") or {}).get("round")]
+                      for x in get("fixtures", league=lid, season=season).get("response", [])
+                      if x["fixture"]["status"]["short"] in ("NS", "TBD", "PST")]
+                sch_c[key] = {"t": now, "s": season, "f": sorted(fl, key=lambda z: z[1])}
+            except RuntimeError as e:
+                errors.append(str(e))
+                continue
+        sched[key] = sch_c[key]["f"]
 
     # Skader (kampe de næste 48 timer, opdateres hver 4. time)
     injuries = {}
@@ -551,10 +575,10 @@ def main():
         "results": sorted((r for r in results.values() if r["id"] in keep_ids), key=lambda r: r["d"]),
         "stats": {k: v for k, v in stats.items() if int(k) in keep_ids},
         "players": players, "pmatch": {k: v for k, v in pm_c.items() if k in keep_pm},
-        "h2h": h2h, "table": table, "refs": refs_out, "injuries": injuries, "lineups": lineups, "odds": odds,
+        "h2h": h2h, "table": table, "refs": refs_out, "stand": stand, "sched": sched, "injuries": injuries, "lineups": lineups, "odds": odds,
         "errors": errors[:30], "calls": calls,
         "bet_names": bet_names,
-        "cache": {"bet_names": bet_names, "players": pl_c, "teams": teams_c, "h2h": h2h_c, "tables": tab_c, "injuries": inj_c, "odds": odds_c,
+        "cache": {"bet_names": bet_names, "players": pl_c, "teams": teams_c, "h2h": h2h_c, "tables": tab_c, "sched": sch_c, "injuries": inj_c, "odds": odds_c,
                   "odds0": {k: v for k, v in odds0.items() if int(k) in want_ids}, "ohlast": ohlast},
     }
     with open("data_af.json", "w", encoding="utf-8") as f:
