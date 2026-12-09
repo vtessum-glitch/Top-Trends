@@ -414,7 +414,7 @@ nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip)
 .abs{display:grid;gap:3px;margin:10px 0 2px;font-size:14px;line-height:1.4}
 .soon{color:var(--acc2);font-size:13px;margin-left:6px}
 </style>
-<script src="engine.js?v=3"></script>
+<script src="engine.js?v=4"></script>
 <script>
 {
 /* Analyse og udvælgelse af spil ligger i engine.js (window.TTE), som også bruges af scripts i GitHub Actions. */
@@ -793,14 +793,17 @@ document.addEventListener('submit',e=>{if(e.target.id!=='mineForm')return;const 
   const o=parseFloat(String($('#mdO').value).replace(',','.')),sk=parseFloat(String($('#mdS').value).replace(',','.'));if(!(o>1)){e.preventDefault();alert('Skriv odds, fx 1,80');return}
   const k=$('#mineDlg').dataset.k||null,dv=$('#mdD').value,d0=$('#mineDlg').dataset.d;const lx=MD.p&&k?{fid:k.split('|')[0],mt:MD.p.t,dir:MD.p.dir,line:MD.line,changed:MD.line!==MD.line0}:{};const ed=$('#mineDlg').dataset.edit,old=ed&&MINE.find(x=>x.id===ed),nw={id:old?old.id:'m'+Date.now(),k,...lx,o0:MD.o0,m:$('#mdM').value.trim(),lab:$('#mdL').value.trim(),o,s:isFinite(sk)?sk:null,d:k&&d0?d0:dv?new Date(dv).toISOString():null,t:old?old.t:new Date().toISOString(),status:old?old.status:'open'};if(old)MINE[MINE.indexOf(old)]=nw;else MINE.push(nw);saveMine();setTimeout(syncMine,0)});
 function addBtn(fx,r){const on=SLIP.some(l=>l.k===legKey(fx,r));return `<button class="addb" type="button" data-leg="${esc(legKey(fx,r))}" aria-pressed="${on}">${on?'✓ I kombi':'+ Kombi'}</button>`}
-function legOf(fx,r){const o=r.o!=null?r.o:oddFor(fx,r);return {k:legKey(fx,r),fid:fx.id,d:fx.d,m:`${fx.hn} – ${fx.an}`,lab:r.label,p:r.p,o:o||null,fair:1/Math.max(.01,r.p),b:fx.odds&&fx.odds.b||null}}
-function comboSum(legs){const p=legs.reduce((s,l)=>s*l.p,1),all=legs.every(l=>l.o),o=legs.reduce((s,l)=>s*(l.o||l.fair),1);return {p,o,all,ev:all?p*o-1:null}}
+/* Kombi-ben bruger det kalibrerede estimat fra good.json (value: Pinnacles sandsynlighed), ikke den rå streak-sandsynlighed r.p,
+   som lover for meget (87 % rammer ca. 80 %). Uden estimat vises benet, men kombien får ingen samlet værdi (TTE.comboSum). */
+function legOf(fx,r){const o=r.o!=null?r.o:oddFor(fx,r),g=goodOf(fx,r),est=!!(g&&g.est!=null),p=est?g.est:r.p;return {k:legKey(fx,r),fid:fx.id,d:fx.d,m:`${fx.hn} – ${fx.an}`,lab:r.label,p,est,o:o||null,fair:1/Math.max(.01,p),b:fx.odds&&fx.odds.b||null}}
+const comboSum=legs=>TTE.comboSum(legs);
 function comboHTML(title,legs,sub,slip){
   if(!legs.length)return '';const s=comboSum(legs);
   const evc=s.ev==null?'':s.ev>=.03?'var(--pos)':s.ev<=-.03?'var(--neg)':'var(--mute)';
   return `<article class="combo${slip?' slip':''}"><h3>${esc(title)}</h3>${sub?`<p class="warn" style="margin:0">${sub}</p>`:''}
   <ul class="legs">${legs.map(l=>`<li><span><b>${esc(l.lab)}</b><br><span class="s">${esc(l.m)} · ${esc(fmtT(l.d))} · ${pct(l.p)}</span></span><span class="o">${l.o?dk(l.o.toFixed(2)):dk(l.fair.toFixed(2))+'<span class="s" style="font:400 11px Barlow"> fair</span>'}${slip?`<br><button type="button" data-rm="${esc(l.k)}">Fjern</button>`:''}</span></li>`).join('')}</ul>
   ${s.ev!=null&&s.ev>.5?'<p class="warn" style="margin:0;color:var(--acc2)">Meget høj værdi betyder oftere, at modellen overvurderer benene, end at bookmakeren tager fejl. Tjek hvert ben.</p>':''}
+  ${s.ev==null&&s.all&&(!s.est||s.same)?`<p class="warn" style="margin:0">Ingen samlet værdi: ${s.same?'ben fra samme kamp hænger sammen, så sandsynlighederne kan ikke ganges':'et eller flere ben har ikke et kalibreret estimat'}.</p>`:''}
   <div class="sum"><span>Samlet odds <b>${dk(s.o.toFixed(2))}</b>${s.all?'':' <span class="s">(delvis fair odds)</span>'}</span><span>Sandsynlighed <b>${pct(s.p)}</b></span>${s.ev!=null?`<span>Værdi <b style="color:${evc}">${s.ev>=0?'+':''}${Math.round(s.ev*100)} %</b></span>`:''}</div>
   ${slip?`<div class="row" style="margin:0"><button class="btn" type="button" id="slipMine">Gem som mit spil</button><button class="btn ghost" type="button" id="cpSlip">Kopiér kombi</button><button class="btn ghost" type="button" id="clrSlip">Ryd</button></div>`:`<div class="row" style="margin:0"><button class="btn ghost" type="button" data-take="${esc(legs.map(l=>l.k).join(','))}">Brug som min kombi</button></div>`}</article>`}
 let LEGS=new Map();
@@ -812,14 +815,14 @@ function drawKombi(){
   $('#kday').innerHTML=[['all','Alle dage'],...days.map(k=>[k,dayName(k).n])].map(([k,l])=>`<button class="fb" type="button" data-kd="${k}" aria-pressed="${kDay===k}">${esc(l)}</button>`).join('');
   const pickBy=(n,f,filter)=>{const per=cands.map(c=>{const l=c.ok.filter(r=>!filter||filter(c.fx,r)).map(r=>legOf(c.fx,r)).sort((x,y)=>f(y)-f(x))[0];return l}).filter(Boolean);
     return per.sort((x,y)=>f(y)-f(x)).slice(0,n).sort((x,y)=>Date.parse(x.d)-Date.parse(y.d))};
-  const byP=l=>l.p,byEV=l=>l.o?l.p*l.o-1:-9;
+  const byP=l=>l.p,byEV=l=>l.o&&l.est?l.p*l.o-1:-9;
   const hasO=(fx,r)=>{const o=oddFor(fx,r);return o&&o>=1.15};
   const pb=(n,f)=>{const a=pickBy(n,f,hasO);return a.length===n?a:pickBy(n,f)};
-  const safe2=pb(2,byP),three=pb(3,byP),five=pb(5,byP),val=pickBy(3,byEV,(fx,r)=>{const o=oddFor(fx,r);return o&&r.p*o-1>0});
+  const safe2=pb(2,byP),three=pb(3,byP),five=pb(5,byP),val=pickBy(3,byEV,(fx,r)=>{const l=legOf(fx,r);return l.o&&l.est&&l.p*l.o-1>0});
   let html='';
   if(safe2.length===2)html+=comboHTML('Sikker dobbelt',safe2,'De to spil med højest sandsynlighed.');
   if(three.length===3)html+=comboHTML('Tre-mands',three,'De tre mest sandsynlige spil fra forskellige kampe.');
-  if(val.length>=2)html+=comboHTML('Værdi-kombi',val,'Kun spil hvor Bet365-oddsen er højere end modellens fair odds.');
+  if(val.length>=2)html+=comboHTML('Værdi-kombi',val,'Kun spil hvor Bet365-oddsen er højere end den fair odds fra det kalibrerede estimat.');
   if(five.length===5)html+=comboHTML('Lang kombi',five,'Fem ben – højere gevinst, men lav sandsynlighed.');
   $('#cAuto').innerHTML=html||emptyMsg('Ikke nok spil der klarer kravene til en kombi for den valgte dag.');
   // slip
@@ -1014,7 +1017,7 @@ function card(x,i,full,kind){
   const {fx,r}=x,g=goodOf(fx,r),o=oddFor(fx,r)||r.o;full=false;
   return `<article class="pick bc${full&&i===0?' first':''}"><div class="bc-h"><span class="bc-t">${kind?`<b class="top1">#${i+1}</b> · `:''}kl. ${esc(fmtHM(fx.d))}${soon(fx.d)} · ${esc(fx.lg)}</span>${g?catBadge(g,g.ev):''}</div>
   <div class="tm" data-open="${fx.id}" role="link" tabindex="0">${esc(fx.hn)} – ${esc(fx.an)}</div><div class="mk">${esc(r.label)}</div>
-  ${kpiFor(kind,{p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake,pb:g&&g.pb})}${dataLine(g)}${topComp(r)}${h2Comp(r)}
+  ${kpiFor(kind,{p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake,pb:g&&g.pb,g})}${dataLine(g)}${topComp(r)}${h2Comp(r)}
   <div class="bc-f"><button class="mvbtn" type="button" data-open="${fx.id}">Se analyse →</button>${addBtn(fx,r)}${mineBtn(fx,r.label,r.id,o)}</div>
   <details class="more"><summary>Flere detaljer</summary><p class="how">${esc(mdesc(fx,r))}</p>${mavg(x,r)}<div class="nums"><span>Score <b>${r.score}</b></span><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span>${valueTag(fx,r)}</div>${gline(fx,r)}
   ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}`:''}
@@ -1023,7 +1026,7 @@ function card(x,i,full,kind){
 }
 function pcardS(x,i,kind){const g=GOOD&&GOOD.bets[`${x.fx.id}|${x.r.id}`];
   return `<article class="pick bc"><div class="bc-h"><span class="bc-t"><b class="top1">#${i+1}</b> · kl. ${esc(fmtHM(x.fx.d))} · ${esc(x.fx.lg||'')}</span>${catBadge(g,g&&g.ev)}</div><div class="tm" data-open="${x.fx.id}" role="link" tabindex="0">${esc(x.pl.n)}</div><div class="bc-t">${esc(x.tn||'')} · ${esc(x.fx.hn)} – ${esc(x.fx.an)}</div><div class="mk">${esc(x.lab)}</div>
-  ${kpiFor(kind,{p:g?g.est:x.p,o:x.o,ev:g?g.ev:x.ev,stake:g&&g.stake,pb:g&&g.pb})}${dataLine(g)}<div class="bc-r">${sbar(x.hits,x.n)}<span>Seneste ${x.n} kampe</span></div>
+  ${kpiFor(kind,{p:g?g.est:x.p,o:x.o,ev:g?g.ev:x.ev,stake:g&&g.stake,pb:g&&g.pb,g})}${dataLine(g)}<div class="bc-r">${sbar(x.hits,x.n)}<span>Seneste ${x.n} kampe</span></div>
   <div class="bc-f"><button class="mvbtn" type="button" data-open="${x.fx.id}">Se kampen →</button>${addBtn(x.fx,x.r)}${mineBtn(x.fx,x.lab,x.r.id,x.o)}</div></article>`}
 const hcls=v=>v==null?'h0':v>=.8?'h4':v>=.65?'h3':v>=.5?'h2':'h1';
 const hr=(v,kn)=>`<span class="hr ${hcls(v)}"${kn?` title="${kn}"`:''}>${v==null?'–':pct(v)}</span>`;
@@ -1288,7 +1291,8 @@ function kpiFor(kind,o){if(kind!=='hp'&&kind!=='value')return kpiRow(o);const ev
   const oT=`<div class="kpi"><small>Odds</small><b>${o.o?dk((+o.o).toFixed(2)):'–'}</b></div>`;
   if(kind==='value')t.push(evT,pT,oT,`<div class="kpi"><small>Indsats</small><b>${o.stake?dk(o.stake)+' u':'–'}</b></div>`);
   else t.push(pT,oT,`<div class="kpi"><small>Bookmaker</small><b>${o.pb!=null?pct(o.pb):o.o?pct(1/o.o):'–'}</b></div>`,evT);
-  return `<div class="kpis ${kind}">${t.join('')}</div>${kind==='hp'&&ev!=null&&ev<0?`<p class="paynote">Du betaler for sikkerheden: oddsene svarer til ${pct(1/o.o)}, men vi vurderer ${pct(o.p)} – forventet tab ${sgn(ev)} pr. spil.</p>`:''}`}
+  const vd=TTE.verdict(o.g);
+  return `${vd?`<p class="verdict v-${vd.k}"><b>${esc(vd.txt)}</b> · ${esc(vd.why)}</p>`:''}<div class="kpis ${kind}">${t.join('')}</div>${kind==='hp'&&ev!=null&&ev<0?`<p class="paynote">Du betaler for sikkerheden: oddsene svarer til ${pct(1/o.o)}, men vi vurderer ${pct(o.p)} – forventet tab ${sgn(ev)} pr. spil.</p>`:''}`}
 function vbadge(ev){return ev!=null&&ev>=.03?'<span class="vb g">✓✓ Stærkt bet</span>':'<span class="vb g2">✓ Godt bet</span>'}
 function kpiRow(o){const t=[`<div class="kpi"><small>Chance</small><b>${pct(o.p)}</b>${pdots(o.p)}</div>`,`<div class="kpi"><small>Odds</small><b>${o.o?dk((+o.o).toFixed(2)):'–'}</b></div>`];
   if(o.ev!=null)t.push(`<div class="kpi ${evC(o.ev)}"><small>Værdi</small><b>${sgn(o.ev)}</b></div>`);
@@ -1724,5 +1728,13 @@ body[data-view=kombi] .fab{display:none!important}
   /* historikken tegnes asynkront – vælg «Mine spil» igen når den er klar */
   const hf=document.getElementById('hflt');if(hf)new MutationObserver(()=>{const v=document.body.dataset.view,cur=hf.querySelector('[aria-pressed="true"]');if(v==='mine'&&cur&&cur.dataset.hm!=='mine'){const b=hf.querySelector('[data-hm="mine"]');if(b)b.click()}}).observe(hf,{childList:true});}
 </script>
+<style id="v11">
+/* Konklusion pr. spil (TTE.verdict) */
+.verdict{margin:6px 0 2px;font-size:13px;line-height:1.35;color:var(--mute,#9aa)}
+.verdict b{font-weight:600}
+.verdict.v-value b{color:var(--pos,#3fb37f)}
+.verdict.v-weak b{color:#d8b45a}
+.verdict.v-none b{color:var(--neg,#d9675b)}
+</style>
 </body>
 </html>

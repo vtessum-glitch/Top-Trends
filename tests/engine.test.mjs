@@ -87,3 +87,21 @@ test('siden bruger engine.js og har ikke sin egen kopi af logikken', () => {
   assert.match(html, /<script src="engine\.js[^"]*"><\/script>/);
   for (const name of ['function analyzeMatch', 'function computeBase', 'function prepare', 'PLAY.push(']) assert.ok(!html.includes(name), name);
 });
+
+test('konklusion: høj sandsynlighed med negativ EV er ingen dokumenteret værdi', () => {
+  assert.equal(E.verdict({ cats: ['hp'], ev: -0.06, est: 0.8, str: 'God' }).k, 'none');
+  assert.equal(E.verdict({ cats: ['hp'], ev: 0.02, est: 0.8, str: 'God' }).k, 'weak');
+  assert.equal(E.verdict({ cats: ['value'], ev: 0.05, est: 0.6, str: 'Pinnacle' }).k, 'value');
+  assert.equal(E.verdict({ cats: ['value'], ev: 0.05, est: 0.6, str: 'God' }).k, 'weak'); // value uden Pinnacle er ikke dokumenteret
+  assert.equal(E.verdict(null), null);
+});
+
+test('kombi: EV kun med kalibrerede estimater og ben fra hver sin kamp', () => {
+  const a = { fid: 1, p: 0.8, o: 1.3, est: true }, b = { fid: 2, p: 0.75, o: 1.4, est: true };
+  const s = E.comboSum([a, b]);
+  assert.ok(Math.abs(s.p - 0.6) < 1e-9 && Math.abs(s.o - 1.82) < 1e-9);
+  assert.ok(Math.abs(s.ev - (0.6 * 1.82 - 1)) < 1e-9);
+  assert.equal(E.comboSum([a, { ...b, est: false }]).ev, null); // rå streak-sandsynlighed
+  assert.equal(E.comboSum([a, { ...b, fid: 1 }]).ev, null);      // samme kamp
+  assert.equal(E.comboSum([a, { ...b, o: null }]).ev, null);     // mangler odds
+});

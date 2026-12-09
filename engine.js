@@ -163,6 +163,22 @@ function teamStreaks(hist,T,S){
   return res.sort((a,b)=>b.k/b.n-a.k/a.n||b.st-a.st);
 }
 
+/* ---------- konklusion og kombi (ærlige tal) ---------- */
+// Konklusion for et spil ud fra good.json-posten (g). Skalaen: Ingen dokumenteret værdi / Interessant, men utilstrækkeligt
+// datagrundlag / Mulig værdi / Stærkere statistisk understøttelse. Den sidste bruges først, når et marked har en valideret
+// model og positiv CLV over mange spil – det har intet marked endnu. Høj sandsynlighed alene giver aldrig «værdi».
+const VERDICTS={none:'Ingen dokumenteret værdi',weak:'Interessant, men utilstrækkeligt datagrundlag',value:'Mulig værdi',strong:'Stærkere statistisk understøttelse'};
+function verdict(g){if(!g)return null;const ev=g.ev;
+  if(g.cats&&g.cats.includes('value')&&g.str==='Pinnacle'&&ev!=null&&ev>=.03)return {k:'value',txt:VERDICTS.value,why:'Bet365 betaler mere end Pinnacles fair pris'};
+  if(ev==null||ev<0)return {k:'none',txt:VERDICTS.none,why:ev==null?'ingen odds at sammenligne med':'forventet værdi er negativ'};
+  return {k:'weak',txt:VERDICTS.weak,why:'kun vores egen model, som ikke er valideret mod markedet'}}
+// Samlet sandsynlighed og EV for en kombi. legs: [{fid,p,o,est}] hvor est=true betyder, at p er det kalibrerede estimat
+// (good.json), ikke den rå streak-sandsynlighed. EV beregnes kun, når alle ben har estimat og odds og kommer fra hver sin kamp:
+// ben fra samme kamp hænger sammen, og et produkt af dem er forkert.
+function comboSum(legs){const p=legs.reduce((s,l)=>s*l.p,1),all=legs.every(l=>l.o),o=legs.reduce((s,l)=>s*(l.o||1/Math.max(.01,l.p)),1);
+  const fids=legs.map(l=>String(l.fid)),same=new Set(fids).size<fids.length,est=legs.every(l=>l.est);
+  return {p,o,all,same,est,ev:all&&est&&!same?p*o-1:null}}
+
 /* ---------- ligaer og tilstande ---------- */
 const LEAGUES=[[39,'Premier League','England'],[135,'Serie A','Italien'],[140,'La Liga','Spanien'],[78,'Bundesliga','Tyskland'],[61,'Ligue 1','Frankrig'],[94,'Primeira Liga','Portugal'],[144,'Pro League','Belgien'],[88,'Eredivisie','Holland'],[203,'Süper Lig','Tyrkiet'],[345,'Chance Liga','Tjekkiet'],[106,'Ekstraklasa','Polen'],[197,'Super League','Grækenland'],[103,'Eliteserien','Norge'],[119,'Superligaen','Danmark'],[318,'1. Division','Cypern'],[207,'Super League','Schweiz'],[218,'Bundesliga','Østrig'],[271,'NB I','Ungarn'],[179,'Premiership','Skotland'],[210,'HNL','Kroatien'],[2,'Champions League','UEFA'],[3,'Europa League','UEFA'],[848,'Conference League','UEFA']];
 const RANK=new Map(LEAGUES.map(([id],i)=>[id,i]));
@@ -327,5 +343,5 @@ function run(af,fd,o){o=o||{};const now=o.now!=null?o.now:Date.now();
 
 return {dk,gfor,gag,tot,sOf,firstOf,cornOf,cardOf,PROPS,MK,NOTE,tcOwn,tcOpp,W,YEAR,poissonModel,teamModel,computeBase,evalRec,analyzeMatch,teamStreaks,
   LEAGUES,RANK,FDC,FDRANK,MODES,modeOf,teamModelTable,teamAvg,PK,norm,pOdds,oddFor,goodOf,dataCheck,okVal,buildPlayers,
-  afFresh,pickSource,prepare,analyzeAll,cands,picks,run};
+  afFresh,pickSource,prepare,analyzeAll,cands,picks,run,VERDICTS,verdict,comboSum};
 });
