@@ -102,13 +102,25 @@ jobs:
       - name: Gem data.json
         id: commit
         run: |
+          # Datafilerne fra denne kørsel er de nyeste, så de vinder altid. Er main ændret undervejs (fx en anden kørsel
+          # eller en flettet PR), lægges filerne oven på den nyeste main i stedet for en rebase, der kan give konflikter
+          # (9. dec. 2026 gik en hel opdatering tabt på en konflikt i good.json).
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json; for f in data_af.json refcache.json history.json good.json tracker.csv performance.json calibration.json kortkalib.json; do [ -f "$f" ] && git add "$f"; done; [ -d oddshist ] && git add oddshist; true
-          if git diff --cached --quiet; then echo "Ingen ændringer"; exit 0; fi
-          git commit -m "Opdater kampdata"
-          git pull --rebase origin main
-          git push
+          FILES="data.json data_af.json refcache.json history.json good.json tracker.csv performance.json calibration.json kortkalib.json"
+          SAVE=$(mktemp -d)
+          for f in $FILES; do [ -f "$f" ] && cp "$f" "$SAVE/"; done
+          [ -d oddshist ] && cp -r oddshist "$SAVE/"
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            for f in $FILES; do [ -f "$SAVE/$f" ] && cp "$SAVE/$f" "$f" && git add "$f"; done
+            [ -d "$SAVE/oddshist" ] && mkdir -p oddshist && cp "$SAVE"/oddshist/* oddshist/ && git add oddshist
+            if git diff --cached --quiet; then echo "Ingen ændringer"; exit 0; fi
+            git commit -q -m "Opdater kampdata"
+            if git push -q origin HEAD:main; then echo "Gemt (forsøg $i)"; exit 0; fi
+            echo "Push afvist – prøver igen"; sleep $((i * 5))
+          done
+          exit 1
         continue-on-error: true
       - name: Send dagens bedste bets til telefonen (ntfy)
         id: notify
