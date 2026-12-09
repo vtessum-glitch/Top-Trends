@@ -94,6 +94,10 @@ test('konklusion: høj sandsynlighed med negativ EV er ingen dokumenteret værdi
   assert.equal(E.verdict({ cats: ['value'], ev: 0.05, est: 0.6, str: 'Pinnacle' }).k, 'value');
   assert.equal(E.verdict({ cats: ['value'], ev: 0.05, est: 0.6, str: 'God' }).k, 'weak'); // value uden Pinnacle er ikke dokumenteret
   assert.equal(E.verdict(null), null);
+  // kortspil: usikre, indtil bookmakernes kortregler er tjekket (Viktors valg 9. dec.)
+  assert.equal(E.verdict({ cats: ['value'], ev: 0.05, est: 0.6, str: 'Pinnacle' }, 'ku4.5').k, 'weak');
+  assert.equal(E.verdict({ cats: ['value'], ev: 0.05, est: 0.6, str: 'Pinnacle' }, 'P123card').k, 'weak');
+  assert.equal(E.verdict({ cats: ['value'], ev: 0.05, est: 0.6, str: 'Pinnacle' }, 'cu10.5').k, 'value');
 });
 
 test('kombi: EV kun med kalibrerede estimater og ben fra hver sin kamp', () => {

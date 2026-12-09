@@ -168,7 +168,11 @@ function teamStreaks(hist,T,S){
 // datagrundlag / Mulig værdi / Stærkere statistisk understøttelse. Den sidste bruges først, når et marked har en valideret
 // model og positiv CLV over mange spil – det har intet marked endnu. Høj sandsynlighed alene giver aldrig «værdi».
 const VERDICTS={none:'Ingen dokumenteret værdi',weak:'Interessant, men utilstrækkeligt datagrundlag',value:'Mulig værdi',strong:'Stærkere statistisk understøttelse'};
-function verdict(g){if(!g)return null;const ev=g.ev;
+// Kortspil (mk ko/ku og spillerkort) er «utilstrækkeligt datagrundlag», indtil Bet365's og Pinnacles kortregler er tjekket
+// (Viktors valg 9. dec. 2026): tæller de røde kort eller andet gule kort forskelligt, er forskellen i pris ikke en fordel.
+const isCardMarket=mk=>/^k[ou]/.test(mk||'')||/^P\d+card$/.test(mk||'');
+function verdict(g,mk){if(!g)return null;const ev=g.ev;
+  if(isCardMarket(mk)&&ev!=null&&ev>=0)return {k:'weak',txt:VERDICTS.weak,why:'kortregler hos Bet365 og Pinnacle er ikke tjekket – prisforskellen kan skyldes forskellige regler'};
   if(g.cats&&g.cats.includes('value')&&g.str==='Pinnacle'&&ev!=null&&ev>=.03)return {k:'value',txt:VERDICTS.value,why:'Bet365 betaler mere end Pinnacles fair pris'};
   if(ev==null||ev<0)return {k:'none',txt:VERDICTS.none,why:ev==null?'ingen odds at sammenligne med':'forventet værdi er negativ'};
   return {k:'weak',txt:VERDICTS.weak,why:'kun vores egen model, som ikke er valideret mod markedet'}}
@@ -343,5 +347,5 @@ function run(af,fd,o){o=o||{};const now=o.now!=null?o.now:Date.now();
 
 return {dk,gfor,gag,tot,sOf,firstOf,cornOf,cardOf,PROPS,MK,NOTE,tcOwn,tcOpp,W,YEAR,poissonModel,teamModel,computeBase,evalRec,analyzeMatch,teamStreaks,
   LEAGUES,RANK,FDC,FDRANK,MODES,modeOf,teamModelTable,teamAvg,PK,norm,pOdds,oddFor,goodOf,dataCheck,okVal,buildPlayers,
-  afFresh,pickSource,prepare,analyzeAll,cands,picks,run,VERDICTS,verdict,comboSum};
+  afFresh,pickSource,prepare,analyzeAll,cands,picks,run,VERDICTS,verdict,isCardMarket,comboSum};
 });

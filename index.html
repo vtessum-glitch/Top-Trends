@@ -414,7 +414,7 @@ nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip)
 .abs{display:grid;gap:3px;margin:10px 0 2px;font-size:14px;line-height:1.4}
 .soon{color:var(--acc2);font-size:13px;margin-left:6px}
 </style>
-<script src="engine.js?v=4"></script>
+<script src="engine.js?v=5"></script>
 <script>
 {
 /* Analyse og udvælgelse af spil ligger i engine.js (window.TTE), som også bruges af scripts i GitHub Actions. */
@@ -1017,7 +1017,7 @@ function card(x,i,full,kind){
   const {fx,r}=x,g=goodOf(fx,r),o=oddFor(fx,r)||r.o;full=false;
   return `<article class="pick bc${full&&i===0?' first':''}"><div class="bc-h"><span class="bc-t">${kind?`<b class="top1">#${i+1}</b> · `:''}kl. ${esc(fmtHM(fx.d))}${soon(fx.d)} · ${esc(fx.lg)}</span>${g?catBadge(g,g.ev):''}</div>
   <div class="tm" data-open="${fx.id}" role="link" tabindex="0">${esc(fx.hn)} – ${esc(fx.an)}</div><div class="mk">${esc(r.label)}</div>
-  ${kpiFor(kind,{p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake,pb:g&&g.pb,g})}${dataLine(g)}${topComp(r)}${h2Comp(r)}
+  ${kpiFor(kind,{p:g?g.est:r.p,o,ev:g?g.ev:null,stake:g&&g.stake,pb:g&&g.pb,g,mk:r.id})}${dataLine(g)}${topComp(r)}${h2Comp(r)}
   <div class="bc-f"><button class="mvbtn" type="button" data-open="${fx.id}">Se analyse →</button>${addBtn(fx,r)}${mineBtn(fx,r.label,r.id,o)}</div>
   <details class="more"><summary>Flere detaljer</summary><p class="how">${esc(mdesc(fx,r))}</p>${mavg(x,r)}<div class="nums"><span>Score <b>${r.score}</b></span><span>Model <b>${pct(r.p)}</b></span><span>Basisrate <b>${pct(r.base)}</b></span><span><b>${r.support}/${r.valid}</b> kilder støtter</span><span class="fair" title="Odds der svarer til modellens sandsynlighed. Spillet har kun værdi, hvis bookmakeren giver højere odds.">Fair odds <b>${fairOdds(r.p)}</b></span>${valueTag(fx,r)}</div>${gline(fx,r)}
   ${x.it?`<div class="forms">${formRow(fx.hn,x.it.hh,fx.h,fx.ph,fx.rh)}${formRow(fx.an,x.it.ah,fx.a,fx.pa,fx.ra)}</div>${x.it.model||fx.avh?`<div class="nums">${x.it.model?`<span>Forventede mål <b>${dk(x.it.model.lh.toFixed(1))} – ${dk(x.it.model.la.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.sh!=null&&fx.ava.sh!=null?`<span>Skud/kamp <b>${dk(fx.avh.sh.toFixed(1))} – ${dk(fx.ava.sh.toFixed(1))}</b></span>`:''}${fx.avh&&fx.avh.xg!=null&&fx.ava.xg!=null?`<span>xG/kamp <b>${dk(fx.avh.xg.toFixed(2))} – ${dk(fx.ava.xg.toFixed(2))}</b></span>`:''}</div>`:''}${absent(fx)}`:''}
@@ -1026,7 +1026,7 @@ function card(x,i,full,kind){
 }
 function pcardS(x,i,kind){const g=GOOD&&GOOD.bets[`${x.fx.id}|${x.r.id}`];
   return `<article class="pick bc"><div class="bc-h"><span class="bc-t"><b class="top1">#${i+1}</b> · kl. ${esc(fmtHM(x.fx.d))} · ${esc(x.fx.lg||'')}</span>${catBadge(g,g&&g.ev)}</div><div class="tm" data-open="${x.fx.id}" role="link" tabindex="0">${esc(x.pl.n)}</div><div class="bc-t">${esc(x.tn||'')} · ${esc(x.fx.hn)} – ${esc(x.fx.an)}</div><div class="mk">${esc(x.lab)}</div>
-  ${kpiFor(kind,{p:g?g.est:x.p,o:x.o,ev:g?g.ev:x.ev,stake:g&&g.stake,pb:g&&g.pb,g})}${dataLine(g)}<div class="bc-r">${sbar(x.hits,x.n)}<span>Seneste ${x.n} kampe</span></div>
+  ${kpiFor(kind,{p:g?g.est:x.p,o:x.o,ev:g?g.ev:x.ev,stake:g&&g.stake,pb:g&&g.pb,g,mk:x.r.id})}${dataLine(g)}<div class="bc-r">${sbar(x.hits,x.n)}<span>Seneste ${x.n} kampe</span></div>
   <div class="bc-f"><button class="mvbtn" type="button" data-open="${x.fx.id}">Se kampen →</button>${addBtn(x.fx,x.r)}${mineBtn(x.fx,x.lab,x.r.id,x.o)}</div></article>`}
 const hcls=v=>v==null?'h0':v>=.8?'h4':v>=.65?'h3':v>=.5?'h2':'h1';
 const hr=(v,kn)=>`<span class="hr ${hcls(v)}"${kn?` title="${kn}"`:''}>${v==null?'–':pct(v)}</span>`;
@@ -1291,7 +1291,7 @@ function kpiFor(kind,o){if(kind!=='hp'&&kind!=='value')return kpiRow(o);const ev
   const oT=`<div class="kpi"><small>Odds</small><b>${o.o?dk((+o.o).toFixed(2)):'–'}</b></div>`;
   if(kind==='value')t.push(evT,pT,oT,`<div class="kpi"><small>Indsats</small><b>${o.stake?dk(o.stake)+' u':'–'}</b></div>`);
   else t.push(pT,oT,`<div class="kpi"><small>Bookmaker</small><b>${o.pb!=null?pct(o.pb):o.o?pct(1/o.o):'–'}</b></div>`,evT);
-  const vd=TTE.verdict(o.g);
+  const vd=TTE.verdict(o.g,o.mk);
   return `${vd?`<p class="verdict v-${vd.k}"><b>${esc(vd.txt)}</b> · ${esc(vd.why)}</p>`:''}<div class="kpis ${kind}">${t.join('')}</div>${kind==='hp'&&ev!=null&&ev<0?`<p class="paynote">Du betaler for sikkerheden: oddsene svarer til ${pct(1/o.o)}, men vi vurderer ${pct(o.p)} – forventet tab ${sgn(ev)} pr. spil.</p>`:''}`}
 function vbadge(ev){return ev!=null&&ev>=.03?'<span class="vb g">✓✓ Stærkt bet</span>':'<span class="vb g2">✓ Godt bet</span>'}
 function kpiRow(o){const t=[`<div class="kpi"><small>Chance</small><b>${pct(o.p)}</b>${pdots(o.p)}</div>`,`<div class="kpi"><small>Odds</small><b>${o.o?dk((+o.o).toFixed(2)):'–'}</b></div>`];
