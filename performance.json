@@ -1,5 +1,5 @@
 {
- "genereret": "2026-12-09T00:07:34+01:00",
+ "genereret": "2026-12-09T17:35:22+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
@@ -53,24 +53,24 @@
    },
    "pr_marked": {
     "Kort": {
-     "bets": 7,
+     "bets": 9,
      "afgjort": 3,
      "vundet": 2,
      "tabt": 1,
      "annulleret": 0,
-     "afventer": 4,
+     "afventer": 6,
      "hitrate": 0.667,
      "units": 0.35,
      "roi": 0.117,
      "snitodds": 1.67
     },
     "Hjørnespark": {
-     "bets": 8,
+     "bets": 6,
      "afgjort": 6,
      "vundet": 4,
      "tabt": 2,
      "annulleret": 0,
-     "afventer": 2,
+     "afventer": 0,
      "hitrate": 0.667,
      "units": 1.57,
      "roi": 0.262,
