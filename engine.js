@@ -45,6 +45,10 @@ for(const l of [3.5,4.5,5.5]){
   addM('ko'+l,'hk',()=>`Over ${dk(l)} kort i kampen`,(m,S)=>{const c=cardOf(m,S);return c==null?null:c>l});
   addM('ku'+l,'hk',()=>`Under ${dk(l)} kort i kampen`,(m,S)=>{const c=cardOf(m,S);return c==null?null:c<l});
 }
+// Øvrige halve mållinjer (o05 … u55). Kun til value-bets fra Pinnacle-scannet i deep.py: de bliver ikke streak-kandidater
+// (scan:true), så High probability og Dagens 10 er uændrede, men siden kan nu vise value på fx over 3,5 mål.
+for(const l of [0.5,1.5,2.5,3.5,4.5,5.5])for(const dir of ['o','u']){const id=dir+String(l).replace('.','');if(MK.some(m=>m.id===id))continue;
+  MK.push({id,grp:'ou',type:'m',scan:true,L:()=>`${dir==='o'?'Over':'Under'} ${dk(l)} mål i kampen`,test:m=>dir==='o'?tot(m)>l:tot(m)<l})}
 const NOTE={sc:['scorer','lukker mål ind'],nl:['taber ikke','vinder ikke'],fs:['scorer først','modstander scorer først'],win:['vinder','taber'],sc2:['scorer 2+','lukker 2+ ind']};
 const tcOwn=(m,S,T)=>{const s=sOf(m,S);return s&&s.cs?s.cs[m.h===T?0:1]:null};
 const tcOpp=(m,S,T)=>{const s=sOf(m,S);return s&&s.cs?s.cs[m.h===T?1:0]:null};
@@ -138,9 +142,9 @@ function analyzeMatch(it,S,base,good){
     sc*=Math.max(.4,1-.12*against.length);
     if(valid.length<3)sc*=.7;
     const score=Math.max(1,Math.min(100,Math.round(sc)));
-    const gv=good&&good.bets&&good.bets[`${fx.id}|${mk.id}`],elig=(score>=60&&p>=.6&&support>=3&&z>=.2)||!!(gv&&gv.cats&&gv.cats.includes('value')); // value-bets fra Pinnacle-scannet (deep.py) vises også uden streak-krav
+    const gv=good&&good.bets&&good.bets[`${fx.id}|${mk.id}`],isVal=!!(gv&&gv.cats&&gv.cats.includes('value')),elig=mk.scan?isVal:(score>=60&&p>=.6&&support>=3&&z>=.2)||isVal; // value-bets fra Pinnacle-scannet (deep.py) vises også uden streak-krav
     const mv=motVeto(fx,mk.id);
-    out.push({id:mk.id,grp:mk.grp,label:mk.L(fx),p,base:b,score,elig:elig&&!mv,support,valid:valid.length,against,comps,N,...(mv?{motVeto:mv}:{})});
+    out.push({id:mk.id,grp:mk.grp,label:mk.L(fx),p,base:b,score,elig:elig&&!mv,...(mk.scan?{scan:true}:{}),support,valid:valid.length,against,comps,N,...(mv?{motVeto:mv}:{})});
   }
   out.sort((a,b)=>b.score-a.score||b.p-a.p);
   return out;
@@ -439,7 +443,7 @@ function applyMode(ctx,mm){for(const a of ctx.ALL)a.it.fx.miss=dataCheck(a.it,ct
    Sætter fx.miss for tilstanden; siden sætter dem tilbage bagefter. */
 function cands(ctx,mode){const mm=modeOf(mode),PLAY=applyMode(ctx,mm),c={af:ctx.af,good:ctx.good,mm},out=[];
   for(const a of ctx.ALL){const fx=a.it.fx;if(fx.miss&&fx.miss.length)continue;
-    for(const r of a.res.filter(r=>r.elig&&(mode==='wide'?!!oddFor(fx,r):okVal(fx,r,c))))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(3),base:+r.base.toFixed(3),o:oddFor(fx,r),sc:r.score,
+    for(const r of a.res.filter(r=>r.elig&&!r.scan&&(mode==='wide'?!!oddFor(fx,r):okVal(fx,r,c))))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(3),base:+r.base.toFixed(3),o:oddFor(fx,r),sc:r.score,
       comps:r.comps.filter(c=>c.n).map(c=>`${c.label}: ${c.k}/${c.n}`+(c.key!=='E'&&c.key!=='P'&&c.key!=='R'&&c.seq&&c.seq.length>=5?` (seneste 5: ${c.seq.slice(0,5).filter(Boolean).length}/5)`:'')+(c.streak>=3?` · streak ${c.streak}`:'')),against:r.against.map(c=>c.label),h:fx.h,a:fx.a,hn:fx.hn,an:fx.an,
       inj:(fx.inj||[]).filter(x=>x.y!=='Questionable').map(x=>(x.t===fx.h?fx.hn:fx.an)+': '+x.n+' ('+x.r+')'),ref:fx.ref||null,refK:fx.refS?+fx.refS.k.toFixed(2):null,...cardFields(a.it,r.id),...(fx.mot&&(fx.mot.h.s!=null||fx.mot.a.s!=null)?{mot:{h:fx.mot.h.s,a:fx.mot.a.s,imp:fx.mot.imp}}:{})})}
   for(const x of PLAY)if(mode==='wide'?x.o:x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player',h:x.fx.h,a:x.fx.a,hn:x.fx.hn,an:x.fx.an,...(x.r.id.match(/(card|fo[12])$/)?{ref:x.fx.ref||null,refN:x.fx.refS?x.fx.refS.n:0}:{})});

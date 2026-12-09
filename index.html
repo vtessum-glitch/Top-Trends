@@ -419,7 +419,7 @@ nav.tabs a{color:#cfcabd;font-weight:500}nav.tabs a:hover{background:var(--chip)
 .soon{color:var(--acc2);font-size:13px;margin-left:6px}
 </style>
 <script src="motivation.js?v=1"></script>
-<script src="engine.js?v=7"></script>
+<script src="engine.js?v=8"></script>
 <script>
 {
 /* Analyse og udvælgelse af spil ligger i engine.js (window.TTE), som også bruges af scripts i GitHub Actions. */
@@ -1071,7 +1071,7 @@ const chips=r=>{const h=heat(r);return `<div class="hc">${COLS.map(([k,l,t])=>`<
 const scls=s=>s>=80?'h4':s>=65?'h3':s>=50?'h2':'h1';
 const GROUPS=[['all','Alle'],['ou','Over/under'],['btts','BTTS'],['maal','Hold scorer'],['hk','Hjørne og kort'],['res','1X/X2']];
 let ALL=[],SS={},bS={g:'all',day:'all',rec:true,sort:'score',dir:-1},ROWS=[];
-const lineOf=mk=>({o15:1.5,o25:2.5,u25:2.5,u35:3.5,h15:1.5,a15:1.5})[mk.id]??(mk.type==='tc'?mk.line:/^[ck][ou]/.test(mk.id)?parseFloat(mk.id.slice(2)):(mk.prop==='sc'?.5:null));
+const lineOf=mk=>({h15:1.5,a15:1.5})[mk.id]??(/^[ou]\d5$/.test(mk.id)?+mk.id[1]+.5:null)??(mk.type==='tc'?mk.line:/^[ck][ou]/.test(mk.id)?parseFloat(mk.id.slice(2)):(mk.prop==='sc'?.5:null));
 function numOf(mk,m,S,T,H,A){
   if(mk.grp==='ou'||mk.grp==='btts')return tot(m);
   if(mk.type==='tc'){const subj=mk.subj==='H'?H:A;return T==null||T===subj?tcOwn(m,S,subj):tcOpp(m,S,T)}
