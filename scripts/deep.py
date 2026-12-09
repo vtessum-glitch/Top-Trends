@@ -232,7 +232,14 @@ for x in c.get("wide") or c["loose"]:
     # Kalibrering fra walk-forward-testen (calibration.json): streaks og Dixon-Coles er for selvsikre
     cs = (lambda v: min(0.97, max(0.03, FIT["streak"]["a"] + FIT["streak"]["b"] * v))) if FIT.get("streak") else (lambda v: v)
     cd = (lambda v: min(0.97, max(0.03, FIT["dixon_coles"]["a"] + FIT["dixon_coles"]["b"] * v))) if FIT.get("dixon_coles") else (lambda v: v)
-    p_site_c = cs(p_site)
+    # Fittet (a + b·p) er lavet på målmarkeder (calib.py: o15, o25, u35, btts), hvor skæringen a afspejler målmarkedernes
+    # basisrater (fx o15 ≈ 80 %). På hjørne- og kortmarkeder trak det alle tal mod ca. 64 %. Der bruges kun hældningen b,
+    # så streaken krympes mod markedets egen basisrate i ligaen (x["base"] fra engine.js).
+    if re.match(r"^(k[ou]|c[ou]|[ha]c[ou])", mk) and FIT.get("streak") and x.get("base") is not None:
+        b_ = FIT["streak"]["b"]
+        p_site_c = min(0.97, max(0.03, x["base"] + b_ * (p_site - x["base"])))
+    else:
+        p_site_c = cs(p_site)
     p_dc_c = cd(p_dc) if p_dc is not None else None
     # Kortspil: kortmodellen fra dommeranalysen (ligasnit × holdenes kortprofil × dommerens faktor, kalibreret walk-forward)
     # er den anden model i stedet for Dixon-Coles, som kun handler om mål.

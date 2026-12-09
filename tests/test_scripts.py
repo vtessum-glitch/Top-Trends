@@ -43,14 +43,28 @@ class Deep(unittest.TestCase):
         try:
             for f in ("data_af.json", "data.json"):
                 shutil.copy(os.path.join(HERE, "fixtures", f), tmp)
+            with open(os.path.join(tmp, "calibration.json"), "w") as fh:
+                json.dump({"fit": {"streak": {"a": 0.2775, "b": 0.5761}, "dixon_coles": {"a": 0.2621, "b": 0.596}}}, fh)
             env = dict(os.environ, TT_NOW="2026-12-05T22:31:57Z")
             subprocess.run(["node", os.path.join(ROOT, "scripts", "cands.mjs"), ".", "cands.json"], cwd=tmp, env=env, check=True,
                            capture_output=True)
             r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "deep.py"), "all", "cands.json", "deep_all.json"],
                                cwd=tmp, env=env, capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            good = json.load(open(os.path.join(tmp, "good.json"), encoding="utf-8"))
+            with open(os.path.join(tmp, "good.json"), encoding="utf-8") as fh:
+                good = json.load(fh)
             self.assertTrue(good["bets"], "good.json er tom")
+            # Hjørne-/kortspil: streaken krympes mod markedets basisrate, ikke mod målmarkedernes ~64 %
+            with open(os.path.join(tmp, "cands.json"), encoding="utf-8") as fh:
+                base = {(c["fid"], c["mk"]): c["base"] for c in json.load(fh)["wide"] if "base" in c}
+            with open(os.path.join(tmp, "deep_all.json"), encoding="utf-8") as fh:
+                rows = json.load(fh)
+            rows = rows if isinstance(rows, list) else rows.get("all") or []
+            hk = [z for z in rows if z["mk"][:2] in ("co", "cu", "ko", "ku", "hc", "ac") and z.get("p_site") is not None]
+            self.assertTrue(hk)
+            for z in hk:
+                b = base[(z["fid"], z["mk"])]
+                self.assertAlmostEqual(z["p_site_cal"], b + 0.5761 * (z["p_site"] - b), delta=0.002)
             for k, v in good["bets"].items():
                 self.assertTrue(set(v["cats"]) <= {"value", "hp"}, k)
                 if "value" in v["cats"]:
