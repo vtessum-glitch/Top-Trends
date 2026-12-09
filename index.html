@@ -216,11 +216,15 @@ th{font-weight:600;color:var(--mute);font-size:13px}td.n{text-align:right;white-
 
 <section class="band sec" id="kombi"><div class="wrap">
   <h2>Kombi</h2>
-  <p class="lead">Færdige kombier, højst ét bet pr. kamp. Tryk «+ Kombi» for at bygge din egen.</p>
+  <p class="lead">Sæt flueben ved de bets, du vil kombinere – samlet odds, chance og værdi regnes ud med det samme.</p>
   <div class="filters scroll" id="kday" role="group" aria-label="Vælg dag for kombi" style="margin-bottom:14px"></div>
-  <div class="combos" id="cAuto"></div>
-  <h3 style="font-family:Fraunces,Georgia,serif;font-weight:500;font-size:26px;margin:28px 0 10px">Din kombi</h3>
+  <h3 class="hh" id="kpickH">Vælg bets</h3>
+  <div id="kpick"></div>
+  <h3 class="hh" style="margin-top:22px">Din kombi</h3>
   <div id="slip"></div>
+  <h3 class="hh" style="margin-top:22px">Færdige kombier</h3>
+  <p class="warn" style="margin:0 0 10px">Højst ét bet pr. kamp. Tryk «Brug som min kombi» for at tage en af dem.</p>
+  <div class="combos" id="cAuto"></div>
   <p class="warn" style="margin-top:14px">Hvert ekstra ben gør kombien mindre sandsynlig – og bookmakerens margin ganges med. Spil ansvarligt.</p>
 </div></section>
 <a class="fab" id="fab" href="#kombi"></a>
@@ -781,7 +785,7 @@ document.addEventListener('click',e=>{
   const pr=e.target.closest('[data-prec]');if(pr){readPar();const b=RECB[+pr.dataset.prec];if(b){PLEGS=PLEGS.filter(l=>l.m||l.lab||l.k);const mk=b.k.split('|')[1],p=mkParse(mk);PLEGS.push({...b,p,line:p?p.line:null,line0:p?p.line:null,lab0:b.lab,o0:b.o,fid:b.k.split('|')[0]})}drawPar();return}
   const x=e.target.closest('[data-pdx]');if(x){readPar();PLEGS.splice(+x.dataset.pdx,1);drawPar();return}
   if(e.target.id==='mineAddPar'){parDlg([{},{}]);return}
-  if(e.target.id==='slipMine'){const legs=SLIP.map(l=>LEGS.get(l.k)||l).map(l=>({k:String(l.k).replace(':','|'),m:l.m,lab:l.lab,o:l.o,d:l.d}));if(legs.length)parDlg(legs);return}},true);
+  if(e.target.id==='slipMine'){const legs=SLIP.map(l=>legGet(l.k)||l).map(l=>({k:String(l.k).replace(':','|'),m:l.m,lab:l.lab,o:l.o,d:l.d}));if(legs.length)parDlg(legs);return}},true);
 document.addEventListener('submit',e=>{if(e.target.id!=='parForm')return;const btn=e.submitter;if(!btn||btn.value!=='ok')return;readPar();
   const legs=PLEGS.filter(l=>l.m&&l.lab).map(l=>{const o={k:l.k,m:l.m,lab:l.lab,o:l.o,d:l.d,o0:l.o0};if(l.p&&l.k){Object.assign(o,{fid:l.fid,mt:l.p.t,dir:l.p.dir,line:l.line,changed:l.line!==l.line0})}return o}),o=parseFloat(String($('#pdO').value).replace(',','.')),sk=parseFloat(String($('#pdS').value).replace(',','.'));
   if(legs.length<2){e.preventDefault();alert('En kombi skal have mindst 2 ben.');return}if(!(o>1)){e.preventDefault();alert('Skriv den samlede odds, fx 3,50');return}if(legs.some(l=>!l.o&&l.k)){/* ben uden odds er ok – den samlede odds bruges */}
@@ -793,20 +797,42 @@ function syncMine(){document.querySelectorAll('[data-mine]').forEach(b=>{const o
 document.addEventListener('submit',e=>{if(e.target.id!=='mineForm')return;const btn=e.submitter;if(!btn||btn.value!=='ok')return;
   const o=parseFloat(String($('#mdO').value).replace(',','.')),sk=parseFloat(String($('#mdS').value).replace(',','.'));if(!(o>1)){e.preventDefault();alert('Skriv odds, fx 1,80');return}
   const k=$('#mineDlg').dataset.k||null,dv=$('#mdD').value,d0=$('#mineDlg').dataset.d;const lx=MD.p&&k?{fid:k.split('|')[0],mt:MD.p.t,dir:MD.p.dir,line:MD.line,changed:MD.line!==MD.line0}:{};const ed=$('#mineDlg').dataset.edit,old=ed&&MINE.find(x=>x.id===ed),nw={id:old?old.id:'m'+Date.now(),k,...lx,o0:MD.o0,m:$('#mdM').value.trim(),lab:$('#mdL').value.trim(),o,s:isFinite(sk)?sk:null,d:k&&d0?d0:dv?new Date(dv).toISOString():null,t:old?old.t:new Date().toISOString(),status:old?old.status:'open'};if(old)MINE[MINE.indexOf(old)]=nw;else MINE.push(nw);saveMine();setTimeout(syncMine,0)});
-function addBtn(fx,r){const on=SLIP.some(l=>l.k===legKey(fx,r));return `<button class="addb" type="button" data-leg="${esc(legKey(fx,r))}" aria-pressed="${on}">${on?'✓ I kombi':'+ Kombi'}</button>`}
+/* Alle ben, der er vist med en kombi-knap, huskes her, så knappen også virker for spil, der ikke er med i de færdige kombier
+   (fx Dagens 10, spillerbets og markeder i kampanalysen). */
+const XLEG=new Map();const legGet=k=>LEGS.get(k)||XLEG.get(k);
+function addBtnL(l){XLEG.set(l.k,l);const on=SLIP.some(x=>x.k===l.k);return `<button class="addb" type="button" data-leg="${esc(l.k)}" aria-pressed="${on}">${on?'✓ I kombi':'+ Kombi'}</button>`}
+function addBtn(fx,r){const k=legKey(fx,r);if(!XLEG.has(k))XLEG.set(k,legOf(fx,r));const on=SLIP.some(l=>l.k===k);return `<button class="addb" type="button" data-leg="${esc(legKey(fx,r))}" aria-pressed="${on}">${on?'✓ I kombi':'+ Kombi'}</button>`}
 /* Kombi-ben bruger det kalibrerede estimat fra good.json (value: Pinnacles sandsynlighed), ikke den rå streak-sandsynlighed r.p,
    som lover for meget (87 % rammer ca. 80 %). Uden estimat vises benet, men kombien får ingen samlet værdi (TTE.comboSum). */
 function legOf(fx,r){const o=r.o!=null?r.o:oddFor(fx,r),g=goodOf(fx,r),est=!!(g&&g.est!=null),p=est?g.est:r.p;return {k:legKey(fx,r),fid:fx.id,d:fx.d,m:`${fx.hn} – ${fx.an}`,lab:r.label,p,est,o:o||null,fair:1/Math.max(.01,p),b:fx.odds&&fx.odds.b||null}}
 const comboSum=legs=>TTE.comboSum(legs);
 function comboHTML(title,legs,sub,slip){
   if(!legs.length)return '';const s=comboSum(legs);
+  /* Ben fra samme kamp hænger sammen: P(A og B) ligger mellem max(0, pA+pB-1) og min(pA, pB). Vis spændet i stedet for et falsk produkt. */
+  let rng=null;if(s.same){const G=new Map();for(const l of legs){const k=String(l.fid);G.set(k,(G.get(k)||[]).concat(l.p))}let lo=1,hi=1;for(const ps of G.values()){lo*=Math.max(0,ps.reduce((a,b)=>a+b,0)-(ps.length-1));hi*=Math.min(...ps)}rng=[lo,hi]}
   const evc=s.ev==null?'':s.ev>=.03?'var(--pos)':s.ev<=-.03?'var(--neg)':'var(--mute)';
   return `<article class="combo${slip?' slip':''}"><h3>${esc(title)}</h3>${sub?`<p class="warn" style="margin:0">${sub}</p>`:''}
-  <ul class="legs">${legs.map(l=>`<li><span><b>${esc(l.lab)}</b><br><span class="s">${esc(l.m)} · ${esc(fmtT(l.d))} · ${pct(l.p)}</span></span><span class="o">${l.o?dk(l.o.toFixed(2)):dk(l.fair.toFixed(2))+'<span class="s" style="font:400 11px Barlow"> fair</span>'}${slip?`<br><button type="button" data-rm="${esc(l.k)}">Fjern</button>`:''}</span></li>`).join('')}</ul>
+  <ul class="legs">${legs.map(l=>`<li><span><b>${esc(l.lab)}</b><br><span class="s">${esc(l.m)} · ${esc(fmtT(l.d))} · ${pct(l.p)}${l.est?'':' (rå model)'}</span></span><span class="o">${l.o?dk(l.o.toFixed(2)):dk(l.fair.toFixed(2))+'<span class="s" style="font:400 11px Barlow"> fair</span>'}${slip?`<br><button type="button" data-rm="${esc(l.k)}">Fjern</button>`:''}</span></li>`).join('')}</ul>
   ${s.ev!=null&&s.ev>.5?'<p class="warn" style="margin:0;color:var(--acc2)">Meget høj værdi betyder oftere, at modellen overvurderer benene, end at bookmakeren tager fejl. Tjek hvert ben.</p>':''}
   ${s.ev==null&&s.all&&(!s.est||s.same)?`<p class="warn" style="margin:0">Ingen samlet værdi: ${s.same?'ben fra samme kamp hænger sammen, så sandsynlighederne kan ikke ganges':'et eller flere ben har ikke et kalibreret estimat'}.</p>`:''}
-  <div class="sum"><span>Samlet odds <b>${dk(s.o.toFixed(2))}</b>${s.all?'':' <span class="s">(delvis fair odds)</span>'}</span><span>Sandsynlighed <b>${pct(s.p)}</b></span>${s.ev!=null?`<span>Værdi <b style="color:${evc}">${s.ev>=0?'+':''}${Math.round(s.ev*100)} %</b></span>`:''}</div>
+  <div class="sum"><span>Samlet odds <b>${dk(s.o.toFixed(2))}</b>${s.all?'':' <span class="s">(delvis fair odds)</span>'}</span><span>Sandsynlighed <b>${rng?(Math.round(rng[0]*100)+'–'+pct(rng[1])):pct(s.p)}</b></span>${s.ev!=null?`<span>Værdi <b style="color:${evc}">${s.ev>=0?'+':''}${Math.round(s.ev*100)} %</b></span>`:''}</div>
+  ${slip?`<label class="kstake">Indsats <input class="inp" id="slipStake" inputmode="decimal" placeholder="kr" value="${esc(LS.get('fa_stake','')||'')}"> <span id="slipWin">${winTxt(s.o)}</span></label>`:''}
   ${slip?`<div class="row" style="margin:0"><button class="btn" type="button" id="slipMine">Gem som mit spil</button><button class="btn ghost" type="button" id="cpSlip">Kopiér kombi</button><button class="btn ghost" type="button" id="clrSlip">Ryd</button></div>`:`<div class="row" style="margin:0"><button class="btn ghost" type="button" data-take="${esc(legs.map(l=>l.k).join(','))}">Brug som min kombi</button></div>`}</article>`}
+function winTxt(o){const v=parseFloat(String(LS.get('fa_stake','')||'').replace(',','.'));return v>0?`Mulig gevinst <b>${dk((v*o).toFixed(0))} kr</b>`:''}
+document.addEventListener('input',e=>{if(e.target.id!=='slipStake')return;LS.set('fa_stake',e.target.value);const legs=SLIP.map(l=>legGet(l.k)||l);if(legs.length)$('#slipWin').innerHTML=winTxt(comboSum(legs).o)});
+/* Vælg bets: alle kommende anbefalede spil (good.json) plus de spil, der klarer kravene, som afkrydsningsliste. */
+function pickLegs(){const M=new Map(),rec=new Set();
+  for(const a of ALL){const fx=a.it.fx;if(Date.parse(fx.d)<Date.now())continue;for(const r of a.res){if(!goodOf(fx,r))continue;const l=legOf(fx,r);M.set(l.k,l);rec.add(l.k)}}
+  for(const x of PLAY){if(Date.parse(x.fx.d)<Date.now()||!GOOD||!GOOD.bets||!GOOD.bets[`${x.fx.id}|${x.r.id}`])continue;const l={...legOf(x.fx,x.r),lab:x.lab,o:x.o||legOf(x.fx,x.r).o};M.set(l.k,l);rec.add(l.k)}
+  for(const [k,l] of XLEG)if(l.dz&&Date.parse(l.d)>Date.now()&&!M.has(k)){M.set(k,l);if(l.est)rec.add(k)}
+  for(const [k,l] of LEGS)if(Date.parse(l.d)>Date.now()&&!M.has(k))M.set(k,l);
+  return [...M.values()].map(l=>({...l,rec:rec.has(l.k)}))}
+function drawPick(){const all=pickLegs().filter(l=>kDay==='all'||dayKey(l.d)===kDay),sel=new Set(SLIP.map(l=>l.k)),selF=new Set(SLIP.map(l=>String((legGet(l.k)||l).fid)));
+  all.sort((a,b)=>(b.rec-a.rec)||(Date.parse(a.d)-Date.parse(b.d))||(b.p-a.p));
+  const row=l=>{const on=sel.has(l.k),sm=!on&&selF.has(String(l.fid));return `<button class="kp" type="button" data-leg="${esc(l.k)}" aria-pressed="${on}"><span class="kbx" aria-hidden="true">${on?'✓':''}</span><span class="kt"><b>${esc(l.lab)}</b><span class="s">${esc(l.m)} · ${esc(fmtT(l.d))}${sm?' · <em>samme kamp</em>':''}</span></span><span class="kn"><b>${l.o?dk(l.o.toFixed(2)):'–'}</b><span class="s">${pct(l.p)}${l.est?'':' rå'}</span></span></button>`};
+  const R=all.filter(l=>l.rec),O=all.filter(l=>!l.rec);
+  $('#kpick').innerHTML=all.length?`${R.length?`<div class="kpl">${R.map(row).join('')}</div>`:''}${O.length?`<details class="kmore"${R.length?'':' open'}><summary>Andre spil der klarer kravene (${O.length}) – rå model, ikke kalibreret</summary><div class="kpl">${O.map(row).join('')}</div></details>`:''}`:emptyMsg('Ingen kommende bets for den valgte dag.');
+  $('#kpickH').textContent=sel.size?`Vælg bets · ${sel.size} valgt`:'Vælg bets'}
 let LEGS=new Map();
 function drawKombi(){
   LEGS=new Map();const cands=[];
@@ -828,20 +854,21 @@ function drawKombi(){
   $('#cAuto').innerHTML=html||emptyMsg('Ikke nok spil der klarer kravene til en kombi for den valgte dag.');
   // slip
   SLIP=SLIP.filter(l=>Date.parse(l.d)>Date.now());
-  const legs=SLIP.map(l=>LEGS.get(l.k)||l);
+  const legs=SLIP.map(l=>legGet(l.k)||l);
   const dup=new Set(),same=legs.some(l=>dup.size===dup.add(l.fid).size);
-  $('#slip').innerHTML=legs.length?comboHTML(`${legs.length} ben`,legs,same?'<span style="color:var(--neg)">To spil fra samme kamp hænger sammen – sandsynligheden er ikke pålidelig, og mange bookmakere afviser det.</span>':'',true):emptyMsg('Tryk «+ Kombi» på et spil under «Bedste spil pr. dag», eller tryk «Brug som min kombi» ovenfor.');
+  $('#slip').innerHTML=legs.length?comboHTML(`${legs.length} ben`,legs,same?'<span style="color:var(--neg)">To spil fra samme kamp hænger sammen – derfor vises chancen som et spænd (værst–bedst), og mange bookmakere afviser det.</span>':'',true):emptyMsg('Sæt flueben ved mindst to bets ovenfor – eller tryk «+ Kombi» på et bet-kort.');
   const s=legs.length?comboSum(legs):null;
-  $('#fab').className='fab'+(legs.length?' on':'');$('#fab').textContent=legs.length?`Kombi · ${legs.length} ben · ${dk(s.o.toFixed(2))}`:'';
-  document.querySelectorAll('[data-leg]').forEach(b=>{const on=SLIP.some(l=>l.k===b.dataset.leg);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ I kombi':'+ Kombi'});
+  $('#fab').className='fab'+(legs.length?' on':'');$('#fab').textContent=legs.length?`Kombi · ${legs.length} ben · odds ${dk(s.o.toFixed(2))} →`:'';
+  drawPick();
+  document.querySelectorAll('.addb[data-leg]').forEach(b=>{const on=SLIP.some(l=>l.k===b.dataset.leg);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ I kombi':'+ Kombi'});
 }
 document.addEventListener('click',e=>{
-  const a=e.target.closest('[data-leg]');if(a){const k=a.dataset.leg,i=SLIP.findIndex(l=>l.k===k);if(i>=0)SLIP.splice(i,1);else{const l=LEGS.get(k);if(l)SLIP.push(l)}saveSlip();drawKombi();return}
+  const a=e.target.closest('[data-leg]');if(a){const k=a.dataset.leg,i=SLIP.findIndex(l=>l.k===k);if(i>=0)SLIP.splice(i,1);else{const l=legGet(k)||pickLegs().find(x=>x.k===k);if(l)SLIP.push(l)}saveSlip();drawKombi();return}
   const rm=e.target.closest('[data-rm]');if(rm){SLIP=SLIP.filter(l=>l.k!==rm.dataset.rm);saveSlip();drawKombi();return}
-  const tk=e.target.closest('[data-take]');if(tk){SLIP=tk.dataset.take.split(',').map(k=>LEGS.get(k)).filter(Boolean);saveSlip();drawKombi();document.getElementById('slip').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const tk=e.target.closest('[data-take]');if(tk){SLIP=tk.dataset.take.split(',').map(legGet).filter(Boolean);saveSlip();drawKombi();document.getElementById('slip').scrollIntoView({behavior:'smooth',block:'center'});return}
   const kd=e.target.closest('[data-kd]');if(kd){kDay=kd.dataset.kd;drawKombi();return}
   if(e.target.id==='clrSlip'){SLIP=[];saveSlip();drawKombi();return}
-  if(e.target.id==='cpSlip'){const legs=SLIP.map(l=>LEGS.get(l.k)||l),s=comboSum(legs);
+  if(e.target.id==='cpSlip'){const legs=SLIP.map(l=>legGet(l.k)||l),s=comboSum(legs);
     const txt=legs.map(l=>`${l.m} (${fmtT(l.d)}): ${l.lab} @ ${dk((l.o||l.fair).toFixed(2))}`).join('\n')+`\nSamlet odds ${dk(s.o.toFixed(2))} · sandsynlighed ${pct(s.p)}`;
     const b=e.target;navigator.clipboard.writeText(txt).then(()=>{b.textContent='Kopieret ✓'},()=>{b.textContent='Kunne ikke kopiere'});setTimeout(()=>{b.textContent='Kopiér kombi'},2000)}
 });
@@ -925,8 +952,9 @@ function drawD10(){const el=$('#cD10');if(!el)return;
   const GV=e=>GOOD&&GOOD.bets&&GOOD.bets[`${e.fid}|${e.mk}`],pe=e=>GV(e)?GV(e).est:e.est!=null?e.est:e.p,EV=e=>GV(e)?GV(e).ev:e.ev,SK=e=>GV(e)?GV(e).stake:e.stake,avgP=P.reduce((s,e)=>s+pe(e),0)/P.length,sg=v=>(v>0?'+':'')+Math.round(v*100)+' %';
   $('#d10meta').innerHTML=`<span><b>${esc(dn.n)} ${esc(dn.d)}</b> · ${P.length} ${P.length===1?'bet':'bets'}${done.length?` · <b>${won} af ${done.length}</b> gået hjem`:''}</span><details class="src"><summary>Kilder</summary>Analyseret ${esc(fmtNow(D10.generated))}. ${esc(D10.data||'')}${D10.note?`<br>${esc(D10.note)}`:''}</details>`;
   const S=D10.summary,byR=r=>P.find(e=>e.rank===r),lnk=(t,r)=>{const e=byR(r);return e?`<li data-open="${e.fid}" role="link" tabindex="0" style="cursor:pointer"><span><b>${t}</b><br><span class="s">#${e.rank} ${esc(e.m)} · ${esc(e.lab)} · odds ${e.o?dk(e.o.toFixed(2)):'–'}${e.ev!=null?' · EV '+sg(e.ev):''}</span></span><span class="o" aria-hidden="true">›</span></li>`:''};
+  const d10Leg=e=>{if(Date.parse(e.d)<Date.now())return '';const g=GV(e),p=pe(e);return addBtnL({k:e.fid+':'+e.mk,fid:e.fid,d:e.d,m:e.m,lab:e.lab,p,est:!!g||e.est!=null,o:e.o||null,fair:1/Math.max(.01,p),dz:1})};
   const TP=P.filter(e=>!['won','lost','void'].includes(st(e))&&Date.parse(e.d)>Date.now()-6e6).sort((x,y)=>x.rank-y.rank)[0]||P.slice().sort((x,y)=>x.rank-y.rank)[0];
-  const hero=TP?`<article class="pick bc first dbet"><div class="bc-h"><span class="bc-t"><b class="top1">⭐ Dagens bet</b> · kl. ${esc(fmtHM(TP.d))} · ${esc(TP.lg)}</span>${st(TP)==='won'?'<span class="vb g">✓ Gik hjem</span>':st(TP)==='lost'?'<span class="vb r">✗ Tabt</span>':catBadge(GV(TP),EV(TP))}</div><div class="tm" data-open="${TP.fid}" role="link" tabindex="0">${esc(TP.m)}</div><div class="mk">${esc(TP.lab)}</div>${kpiRow({p:pe(TP),o:TP.o,ev:EV(TP),stake:SK(TP)})}${TP.why&&TP.why.length?`<ul class="pts">${TP.why.slice(0,2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${TP.risk?`<p class="risk">${esc(TP.risk)}</p>`:''}<div class="bc-f"><button class="mvbtn" type="button" data-open="${TP.fid}">Se analyse →</button>${mineBtn({id:TP.fid,m:TP.m,d:TP.d},TP.lab,TP.mk,TP.o)}</div></article>`:'';
+  const hero=TP?`<article class="pick bc first dbet"><div class="bc-h"><span class="bc-t"><b class="top1">⭐ Dagens bet</b> · kl. ${esc(fmtHM(TP.d))} · ${esc(TP.lg)}</span>${st(TP)==='won'?'<span class="vb g">✓ Gik hjem</span>':st(TP)==='lost'?'<span class="vb r">✗ Tabt</span>':catBadge(GV(TP),EV(TP))}</div><div class="tm" data-open="${TP.fid}" role="link" tabindex="0">${esc(TP.m)}</div><div class="mk">${esc(TP.lab)}</div>${kpiRow({p:pe(TP),o:TP.o,ev:EV(TP),stake:SK(TP)})}${TP.why&&TP.why.length?`<ul class="pts">${TP.why.slice(0,2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${TP.risk?`<p class="risk">${esc(TP.risk)}</p>`:''}<div class="bc-f"><button class="mvbtn" type="button" data-open="${TP.fid}">Se analyse →</button>${d10Leg(TP)}${mineBtn({id:TP.fid,m:TP.m,d:TP.d},TP.lab,TP.mk,TP.o)}</div></article>`:'';
   $('#d10sum').innerHTML=hero+(S?`<details class="combo concl"><summary>Konklusion · top 3 og højeste værdi</summary><ul class="legs">${(S.top3||[]).map((r,i)=>lnk(`Top ${i+1}`,r)).join('')}${lnk('Højeste sandsynlighed',S.maxp)}${lnk('Højeste forventede værdi',S.maxev)}${lnk('Bedste over/under',S.ou)}${lnk('Bedste Asian Handicap',S.ah)}${lnk('Bedste begge hold scorer',S.btts)}${lnk('Mest interessante value-bet',S.value)}</ul>${S.learn?`<p class="warn" style="margin:8px 0 0"><b>Vigtigste læring/risiko:</b> ${esc(S.learn)}</p>`:''}${S.text?`<p class="warn" style="margin:8px 0 0">${esc(S.text)}</p>`:''}</details>`:'');
   el.innerHTML=P.filter(e=>e!==TP).map(e=>{const s=st(e),stTxt=s==='won'?'<span class="vb g">✓ Gik hjem</span>':s==='lost'?'<span class="vb r">✗ Tabt</span>':s==='void'?'<span class="vb">Annulleret</span>':'';
     const M=e.mod||{},W=e.why||[];
@@ -934,11 +962,12 @@ function drawD10(){const el=$('#cD10');if(!el)return;
     <div class="tm" data-open="${e.fid}" role="link" tabindex="0">${esc(e.m)}</div><div class="mk">${esc(e.lab)}</div>
     ${kpiRow({p:pe(e),o:e.o,ev:EV(e),stake:SK(e)})}
     ${W.length?`<ul class="pts">${W.slice(0,2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}${e.risk?`<p class="risk">${esc(e.risk)}</p>`:''}
-    <div class="bc-f"><button class="mvbtn" type="button" data-open="${e.fid}">Se analyse →</button>${mineBtn({id:e.fid,m:e.m,d:e.d},e.lab,e.mk,e.o)}</div>
+    <div class="bc-f"><button class="mvbtn" type="button" data-open="${e.fid}">Se analyse →</button>${d10Leg(e)}${mineBtn({id:e.fid,m:e.m,d:e.d},e.lab,e.mk,e.o)}</div>
     <details class="more"><summary>Flere detaljer</summary><div class="nums"><span>Estimeret <b>${pct(pe(e))}</b></span><span>Bet365 <b>${e.o?dk(e.o.toFixed(2)):'–'}</b>${e.pb!=null?` (${pct(e.pb)})`:''}</span>${e.pm!=null?`<span title="${esc(e.pms||'')}">Marked uden margin <b>${pct(e.pm)}</b></span>`:''}${e.ev!=null?`<span>EV <b style="color:${e.ev>=0?'var(--pos)':'var(--neg)'}">${sg(e.ev)}</b></span>`:''}${e.best&&e.best[0]?`<span>Bedste odds <b>${dk(e.best[0].toFixed(2))}</b> ${esc(e.best[1]||'')}</span>`:''}${e.o0&&e.o&&e.o0!==e.o?`<span>Odds bevæget <b>${dk(e.o0.toFixed(2))} → ${dk(e.o.toFixed(2))}</b></span>`:''}${e.stake!=null?`<span title="1 unit = 1 % af bankroll · 1/10 Kelly, maks. 2 units">Indsats <b>${dk(e.stake)} units</b></span>`:''}<span>Tillid <b>${esc(e.conf||'')}</b></span></div>
     ${M.site!=null||M.dc!=null?`<div class="nums" style="margin-top:6px"><span>Streak-model <b>${M.site!=null?pct(M.site):'–'}</b></span>${M.dc!=null?`<span>Dixon-Coles <b>${pct(M.dc)}</b></span>`:''}${M.mc!=null?`<span>Monte Carlo 10.000 <b>${pct(M.mc)}</b></span>`:''}${M.elo?`<span>Elo-forskel <b>${esc(M.elo)}</b></span>`:''}</div>`:''}
     ${e.xg?`<p class="warn" style="margin:8px 0 0"><b>xG/xGA (seneste 10):</b> ${esc(e.xg)}</p>`:''}
-    ${e.l510&&e.l510.length?`<div class="srows">${srowsFromText(e.l510)}</div>`:''}${W.length>2?`<ul class="pts">${W.slice(2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</details></article>`}).join('')}
+    ${e.l510&&e.l510.length?`<div class="srows">${srowsFromText(e.l510)}</div>`:''}${W.length>2?`<ul class="pts">${W.slice(2).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}</details></article>`}).join('')
+  try{if(ALL&&ALL.length)drawKombi()}catch(e){}}
 
 let HIST=null,hMode='cmp';
 async function loadHist(){HIST=(await getJSON(RAW_H))||(await getJSON('history.json'));drawHist();drawD10()}
@@ -1888,5 +1917,19 @@ window.TTRef=(function(){
   });
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',build);else build();}
 </script>
+<style id="v14-kombi">/* KOMBI: afkrydsningsliste til at bygge en kombi på telefonen */
+#kpick .kpl{display:grid;gap:8px}
+.kp{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);-webkit-tap-highlight-color:transparent}
+.kp:active{transform:scale(.99)}
+.kp[aria-pressed=true]{border-color:var(--ink);background:#1a1c20}
+.kp .kbx{width:24px;height:24px;border-radius:7px;border:2px solid var(--line2);display:grid;place-items:center;font-weight:700;font-size:15px;color:#0b0c0e}
+.kp[aria-pressed=true] .kbx{background:var(--ink);border-color:var(--ink)}
+.kp .kt{display:grid;gap:2px;min-width:0}.kp .kt b{font-weight:600;font-size:15px}
+.kp .s{color:var(--mute);font-size:12.5px;line-height:1.35}.kp em{font-style:normal;color:var(--acc2,#d8b45a)}
+.kp .kn{display:grid;justify-items:end;gap:2px}.kp .kn b{font-size:16px;font-weight:600}
+.kmore{margin-top:10px}.kmore summary{cursor:pointer;color:var(--mute);font-size:13.5px;padding:8px 0}
+.kstake{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:14px;color:var(--mute)}
+.kstake .inp{width:90px;min-height:40px}.kstake b{color:var(--ink)}
+</style>
 </body>
 </html>
