@@ -28,6 +28,10 @@ COUNTRIES = {"England", "Italy", "Spain", "Germany", "France", "Portugal", "Belg
              "Hungary", "Scotland", "Croatia"}
 CUP = re.compile(r"cup|pokal|copa|coppa|coupe|taça|taca|beker|kupa|puchar|pohár|pokalen|kypello|kupok|kup$", re.I)
 YOUTH = re.compile(r"premier league cup|u1\d|u2\d|women|youth|primavera|reserve|ii$|futsal|super ?cup|supercopa|supercoppa|trophée|shield|community", re.I)
+# Små/lavere-rangerede pokaler: få odds, tynde data og ingen tabelmodel -> støj i bets
+SMALL = re.compile(r"serie [cd]\b|eccellenza|promozione|regional|amateur|county|non.?league|fa trophy|fa vase|efl trophy|"
+                   r"national league|3\. liga|regionalliga|oberliga|landespokal|verbandspokal|tercera|segunda federaci|"
+                   r"championnat national|coupe de la ligue f|liga 3|division 3|lower", re.I)
 OLD_STATUSES = {"FT", "AET", "PEN"}
 calls = 0
 _last = 0.0
@@ -245,7 +249,8 @@ def referee_history(fixtures, results, stats, now, errors, max_n=30):
 def wanted(league):
     if league["id"] in TOP or league["id"] in UEFA:
         return True
-    return league.get("country") in COUNTRIES and CUP.search(league["name"] or "") and not YOUTH.search(league["name"] or "")
+    return league.get("country") in COUNTRIES and CUP.search(league["name"] or "") and not YOUTH.search(league["name"] or "") \
+        and not SMALL.search(league["name"] or "")
 
 
 def main():

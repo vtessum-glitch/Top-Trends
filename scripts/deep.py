@@ -4,7 +4,6 @@ Læser data_af.json og cands.json (fra scripts/cands.mjs) og beriger hvert kandi
   * Elo-rating (bygget kronologisk på alle kampe i datasættet)
   * xG / xGA og mål for/imod de seneste 10 kampe
   * Dixon-Coles-sandsynlighed (Poisson med rettelse for lave scoringer) ud fra mål + xG og ligaens niveau
-  * Monte Carlo (10.000 simulerede kampe fra Dixon-Coles-fordelingen)
   * Bet365's implicitte sandsynlighed, markedets sandsynlighed uden margin (Pinnacle hvis muligt), bedste odds
     og oddsbevægelse siden første opslag
   * Samlet estimeret sandsynlighed med markedet som anker: est = marked + 0,3 × (model − marked), højst ±8 point
@@ -19,7 +18,6 @@ Alle tal kommer fra datafilerne; intet opfindes. Mangler data, står feltet som 
 """
 import json
 import math
-import random
 import re
 import sys
 from collections import defaultdict
@@ -29,7 +27,6 @@ CANDS = sys.argv[2] if len(sys.argv) > 2 else "cands.json"
 OUT = sys.argv[3] if len(sys.argv) > 3 else "deep.json"
 RHO = -0.08
 MAXDEV = 0.08
-SIMS = 10000
 
 d = json.load(open("data_af.json", encoding="utf-8"))
 try:
@@ -129,12 +126,6 @@ def dc_prob(mk, M):
     return sum(M[x][y] for x in range(11) for y in range(11) if test(mk, x, y))
 
 
-def mc_prob(mk, M, rng):
-    cells = [(x, y) for x in range(11) for y in range(11)]
-    w = [M[x][y] for x, y in cells]
-    hits = sum(1 for x, y in rng.choices(cells, weights=w, k=SIMS) if test(mk, x, y))
-    return hits / SIMS
-
 
 def pair_key(k):
     m = re.match(r"^(h|a)?(c|k)?([ou])(.+)$", k)
@@ -170,7 +161,6 @@ NOW = NOW_DT.astimezone(_dt.timezone(_dt.timedelta(hours=1))).isoformat()
 def started(d):
     """Er kampen startet? Sammenligner tidspunkter, ikke tekst (tekst gav en times fejl i sommertid, +02:00)."""
     return _dt.datetime.fromisoformat(d.replace("Z", "+00:00")) <= NOW_DT
-rng = random.Random(7)
 out = []
 for x in c.get("wide") or c["loose"]:
     if DAY != "all" and x["d"][:10] != DAY:
@@ -198,7 +188,6 @@ for x in c.get("wide") or c["loose"]:
     lam_a = la_avg * strength(fa, "gf", "xg") * strength(fh, "ga", "xga")
     M = dc_matrix(lam_h, lam_a)
     p_dc = None if player else dc_prob(mk, M)
-    p_mc = mc_prob(mk, M, rng) if p_dc is not None else None
 
     o = x.get("o")
     imp = 1 / o if o else None
@@ -313,7 +302,7 @@ for x in c.get("wide") or c["loose"]:
     out.append({**x, "stake": stake, "cat": cat, "avg_min": avg_min, "nobet": nobet, "n_data": n_data, "unc": round(unc, 3), "strength": strength,
                 "elo": {"h": round(elo[h]), "a": round(elo[a]), "diff": round(elo[h] + 65 - elo[a]), "nh": games[h], "na": games[a]},
                 "xg": {"h": fh, "a": fa}, "lam": [round(lam_h, 2), round(lam_a, 2)],
-                "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_card": p_card, "kmu": x.get("kmu"), "p_mc": p_mc and round(p_mc, 3),
+                "p_site": p_site, "p_dc": p_dc and round(p_dc, 3), "p_card": p_card, "kmu": x.get("kmu"),
                 "p_mkt": p_mkt and round(p_mkt, 3), "mkt_src": mkt_src, "p_book": imp and round(imp, 3),
                 "p_est": round(p_est, 3), "spread": round(spread, 3), "ev": ev is not None and round(ev, 3) or ev,
                 "best": best, "ev_best": ev_best and round(ev_best, 3), "sharp": sharp and round(sharp, 3), "p_mod": round(p_mod, 3), "p_site_cal": round(p_site_c, 3), "o0": m0, "nbook": od.get("n"),

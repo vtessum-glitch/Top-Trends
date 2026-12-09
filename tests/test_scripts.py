@@ -59,5 +59,18 @@ class Deep(unittest.TestCase):
             shutil.rmtree(tmp)
 
 
+
+
+class Pokaler(unittest.TestCase):
+    def test_smaa_pokaler_udelukkes(self):
+        import fetch_af
+        ja = ["Coppa Italia", "FA Cup", "DFB Pokal", "Copa del Rey", "KNVB Beker", "League Cup", "Coupe de France"]
+        nej = ["Coppa Italia Serie D", "EFL Trophy", "FA Trophy", "Landespokal Bayern", "Coppa Italia Primavera"]
+        for n in ja:
+            self.assertTrue(fetch_af.wanted({"id": 0, "country": "Italy", "name": n}), n)
+        for n in nej:
+            self.assertFalse(fetch_af.wanted({"id": 0, "country": "Italy", "name": n}), n)
+
+
 if __name__ == "__main__":
     unittest.main()
