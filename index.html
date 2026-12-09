@@ -1827,6 +1827,12 @@ window.TTRef=(function(){
 @keyframes updspin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#updBtn[data-busy] .ic{animation:none}}
 #updSheet{position:fixed;inset:0;z-index:1000;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+#updBar{display:flex;align-items:center;gap:12px;max-width:var(--maxw,1100px);margin:14px auto 0;padding:0 16px;box-sizing:border-box}
+#updBar .in{flex:1;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-radius:14px;background:var(--card,#141518);border:1px solid var(--line2,#2f3137)}
+#updBar .tx{flex:1;min-width:0;font-size:13.5px;line-height:1.35;color:var(--mute)}#updBar .tx b{display:block;color:var(--ink);font-size:15px;font-weight:600}
+#updBar button{flex:none;display:inline-flex;align-items:center;gap:6px;padding:11px 16px;border-radius:12px;border:0;background:var(--pos,#3fb37f);color:#06140c;font:700 15px var(--ff,inherit);cursor:pointer}
+#updBar button .ic{font-size:17px;line-height:1}#updBar[data-busy] button .ic{animation:updspin 1.2s linear infinite}
+body[data-view]:not([data-view=bets]) #updBar{display:none}
 #updSheet[hidden]{display:none}
 #updSheet .bx{width:100%;max-width:520px;background:var(--card,#141518);color:var(--ink);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.4);font-family:var(--ff,inherit)}
 #updSheet h2{margin:0 0 6px;font-size:18px}
@@ -1860,7 +1866,7 @@ window.TTRef=(function(){
 
   let btn,sheet,toast,timer=null,info={data:0,runs:null};
   const toastMsg=(t,ms)=>{toast.textContent=t;toast.hidden=false;clearTimeout(toast._t);if(ms)toast._t=setTimeout(()=>toast.hidden=true,ms)};
-  const busy=on=>{if(btn)btn.toggleAttribute('data-busy',!!on);if(btn)btn.querySelector('.tx').textContent=on?'Opdaterer …':'Opdater'};
+  const busy=on=>{if(btn)btn.toggleAttribute('data-busy',!!on);if(btn)btn.querySelector('.tx').textContent=on?'Opdaterer …':'Opdater';if(typeof barT==='function')barT()};
   const reloadSoon=msg=>{setReq(0);busy(false);toastMsg(msg,0);setTimeout(()=>location.reload(),1200)};
 
   function statusHTML(){
@@ -1870,7 +1876,7 @@ window.TTRef=(function(){
     else if(r&&!mine)s+=`<br>Venter på, at du starter opdateringen på GitHub …`;
     return s;
   }
-  const paint=()=>{const st=$('#updSt');if(st)st.innerHTML=statusHTML()};
+  const paint=()=>{const st=$('#updSt');if(st)st.innerHTML=statusHTML();barT()};
   async function refresh(){const [d,runs]=await Promise.all([lastData(),lastRun()]);if(d)info.data=d;if(runs)info.runs=runs;paint();return {d,runs}}
 
   /* Følg en startet opdatering: hvert minut, kun mens siden er synlig */
@@ -1888,6 +1894,13 @@ window.TTRef=(function(){
   const startPoll=()=>{if(!timer&&req())timer=setTimeout(poll,1500)};
 
   function openSheet(){sheet.hidden=false;paint();refresh()}
+  /* Stor knap øverst på startsiden (Bets), så den er nem at finde på telefonen */
+  function bar(){const sec=$('#dagens');if(!sec||$('#updBar'))return;const b=document.createElement('div');b.id='updBar';
+    b.innerHTML='<div class="in"><div class="tx"><b>Opdater kampe og bets</b><span id="updBarT">Henter status …</span></div><button type="button"><span class="ic" aria-hidden="true">↻</span>Opdater</button></div>';
+    sec.before(b);b.querySelector('button').addEventListener('click',openSheet);
+    lastData().then(d=>{if(d){info.data=d;barT()}})}
+  const barT=()=>{const t=$('#updBarT');if(!t)return;const bz=btn&&btn.hasAttribute('data-busy');$('#updBar').toggleAttribute('data-busy',bz);
+    t.textContent=bz?'Opdatering i gang – siden henter selv de nye data':info.data?`Sidst opdateret ${hm(info.data)} (${ago(info.data)})`:'Hent de nyeste kampe, odds og bets'};
   function build(){
     const anchor=$('#mShort')||$('#mUpd');if(!anchor||$('#updBtn'))return;
     btn=document.createElement('button');btn.id='updBtn';btn.type='button';btn.innerHTML='<span class="ic" aria-hidden="true">↻</span><span class="tx">Opdater</span>';
@@ -1906,7 +1919,7 @@ window.TTRef=(function(){
     $('#updNow').addEventListener('click',()=>location.reload());
     $('#updGo').addEventListener('click',()=>{setReq(Date.now());busy(true);paint();startPoll()});
     document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.hidden=true});
-    if(req()){busy(true);startPoll()}
+    bar();if(req()){busy(true);startPoll()}
   }
   /* Tilbage til siden: følg en startet opdatering, eller hent nye data, hvis der er gemt nyere siden siden blev åbnet */
   let lastChk=LOADED;
