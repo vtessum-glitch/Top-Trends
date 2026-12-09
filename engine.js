@@ -198,8 +198,11 @@ function pOdds(fx,kind,name){const P=fx.odds&&fx.odds.p;if(!P)return null;const 
   return null}
 
 /* ---------- datakilde og forberedelse (det scanGH gjorde med de hentede data) ---------- */
-// Vælger datasæt som siden: API-Football hvis det er under 6 timer gammelt, ellers football-data.org, ellers det gamle API-Football.
-const afFresh=(af,now)=>!!(af&&af.fixtures&&af.fixtures.length&&now-Date.parse(af.generated)<6*36e5);
+// Vælger datasæt som siden: API-Football så længe det er under 36 timer gammelt og har kampe, der ikke er startet,
+// ellers football-data.org, ellers det gamle API-Football. (Tidligere 6 timer: med to opdateringer om dagen skiftede siden
+// så det meste af døgnet til football-data.org uden odds, og alle bets forsvandt.)
+const AF_MAX_AGE=36*36e5;
+const afFresh=(af,now)=>!!(af&&af.fixtures&&af.fixtures.some(f=>Date.parse(f.d)>now)&&now-Date.parse(af.generated)<AF_MAX_AGE);
 function pickSource(af,fd,now){
   if(afFresh(af,now))return af;
   if(fd)return fd;

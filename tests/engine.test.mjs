@@ -20,7 +20,11 @@ const PMODES = ['value', 'hp', 'best', 'loose', 'std', 'strict', 'wide'];
 for (const src of ['af', 'fd']) {
   test(`samme spil som den gamle side (${src === 'af' ? 'API-Football' : 'football-data.org som reserve'})`, () => {
     const now = Date.parse(exp[src].now);
-    const noGood = load(FX, { now }), withGood = load(FX, { now, good: true });
+    // Reserven (football-data.org) bruges kun, når API-Football-data mangler eller er for gamle. Facit blev lavet med
+    // API-Football-data, der var 7 timer gamle (dengang grænsen); nu er grænsen 36 timer, så her udelades de i stedet.
+    const rd = (f) => JSON.parse(fs.readFileSync(path.join(FX, f), 'utf8'));
+    const ld = (good) => src === 'af' ? load(FX, { now, good }) : E.run(null, rd('data.json'), { now, good: good ? rd('good.json') : null });
+    const noGood = ld(false), withGood = ld(true);
     assert.equal(noGood.af, src === 'af');
     for (const m of CMODES) assert.deepEqual(E.cands(noGood, m), exp[src].cands[m], `cands ${m}`);
     for (const m of PMODES) assert.deepEqual(E.picks(withGood, m), exp[src].picks[m], `picks ${m}`);
@@ -53,12 +57,15 @@ test('value-bets fra Pinnacle-scannet i good.json vises, også når streak-krave
   assert.ok(E.picks(ctx, 'value').some((p) => `${p.fid}|${p.mk}` === key));
 });
 
-test('valg af datakilde: frisk API-Football, ellers football-data.org, ellers gammel API-Football', () => {
+test('valg af datakilde: API-Football op til 36 timer med kommende kampe, ellers football-data.org, ellers gammel API-Football', () => {
   const t = Date.parse('2026-01-01T12:00:00Z');
-  const af = { generated: '2026-01-01T07:00:00Z', fixtures: [{}] }, fd = { source: 'fd' };
+  const af = { generated: '2026-01-01T07:00:00Z', fixtures: [{ d: '2026-01-03T18:00:00Z' }] }, fd = { source: 'fd' };
   assert.equal(E.pickSource(af, fd, t), af);                    // 5 timer gammel
-  assert.equal(E.pickSource(af, fd, t + 2 * 36e5), fd);         // 7 timer gammel
-  assert.equal(E.pickSource(af, null, t + 2 * 36e5), af);
+  assert.equal(E.pickSource(af, fd, t + 2 * 36e5), af);         // 7 timer gammel: før skiftede siden her til football-data.org
+  assert.equal(E.pickSource(af, fd, t + 30 * 36e5), af);        // 35 timer gammel, kampen er ikke startet
+  assert.equal(E.pickSource(af, fd, t + 32 * 36e5), fd);        // 37 timer gammel
+  assert.equal(E.pickSource(af, null, t + 32 * 36e5), af);      // intet alternativ: brug det gamle
+  assert.equal(E.pickSource({ ...af, fixtures: [{ d: '2026-01-01T11:00:00Z' }] }, fd, t), fd); // alle kampe er startet
   assert.equal(E.pickSource({ ...af, fixtures: [] }, fd, t), fd);
   assert.equal(E.pickSource(null, null, t), null);
 });
