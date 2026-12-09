@@ -3,7 +3,7 @@
    altid vælger de samme spil. Ret logikken her – ikke i index.html.
    Efter en ændring: kør testene (node --test tests/*.test.mjs) og hæv ?v= på <script src="engine.js?v=…"> i index.html,
    så browsere ikke bruger en gammel kopi. Ændrer du bevidst hvilke spil der vælges, skal facit i tests/fixtures/expected.json opdateres. */
-(function(root,factory){const E=factory();if(typeof module==='object'&&module.exports)module.exports=E;else root.TTE=E})(typeof self!=='undefined'?self:globalThis,function(){
+(function(root,factory){const M=typeof module==='object'&&module.exports?require('./motivation.js'):root.TTM;const E=factory(M);if(typeof module==='object'&&module.exports)module.exports=E;else root.TTE=E})(typeof self!=='undefined'?self:globalThis,function(TTM){
 
 const dk=x=>String(x).replace('.',',');
 const gfor=(m,T)=>m.h===T?m.hg:m.ag, gag=(m,T)=>m.h===T?m.ag:m.hg, tot=m=>m.hg+m.ag;
@@ -139,12 +139,19 @@ function analyzeMatch(it,S,base,good){
     if(valid.length<3)sc*=.7;
     const score=Math.max(1,Math.min(100,Math.round(sc)));
     const gv=good&&good.bets&&good.bets[`${fx.id}|${mk.id}`],elig=(score>=60&&p>=.6&&support>=3&&z>=.2)||!!(gv&&gv.cats&&gv.cats.includes('value')); // value-bets fra Pinnacle-scannet (deep.py) vises også uden streak-krav
-    out.push({id:mk.id,grp:mk.grp,label:mk.L(fx),p,base:b,score,elig,support,valid:valid.length,against,comps,N});
+    const mv=motVeto(fx,mk.id);
+    out.push({id:mk.id,grp:mk.grp,label:mk.L(fx),p,base:b,score,elig:elig&&!mv,support,valid:valid.length,against,comps,N,...(mv?{motVeto:mv}:{})});
   }
   out.sort((a,b)=>b.score-a.score||b.p-a.p);
   return out;
 }
 
+/* Kampmotivation (motivation.js) i udvælgelsen: spil på at et hold vinder/scorer/ikke taber fravælges, når holdet har
+   højst 3/10 i motivation og modstanderen mindst 8/10 (fx allerede sikret mod et hold der skal vinde). */
+const MOTSIDE={w1:'h',hs:'h',hf:'h',h15:'h','1x':'h',w2:'a',as:'a',af:'a',a15:'a',x2:'a'};
+function motVeto(fx,id){const m=fx.mot,sd=MOTSIDE[id];if(!m||!sd)return null;const me=m[sd],op=m[sd==='h'?'a':'h'];
+  if(me.s!=null&&op.s!=null&&me.s<=3&&op.s>=8)return `${sd==='h'?fx.hn:fx.an} har ${me.s}/10 i motivation mod ${op.s}/10`;return null}
+const motRot=(fx,T)=>{const m=fx.mot;if(!m)return false;const t=T===fx.h?m.h:m.a;return t.rot&&t.rot.lvl==='Høj'};
 function teamStreaks(hist,T,S){
   const r=hist.slice(0,10),P=[
     ['Mere end 2,5 mål',m=>tot(m)>=3],['Mindre end 2,5 mål',m=>tot(m)<=2],
@@ -347,6 +354,7 @@ function prepare(d,o){
   const AFS=isAF?(d.stats||{}):{};
   const PD=isAF?{players:d.players||{},pmatch:d.pmatch||{},teams:d.teams||{},table:d.table||{}}:null;
   const LC=isAF?leagueCards(d.results,AFS):null; // ligasnit for kort/frispark (dommeranalysen)
+  const motCtx=isAF?{stand:d.stand||null,sched:d.sched||null,table:d.table||null,results:d.results,players:d.players||{},fixtures:d.fixtures,now}:null;
   const items=pick.map(f=>{const hh=last(f.h),ah=last(f.a);
     if(hh.length<4||ah.length<4)return {fx:f,fail:'For få afsluttede kampe i datasættet til en analyse.'};
     const model=isAF?teamModelTable(tb,f.code,f.h,f.a):(f.code!=='CL'&&d.results[0]&&d.results[0].c!==undefined?teamModel(d.results,f.code,f.h,f.a):null);
@@ -355,7 +363,9 @@ function prepare(d,o){
       if(R){refK=rows.map(x=>x.k);extra.refS={n:R.n,k:R.all.k.v,fo:R.all.fo?R.all.fo.v:null}}
       kc={L:lg,ref:R,th:teamCardProfile(hh,f.h,AFS),ta:teamCardProfile(ah,f.a,AFS),P:kcalOf(d)}}
     if(isAF){const id=String(f.id);Object.assign(extra,{inj:(d.injuries||{})[id]||null,lu:(d.lineups||{})[id]||null,odds:(d.odds||{})[id]||null,avh:teamAvg(hh,f.h,AFS),ava:teamAvg(ah,f.a,AFS)})}
-    return {fx:Object.assign({},f,extra),hh,ah,h2:d.h2h[String(f.id)]||[],t:gen,model,refK,kc}});
+    const fo=Object.assign({},f,extra);
+    if(isAF&&TTM)try{fo.mot=TTM.analyze(fo,motCtx)}catch(e){fo.mot=null} // kampmotivation (motivation.js)
+    return {fx:fo,hh,ah,h2:d.h2h[String(f.id)]||[],t:gen,model,refK,kc}});
   const bases={};for(const c of new Set(pick.map(f=>f.code))){const L=d.results.filter(m=>m.c===c);if(L.length>=40)bases[c]=computeBase([{hh:L,ah:[],h2:[]}],AFS)}
   let note=isAF?'':'football-data.org leverer ikke hjørnespark, kort eller første målscorer, så de spil vurderes ikke.';
   if(d.errors&&d.errors.length)note+=' Nogle data kunne ikke hentes ved sidste opdatering.';
@@ -415,9 +425,10 @@ function buildPlayers(ALL,PD,af,good,mm){
         for(const [k,lab,desc] of PK){const L=lam[k];if(!(L>0))continue;const p=k==='sh'||k==='fo2'?1-Math.exp(-L)*(1+L):1-Math.exp(-L);
           const hits=pl5.filter(hitF[k]).length,od=pOdds(fx,k,pl.n),o=od?od.o:null,ev=o?p*o-1:null;
           const refOk=!/^(card|fo)/.test(k)||!!(fx.ref&&fx.refS&&fx.refS.n>=REFMIN);
-          const pass=good?!!o&&!!good.bets[`${fx.id}|P${pl.id}${k}`]:refOk&&!!o&&o>=mm.o&&p>=mm.p&&ev>=mm.ev&&hits>=mm.hits&&p-1/o<=.25;
+          const motOut=motRot(fx,T)&&!lu; // høj rotationsrisiko og ingen startopstilling endnu
+          const pass=!motOut&&(good?!!o&&!!good.bets[`${fx.id}|P${pl.id}${k}`]:refOk&&!!o&&o>=mm.o&&p>=mm.p&&ev>=mm.ev&&hits>=mm.hits&&p-1/o<=.25);
           const r={id:'P'+pl.id+k,label:`${pl.n} – ${lab}`,p,o,grp:'pl'};
-          PLAY.push({fx,T,tn,pl,k,lab,desc,p,hits,n:pl5.length,expMin,rate:{g:pl.g,sot:pl.sot,sh:pl.sh,card:pl.yc+pl.rc,fo1:pl.fc,fo2:pl.fc}[k]/pl.min*90,ref:/^(card|fo)/.test(k)?{f:k==='card'?fRk:fRf,i:iF,name:fx.ref||null}:null,o,ev,b:od&&od.b,pass,defF,r})}}}}
+          PLAY.push({fx,T,tn,pl,k,lab,desc,p,hits,motOut,n:pl5.length,expMin,rate:{g:pl.g,sot:pl.sot,sh:pl.sh,card:pl.yc+pl.rc,fo1:pl.fc,fo2:pl.fc}[k]/pl.min*90,ref:/^(card|fo)/.test(k)?{f:k==='card'?fRk:fRf,i:iF,name:fx.ref||null}:null,o,ev,b:od&&od.b,pass,defF,r})}}}}
   PLAY.sort((x,y)=>(y.pass-x.pass)||y.p-x.p);
   return PLAY;
 }
@@ -430,7 +441,7 @@ function cands(ctx,mode){const mm=modeOf(mode),PLAY=applyMode(ctx,mm),c={af:ctx.
   for(const a of ctx.ALL){const fx=a.it.fx;if(fx.miss&&fx.miss.length)continue;
     for(const r of a.res.filter(r=>r.elig&&(mode==='wide'?!!oddFor(fx,r):okVal(fx,r,c))))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(3),base:+r.base.toFixed(3),o:oddFor(fx,r),sc:r.score,
       comps:r.comps.filter(c=>c.n).map(c=>`${c.label}: ${c.k}/${c.n}`+(c.key!=='E'&&c.key!=='P'&&c.key!=='R'&&c.seq&&c.seq.length>=5?` (seneste 5: ${c.seq.slice(0,5).filter(Boolean).length}/5)`:'')+(c.streak>=3?` · streak ${c.streak}`:'')),against:r.against.map(c=>c.label),h:fx.h,a:fx.a,hn:fx.hn,an:fx.an,
-      inj:(fx.inj||[]).filter(x=>x.y!=='Questionable').map(x=>(x.t===fx.h?fx.hn:fx.an)+': '+x.n+' ('+x.r+')'),ref:fx.ref||null,refK:fx.refS?+fx.refS.k.toFixed(2):null,...cardFields(a.it,r.id)})}
+      inj:(fx.inj||[]).filter(x=>x.y!=='Questionable').map(x=>(x.t===fx.h?fx.hn:fx.an)+': '+x.n+' ('+x.r+')'),ref:fx.ref||null,refK:fx.refS?+fx.refS.k.toFixed(2):null,...cardFields(a.it,r.id),...(fx.mot&&(fx.mot.h.s!=null||fx.mot.a.s!=null)?{mot:{h:fx.mot.h.s,a:fx.mot.a.s,imp:fx.mot.imp}}:{})})}
   for(const x of PLAY)if(mode==='wide'?x.o:x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(3),o:x.o,t:'player',h:x.fx.h,a:x.fx.a,hn:x.fx.hn,an:x.fx.an,...(x.r.id.match(/(card|fo[12])$/)?{ref:x.fx.ref||null,refN:x.fx.refS?x.fx.refS.n:0}:{})});
   return out}
 // Ekstra felter til deep.py for kortspil: modellens sandsynlighed, forventede kort og dommerens datagrundlag
@@ -442,7 +453,7 @@ function picks(ctx,mode){const good=ctx.good,mm=modeOf(['best','value','hp'].inc
   const G=(fid,mk)=>{const g=good&&good.bets&&good.bets[`${fid}|${mk}`];return g?{est:g.est,ev:g.ev,pm:g.pm,pms:g.pms,stake:g.stake,pb:g.pb,str:g.str,n:g.n,both:!!(g.cats&&g.cats.length>1)}:{}},inC=(fid,mk)=>{const g=good&&good.bets&&good.bets[`${fid}|${mk}`];return !!(g&&g.cats&&g.cats.includes(mode))},strat=mode==='value'||mode==='hp';
   const out=[];
   for(const a of ctx.ALL){const fx=a.it.fx,r=a.res.find(r=>r.elig&&(strat?inC(fx.id,r.id):okVal(fx,r,c)));if(r&&(mode!=='best'||goodOf(good,fx,r)))out.push({fid:fx.id,d:fx.d,lg:fx.lg,m:`${fx.hn} – ${fx.an}`,mk:r.id,lab:r.label,p:+r.p.toFixed(4),o:oddFor(fx,r),sc:r.score,t:'team',...G(fx.id,r.id)})}
-  for(const x of PLAY)if(mode==='wide'?x.o:strat?inC(x.fx.id,x.r.id):mode==='best'?x.pass&&!!(good&&good.bets[`${x.fx.id}|${x.r.id}`]):x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(4),o:x.o,t:'player',...G(x.fx.id,x.r.id)});
+  for(const x of PLAY)if(mode==='wide'?x.o:strat?inC(x.fx.id,x.r.id)&&!x.motOut:mode==='best'?x.pass&&!!(good&&good.bets[`${x.fx.id}|${x.r.id}`]):x.pass)out.push({fid:x.fx.id,d:x.fx.d,lg:x.fx.lg,m:`${x.fx.hn} – ${x.fx.an}`,mk:x.r.id,pid:x.pl.id,lab:x.r.label,p:+x.p.toFixed(4),o:x.o,t:'player',...G(x.fx.id,x.r.id)});
   return out}
 
 /* Hele kæden uden side: data (data_af.json/data.json) → analyse → kontekst til cands/picks.
@@ -457,5 +468,6 @@ function run(af,fd,o){o=o||{};const now=o.now!=null?o.now:Date.now();
 return {dk,gfor,gag,tot,sOf,firstOf,cornOf,cardOf,PROPS,MK,NOTE,tcOwn,tcOpp,W,YEAR,poissonModel,teamModel,computeBase,evalRec,analyzeMatch,teamStreaks,
   LEAGUES,RANK,FDC,FDRANK,MODES,modeOf,teamModelTable,teamAvg,PK,norm,pOdds,oddFor,goodOf,dataCheck,okVal,buildPlayers,
   afFresh,pickSource,prepare,analyzeAll,cands,picks,run,VERDICTS,verdict,isCardMarket,comboSum,
-  KCAL,kcalOf,REFMIN,kOk,KLINES,FLINES,nbOver,leagueCards,teamCardProfile,cardLambda,refRows,refSummary,cardModel,cardMarketP,isCardMk,refReport,cardTable};
+  KCAL,kcalOf,REFMIN,kOk,KLINES,FLINES,nbOver,leagueCards,teamCardProfile,cardLambda,refRows,refSummary,cardModel,cardMarketP,isCardMk,refReport,cardTable,
+  motVeto,motRot,TTM};
 });
