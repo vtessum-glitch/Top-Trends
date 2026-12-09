@@ -658,6 +658,7 @@ async function scanFD(){
 
 const RAW='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/data.json';
 const RAW_AF='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/data_af.json';
+const RAW_AFW='https://raw.githubusercontent.com/vtessum-glitch/Top-Trends/main/data_af.web.json'; /* samme data uden API-cache, ca. 40 % mindre */
 async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});if(r.ok)return await r.json()}catch(e){}return null}
 /* Kvalitetsfilter fra den dybe analyse (scripts/deep.py): kun bets med EV ≥ +3 %, estimeret sandsynlighed ≥ 65 %,
    nok data og spillere med ≥ 70 min. i snit. Findes filen ikke, bruges sidens egne krav alene. */
@@ -673,7 +674,7 @@ function showStale(af,g){
   el.textContent=old.length?`Den automatiske opdatering ser ud til at være gået i stå: ${old.join(' og ')}. Odds, skader og bets kan være forældede.`:'';
 }
 async function loadGH(){
-  const [af,g]=await Promise.all([(async()=>(await getJSON(RAW_AF))||(await getJSON('data_af.json')))(),(async()=>(await getJSON(RAW_G))||(await getJSON('good.json')))()]);
+  const [af,g]=await Promise.all([(async()=>(await getJSON(RAW_AFW))||(await getJSON(RAW_AF))||(await getJSON('data_af.web.json'))||(await getJSON('data_af.json')))(),(async()=>(await getJSON(RAW_G))||(await getJSON('good.json')))()]);
   GOOD=g&&g.bets?g:null;if(typeof drawD10==='function')try{drawD10()}catch(e){}
   showStale(af,g);
   const fd=TTE.afFresh(af,Date.now())?null:(await getJSON(RAW))||(await getJSON('data.json'));

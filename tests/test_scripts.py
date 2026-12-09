@@ -131,5 +131,14 @@ class Odds(unittest.TestCase):
                              "hcu4.5": 2.1, "ku4.5": 1.62, "a15": 1.67, "wx": 3.7})
 
 
+
+
+class Weblite(unittest.TestCase):
+    def test_fjerner_kun_ubrugte_dele(self):
+        import weblite
+        d = {"generated": "x", "fixtures": [1], "odds": {"1": {}}, "cache": {"a": 1}, "bet_names": ["b"]}
+        self.assertEqual(weblite.lite(d), {"generated": "x", "fixtures": [1], "odds": {"1": {}}})
+
+
 if __name__ == "__main__":
     unittest.main()

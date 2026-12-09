@@ -99,6 +99,11 @@ jobs:
         id: tracker
         run: python3 scripts/tracker.py
         continue-on-error: true
+      - name: Lille datafil til siden (data_af.web.json uden API-cache)
+        id: weblite
+        # Fejler den, slettes den lille fil, så siden bruger den fulde data_af.json i stedet for gamle data.
+        run: python3 scripts/weblite.py || rm -f data_af.web.json
+        continue-on-error: true
       - name: Gem data.json
         id: commit
         run: |
@@ -107,13 +112,14 @@ jobs:
           # (9. dec. 2026 gik en hel opdatering tabt på en konflikt i good.json).
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          FILES="data.json data_af.json refcache.json history.json good.json tracker.csv performance.json calibration.json kortkalib.json"
+          FILES="data.json data_af.json data_af.web.json refcache.json history.json good.json tracker.csv performance.json calibration.json kortkalib.json"
           SAVE=$(mktemp -d)
-          for f in $FILES; do [ -f "$f" ] && cp "$f" "$SAVE/"; done
+          for f in $FILES; do if [ -f "$f" ]; then cp "$f" "$SAVE/"; fi; done
           [ -d oddshist ] && cp -r oddshist "$SAVE/"
           for i in 1 2 3 4; do
             git fetch -q origin main && git reset -q --hard origin/main
-            for f in $FILES; do [ -f "$SAVE/$f" ] && cp "$SAVE/$f" "$f" && git add "$f"; done
+            for f in $FILES; do if [ -f "$SAVE/$f" ]; then cp "$SAVE/$f" "$f" && git add "$f"; fi; done
+            [ -f "$SAVE/data_af.web.json" ] || git rm -q --ignore-unmatch data_af.web.json
             [ -d "$SAVE/oddshist" ] && mkdir -p oddshist && cp "$SAVE"/oddshist/* oddshist/ && git add oddshist
             if git diff --cached --quiet; then echo "Ingen ændringer"; exit 0; fi
             git commit -q -m "Opdater kampdata"
