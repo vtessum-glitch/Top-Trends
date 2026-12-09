@@ -6,6 +6,7 @@ on:
       - "engine.js"
       - "index.html"
       - "scripts/*.mjs"
+      - "scripts/*.py"
       - "tests/**"
       - ".github/workflows/test.yml"
   pull_request:
@@ -21,3 +22,4 @@ jobs:
         with:
           node-version: 20
       - run: node --test tests/*.test.mjs
+      - run: python3 -m unittest discover -s tests -p 'test_*.py'
