@@ -1,144 +1,20 @@
 {
- "day": "2026-12-09",
- "generated": "2026-12-09T07:41:59+01:00",
+ "day": "2026-12-10",
+ "generated": "2026-12-10T07:50:00+01:00",
  "author": "Claude",
- "data": "API-Football (kampdata og odds hentet 8. dec. ca. kl. 20.33: Bet365, Pinnacle m.fl., skader, kortstatistik, dommere) + good.json (value- og high probability-bets som på siden) + nyheder fra Khel Now, The Stats Zone og realmadrid.com",
- "note": "3 bets i dag: 3 value og 0 high probability – præcis de bets fra good.json, der spilles i dag, ét pr. kamp. Listen fyldes ikke op. Alle tre er 'under 4,5 kort' i Champions League fra Pinnacle-scannet. Ingen bets blev fjernet pga. nyheder.",
- "picks": [
-  {
-   "rank": 1,
-   "fid": 1635610,
-   "d": "2026-12-09T21:00:00+01:00",
-   "lg": "UEFA Champions League",
-   "m": "Arsenal – Real Madrid",
-   "mk": "ku4.5",
-   "lab": "Under 4,5 kort i kampen",
-   "o": 1.62,
-   "p": 0.648,
-   "est": 0.648,
-   "pb": 0.617,
-   "pm": 0.648,
-   "pms": "Pinnacle",
-   "ev": 0.05,
-   "best": [
-    1.62,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 0.75,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,62, mens Pinnacle prissætter spillet til ca. 65 % – fair odds omkring 1,54.",
-    "Forventet værdi mod Pinnacle: +5,0 %, dagens største.",
-    "Både Arsenals og Real Madrids seneste 10 kampe har haft under 4,5 kort i 6 af 10 (Arsenal mod Dortmund i CL: 0 kort).",
-    "Tysk dommer Sven Jablonski er bekræftet af Real Madrid; ingen karantæner er meldt.",
-    "Saka og Zubimendi mangler hos Arsenal, Rodrygo og Asencio hos Real Madrid – ingen af nyhederne peger mod flere kort."
-   ],
-   "risk": "Storkamp med prestige på spil: Real Madrid fik 9 kort i sidste kamp mod Athletic, og en hed slutfase kan hurtigt give 5+ kort."
-  },
-  {
-   "rank": 2,
-   "fid": 1635732,
-   "d": "2026-12-09T18:45:00+01:00",
-   "lg": "UEFA Champions League",
-   "m": "Slovan Bratislava – Shakhtar Donetsk",
-   "mk": "ku4.5",
-   "lab": "Under 4,5 kort i kampen",
-   "o": 1.73,
-   "p": 0.604,
-   "est": 0.604,
-   "pb": 0.578,
-   "pm": 0.604,
-   "pms": "Pinnacle",
-   "ev": 0.045,
-   "best": [
-    1.73,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 0.5,
-   "conf": "Lav",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,73; Pinnacle siger ca. 60 % (fair odds ca. 1,66).",
-    "Forventet værdi mod Pinnacle: +4,5 %.",
-    "Slovans seneste 9 kampe med data har haft under 4,5 kort i 8 (de fem seneste: 2, 2, 1, 2 og 1 kort).",
-    "Shakhtars seneste 7 kampe havde under 4,5 kort i 5; deres CL-kampe beskrives som meget forsigtige.",
-    "Dommer er Tobias Stieler; ingen karantæner meldt, kun skader (bl.a. Mustafic, Yirajang, Kauã Elias, Pedrinho)."
-   ],
-   "risk": "Shakhtar skal have et resultat, og et frustreret Slovan uden point kan begå flere frispark, hvis de kommer bagud."
-  },
-  {
-   "rank": 3,
-   "fid": 1635706,
-   "d": "2026-12-09T21:00:00+01:00",
-   "lg": "UEFA Champions League",
-   "m": "PSV Eindhoven – Atletico Madrid",
-   "mk": "ku4.5",
-   "lab": "Under 4,5 kort i kampen",
-   "o": 1.73,
-   "p": 0.597,
-   "est": 0.597,
-   "pb": 0.578,
-   "pm": 0.597,
-   "pms": "Pinnacle",
-   "ev": 0.033,
-   "best": [
-    1.73,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 0.5,
-   "conf": "Lav",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,73; Pinnacle siger ca. 60 % (fair odds ca. 1,68).",
-    "Forventet værdi mod Pinnacle: +3,3 % – lige over grænsen.",
-    "Atleticos seneste 10 kampe havde under 4,5 kort i 6; PSV's i 5 af 10.",
-    "Dommer er Halil Umut Meler; ingen karantæner meldt. PSV mangler bl.a. Schouten, Mijnans og Plea, Atletico mangler Lookman og Sørloth."
-   ],
-   "risk": "Den svageste af de tre: PSV fik 10 kort mod AZ i weekenden, Atletico er kendt for et fysisk spil, og PSV skal vinde for at holde liv i chancen."
-  }
- ],
+ "data": "API-Football (kampdata og odds hentet 9. dec. ca. kl. 19.05: Bet365, Pinnacle m.fl.) + good.json (value- og high probability-bets som på siden)",
+ "note": "0 bets i dag: 0 value og 0 high probability. Ingen af dagens kampe gav et bet i good.json, og listen fyldes ikke op. Fire kortspil fra Pinnacle-scannet havde Bet365-odds over Pinnacles fair pris (AC Milan – Sunderland, Leverkusen – Beşiktaş, Bournemouth – Plzen, Real Sociedad – Torreense), men blev frasorteret af reglerne: kortmodellen (dommer + hold) var uenig med Pinnacle, eller dommeren havde for få kampe. Ingen spil nåede 75 %-grænsen for high probability.",
+ "picks": [],
  "summary": {
-  "top3": [
-   1,
-   2,
-   3
-  ],
-  "maxp": 1,
-  "maxev": 1,
+  "top3": [],
+  "maxp": null,
+  "maxev": null,
   "ou": null,
   "ah": null,
   "btts": null,
-  "value": 1,
-  "learn": "I dag er alle value-bets kortspil, hvor reglen kun læner sig op ad Pinnacle. Kort er ikke med i backtesten, så følg CLV (lukkeodds) på dem. Ingen spil nåede high probability-grænsen i dag.",
-  "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units (0 ved negativ EV). Statistik, ikke sikre gevinster."
+  "value": null,
+  "learn": "En tom dag er reglerne, der virker: Hellere ingen bets end at fylde op med spil uden dokumenteret fordel.",
+  "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Statistik, ikke sikre gevinster."
  },
  "rejected": []
 }
