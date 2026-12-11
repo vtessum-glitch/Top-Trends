@@ -1,20 +1,123 @@
 {
- "day": "2026-12-10",
- "generated": "2026-12-10T07:50:00+01:00",
+ "day": "2026-12-11",
+ "generated": "2026-12-11T07:50:00+01:00",
  "author": "Claude",
- "data": "API-Football (kampdata og odds hentet 9. dec. ca. kl. 19.05: Bet365, Pinnacle m.fl.) + good.json (value- og high probability-bets som på siden)",
- "note": "0 bets i dag: 0 value og 0 high probability. Ingen af dagens kampe gav et bet i good.json, og listen fyldes ikke op. Fire kortspil fra Pinnacle-scannet havde Bet365-odds over Pinnacles fair pris (AC Milan – Sunderland, Leverkusen – Beşiktaş, Bournemouth – Plzen, Real Sociedad – Torreense), men blev frasorteret af reglerne: kortmodellen (dommer + hold) var uenig med Pinnacle, eller dommeren havde for få kampe. Ingen spil nåede 75 %-grænsen for high probability.",
- "picks": [],
+ "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl., skader) + good.json (value- og high probability-bets som på siden, genereret 11. dec. kl. 07.41) + nyheder fra Sports Mole og ToffeeWeb",
+ "note": "2 bets i dag: 1 value og 1 high probability – præcis de bets fra good.json, der spilles i dag (fredag), ét pr. kamp. Listen fyldes ikke op. De fleste af good.json's bets ligger lørdag 12. dec. og kommer med i morgen. Ingen bets blev fjernet pga. nyheder.",
+ "picks": [
+  {
+   "rank": 1,
+   "fid": 1552847,
+   "d": "2026-12-11T20:45:00+01:00",
+   "lg": "France: Ligue 1",
+   "m": "Auxerre – Toulouse",
+   "mk": "ku4.5",
+   "lab": "Under 4,5 kort i kampen",
+   "o": 1.83,
+   "p": 0.567,
+   "est": 0.567,
+   "pb": 0.546,
+   "pm": 0.567,
+   "pms": "Pinnacle",
+   "ev": 0.038,
+   "best": [
+    1.83,
+    "Bet365"
+   ],
+   "o0": null,
+   "stake": 0.5,
+   "conf": "Middel",
+   "cat": "value",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": 0.699,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Bet365 giver 1,83, mens Pinnacle prissætter spillet til ca. 57 % – fair odds omkring 1,76.",
+    "Forventet værdi mod Pinnacle: +3,8 %.",
+    "Sidens kortmodel (dommer + hold) siger endnu højere: ca. 70 % og 3,6 kort i snit – modellen og Pinnacle peger samme vej.",
+    "Ingen karantæner meldt; skaderne (Faivre, Danois, Sy, Loader hos Auxerre, Nicolaisen og Messali hos Toulouse) ændrer ikke kampens karakter."
+   ],
+   "risk": "Auxerre ligger kun ét point over nedrykningsplay-off-stregen og har ikke vundet i seks kampe, så en presset, nervøs hjemmebane kan give flere frispark og kort."
+  },
+  {
+   "rank": 2,
+   "fid": 1570486,
+   "d": "2026-12-11T21:00:00+01:00",
+   "lg": "Spain: La Liga",
+   "m": "Elche – Sevilla",
+   "mk": "as",
+   "lab": "Sevilla scorer (over 0,5)",
+   "o": 1.2,
+   "p": 0.779,
+   "est": 0.779,
+   "pb": 0.833,
+   "pm": 0.794,
+   "pms": "Bet365 minus anslået margin",
+   "ev": -0.066,
+   "best": [
+    1.21,
+    "Marathonbet"
+   ],
+   "o0": 1.22,
+   "stake": 0,
+   "conf": "Middel",
+   "cat": "hp",
+   "mod": {
+    "site": 0.848,
+    "dc": 0.827,
+    "mc": null,
+    "elo": null
+   },
+   "xg": {
+    "h": {
+     "n": 10,
+     "gf": 1.2,
+     "ga": 1.3,
+     "xg": 1.03,
+     "xga": 1.46
+    },
+    "a": {
+     "n": 10,
+     "gf": 2.9,
+     "ga": 1.5,
+     "xg": 1.56,
+     "xga": 1.15
+    }
+   },
+   "l510": [
+    "Sevilla – seneste 10 · scorer: 9/10 (seneste 5: 4/5) · streak 4",
+    "Sevilla ude · scorer: 8/8 (seneste 5: 5/5) · streak 8",
+    "Elche – seneste 10 · lukker mål ind: 7/10 (seneste 5: 5/5) · streak 7",
+    "Elche hjemme · lukker mål ind: 5/6 (seneste 5: 4/5) · streak 3"
+   ],
+   "why": [
+    "Vi vurderer 78 %, at Sevilla scorer; siden (85 %) og Dixon-Coles (83 %) ligger endnu højere.",
+    "Sevilla har scoret i alle 8 udekampe i datagrundlaget og i 9 af de seneste 10.",
+    "Elche er nr. 19, uden sejr i fem kampe, og har lukket mål ind i alle sine seneste 5.",
+    "Sevillas fravær (Carmona, A. González, Sierra, Guridi, Marcão) rammer ikke den forventede angriber Stassin.",
+    "Datagrundlag: God (22 kampe). Markedstallet er Bet365 minus anslået margin, ikke Pinnacle."
+   ],
+   "risk": "Du betaler for sikkerheden: oddset 1,20 svarer til 83 %, men vi vurderer 78 %, så den forventede værdi er −6,6 % pr. spil."
+  }
+ ],
  "summary": {
-  "top3": [],
-  "maxp": null,
-  "maxev": null,
+  "top3": [
+   1,
+   2
+  ],
+  "maxp": 2,
+  "maxev": 1,
   "ou": null,
   "ah": null,
   "btts": null,
-  "value": null,
-  "learn": "En tom dag er reglerne, der virker: Hellere ingen bets end at fylde op med spil uden dokumenteret fordel.",
-  "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Statistik, ikke sikre gevinster."
+  "value": 1,
+  "learn": "Fredag har kun to kampe med bets i good.json. Value-bettet er et kortspil, som backtesten ikke dækker – følg lukkeodds (CLV). High probability-bettet har negativ EV, så det er et sikkerhedsvalg, ikke et værdivalg.",
+  "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units (0 ved negativ EV). Statistik, ikke sikre gevinster."
  },
  "rejected": []
 }
