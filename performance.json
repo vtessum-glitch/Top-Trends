@@ -1,15 +1,15 @@
 {
- "genereret": "2026-12-12T18:13:38+01:00",
+ "genereret": "2026-12-12T18:17:30+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
    "samlet": {
-    "bets": 33,
+    "bets": 32,
     "afgjort": 21,
     "vundet": 11,
     "tabt": 10,
     "annulleret": 0,
-    "afventer": 12,
+    "afventer": 11,
     "hitrate": 0.524,
     "units": -1.08,
     "roi": -0.051,
@@ -28,12 +28,12 @@
     "snitodds": null
    },
    "holdbets": {
-    "bets": 33,
+    "bets": 32,
     "afgjort": 21,
     "vundet": 11,
     "tabt": 10,
     "annulleret": 0,
-    "afventer": 12,
+    "afventer": 11,
     "hitrate": 0.524,
     "units": -1.08,
     "roi": -0.051,
@@ -65,12 +65,12 @@
      "snitodds": 1.69
     },
     "Hjørnespark": {
-     "bets": 18,
+     "bets": 17,
      "afgjort": 11,
      "vundet": 6,
      "tabt": 5,
      "annulleret": 0,
-     "afventer": 7,
+     "afventer": 6,
      "hitrate": 0.545,
      "units": 0.5,
      "roi": 0.045,
@@ -360,12 +360,12 @@
   "strategier_samlet": {
    "navn": "Value + high probability (unikke bets)",
    "samlet": {
-    "bets": 45,
+    "bets": 44,
     "afgjort": 25,
     "vundet": 12,
     "tabt": 13,
     "annulleret": 0,
-    "afventer": 20,
+    "afventer": 19,
     "hitrate": 0.48,
     "units": -3.88,
     "roi": -0.155,
