@@ -1,123 +1,461 @@
 {
- "day": "2026-12-11",
- "generated": "2026-12-11T07:50:00+01:00",
+ "day": "2026-12-12",
+ "generated": "2026-12-12T08:00:00+01:00",
  "author": "Claude",
- "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl., skader) + good.json (value- og high probability-bets som på siden, genereret 11. dec. kl. 07.41) + nyheder fra Sports Mole og ToffeeWeb",
- "note": "2 bets i dag: 1 value og 1 high probability – præcis de bets fra good.json, der spilles i dag (fredag), ét pr. kamp. Listen fyldes ikke op. De fleste af good.json's bets ligger lørdag 12. dec. og kommer med i morgen. Ingen bets blev fjernet pga. nyheder.",
+ "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl., skader) + good.json (value- og high probability-bets som på siden, genereret 12. dec. kl. 07.40) + nyheder fra Squawka, ToffeeWeb, Khel Now, Sportsgambler, Oddslot og Foresportia",
+ "note": "10 bets i dag: 7 value og 3 high probability – udvalgt blandt de 13 bets i good.json, der spilles i dag (12 kampe). Ét pr. kamp og højst 10, så Lecce – Sassuolo over 1,5 mål, Liverpool – Leeds kort og PEC Zwolle – Excelsior hjørnespark kom ikke med (se rejected). Ingen bets blev fjernet pga. nyheder. Listen fyldes aldrig op.",
  "picks": [
   {
    "rank": 1,
-   "fid": 1552847,
-   "d": "2026-12-11T20:45:00+01:00",
-   "lg": "France: Ligue 1",
-   "m": "Auxerre – Toulouse",
+   "fid": 1575256,
+   "d": "2026-12-12T15:30:00+01:00",
+   "lg": "Germany: Bundesliga",
+   "m": "SC Paderborn 07 – SV Elversberg",
    "mk": "ku4.5",
    "lab": "Under 4,5 kort i kampen",
-   "o": 1.83,
-   "p": 0.567,
-   "est": 0.567,
-   "pb": 0.546,
-   "pm": 0.567,
+   "o": 1.62,
+   "p": 0.675,
+   "est": 0.675,
+   "pb": 0.617,
+   "pm": 0.675,
    "pms": "Pinnacle",
-   "ev": 0.038,
+   "ev": 0.093,
    "best": [
-    1.83,
+    1.62,
     "Bet365"
    ],
    "o0": null,
-   "stake": 0.5,
+   "stake": 1.5,
    "conf": "Middel",
    "cat": "value",
    "mod": {
     "site": null,
     "dc": null,
-    "mc": 0.699,
+    "mc": 0.778,
     "elo": null
    },
    "xg": null,
    "l510": [],
    "why": [
-    "Bet365 giver 1,83, mens Pinnacle prissætter spillet til ca. 57 % – fair odds omkring 1,76.",
-    "Forventet værdi mod Pinnacle: +3,8 %.",
-    "Sidens kortmodel (dommer + hold) siger endnu højere: ca. 70 % og 3,6 kort i snit – modellen og Pinnacle peger samme vej.",
-    "Ingen karantæner meldt; skaderne (Faivre, Danois, Sy, Loader hos Auxerre, Nicolaisen og Messali hos Toulouse) ændrer ikke kampens karakter."
+    "Bet365 giver 1,62, mens Pinnacle prissætter spillet til ca. 67 % – fair odds omkring 1,48.",
+    "Forventet værdi mod Pinnacle: +9,3 % – dagens største.",
+    "Sidens kortmodel siger endnu mere: ca. 78 % og kun 3,2 kort i snit – modellen og Pinnacle peger samme vej.",
+    "Ingen nyheder om karantæner eller ændringer, der gør kampen mere hidsig."
    ],
-   "risk": "Auxerre ligger kun ét point over nedrykningsplay-off-stregen og har ikke vundet i seks kampe, så en presset, nervøs hjemmebane kan give flere frispark og kort."
+   "risk": "Kortspil er ikke med i backtesten, og et sent rødt kort eller en hidsig slutfase kan hurtigt sende kampen over 4,5."
   },
   {
    "rank": 2,
-   "fid": 1570486,
-   "d": "2026-12-11T21:00:00+01:00",
+   "fid": 1570488,
+   "d": "2026-12-12T14:00:00+01:00",
    "lg": "Spain: La Liga",
-   "m": "Elche – Sevilla",
-   "mk": "as",
-   "lab": "Sevilla scorer (over 0,5)",
-   "o": 1.2,
+   "m": "Levante – Alaves",
+   "mk": "co8.5",
+   "lab": "Over 8,5 hjørnespark i kampen",
+   "o": 1.73,
+   "p": 0.621,
+   "est": 0.621,
+   "pb": 0.578,
+   "pm": 0.621,
+   "pms": "Pinnacle",
+   "ev": 0.074,
+   "best": [
+    1.73,
+    "Bet365"
+   ],
+   "o0": null,
+   "stake": 1.0,
+   "conf": "Middel",
+   "cat": "value",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Bet365 giver 1,73, mens Pinnacle prissætter spillet til ca. 62 % – fair odds omkring 1,61.",
+    "Forventet værdi mod Pinnacle: +7,4 %.",
+    "Levante ligger nr. 18 og skal have point hjemme; Alavés er i god form (4 sejre, 1 uafgjort), så kampen bør have tempo i begge ender.",
+    "Alavés mangler flere spillere (bl.a. karantæner), men intet tyder på en mere lukket kamp."
+   ],
+   "risk": "Hjørnespark er ikke med i backtesten, og hvis Levante tidligt kommer bagud og Alavés trækker sig tilbage, kan antallet blive lavt."
+  },
+  {
+   "rank": 3,
+   "fid": 1557513,
+   "d": "2026-12-12T16:00:00+01:00",
+   "lg": "England: Premier League",
+   "m": "Ipswich – Newcastle",
+   "mk": "ko3.5",
+   "lab": "Over 3,5 kort i kampen",
+   "o": 1.67,
+   "p": 0.636,
+   "est": 0.636,
+   "pb": 0.599,
+   "pm": 0.636,
+   "pms": "Pinnacle",
+   "ev": 0.063,
+   "best": [
+    1.67,
+    "Bet365"
+   ],
+   "o0": null,
+   "stake": 1.0,
+   "conf": "Middel",
+   "cat": "value",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": 0.742,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Bet365 giver 1,67, mens Pinnacle prissætter spillet til ca. 64 % – fair odds omkring 1,57.",
+    "Forventet værdi mod Pinnacle: +6,3 %.",
+    "Sidens kortmodel siger ca. 74 % og 5,2 kort i snit.",
+    "Ipswich er i dårlig form (4 nederlag i 5) og kæmper i bunden; Newcastle har allerede en spiller i karantæne (Dedic) – kampen har kant."
+   ],
+   "risk": "Dommeren er ikke kendt i vores data, og en mild dommer kan holde kortene nede."
+  },
+  {
+   "rank": 4,
+   "fid": 1558705,
+   "d": "2026-12-12T18:15:00+01:00",
+   "lg": "Belgium: Jupiler Pro League",
+   "m": "RAAL La Louvière – Antwerp",
+   "mk": "co9.5",
+   "lab": "Over 9,5 hjørnespark i kampen",
+   "o": 2,
+   "p": 0.528,
+   "est": 0.528,
+   "pb": 0.5,
+   "pm": 0.528,
+   "pms": "Pinnacle",
+   "ev": 0.056,
+   "best": [
+    2,
+    "Bet365"
+   ],
+   "o0": null,
+   "stake": 0.5,
+   "conf": "Lav",
+   "cat": "value",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Bet365 giver 2,00, mens Pinnacle prissætter spillet til ca. 53 % – fair odds omkring 1,89.",
+    "Forventet værdi mod Pinnacle: +5,6 %.",
+    "Bundopgør: La Louvière (17.) og Antwerp (15.) har begge brug for point, hvilket ofte giver åben kamp.",
+    "Ingen holdnyheder fundet, der ændrer billedet."
+   ],
+   "risk": "Det er næsten et møntkast (ca. 53 %), og hjørnespark er ikke med i backtesten."
+  },
+  {
+   "rank": 5,
+   "fid": 1560100,
+   "d": "2026-12-12T15:00:00+01:00",
+   "lg": "Czech-Republic: Czech Liga",
+   "m": "Mlada Boleslav – Pardubice",
+   "mk": "cu10.5",
+   "lab": "Under 10,5 hjørnespark i kampen",
+   "o": 2,
+   "p": 0.527,
+   "est": 0.527,
+   "pb": 0.5,
+   "pm": 0.527,
+   "pms": "Pinnacle",
+   "ev": 0.054,
+   "best": [
+    2,
+    "Bet365"
+   ],
+   "o0": null,
+   "stake": 0.5,
+   "conf": "Lav",
+   "cat": "value",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Bet365 giver 2,00, mens Pinnacle prissætter spillet til ca. 53 % – fair odds omkring 1,90.",
+    "Forventet værdi mod Pinnacle: +5,4 %.",
+    "Mlada Boleslav (3.) er favorit mod Pardubice (12.); en klar favorit giver ofte en mere ensidig kamp.",
+    "Ingen holdnyheder fundet, der ændrer billedet."
+   ],
+   "risk": "Det er næsten et møntkast, og presser Mlada Boleslav længe uden at score, kan hjørnesparkene hobe sig op."
+  },
+  {
+   "rank": 6,
+   "fid": 1550233,
+   "d": "2026-12-12T18:00:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "Lecce – Sassuolo",
+   "mk": "co9.5",
+   "lab": "Over 9,5 hjørnespark i kampen",
+   "o": 2,
+   "p": 0.522,
+   "est": 0.522,
+   "pb": 0.5,
+   "pm": 0.522,
+   "pms": "Pinnacle",
+   "ev": 0.044,
+   "best": [
+    2,
+    "Bet365"
+   ],
+   "o0": null,
+   "stake": 0.5,
+   "conf": "Lav",
+   "cat": "value",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Bet365 giver 2,00, mens Pinnacle prissætter spillet til ca. 52 % – fair odds omkring 1,92.",
+    "Forventet værdi mod Pinnacle: +4,4 %.",
+    "Bundopgør: Lecce (15.) og Sassuolo (18.) skal begge bruge point.",
+    "Lecce har vundet 66 hjørnespark og Sassuolo 51 på 14 kampe; Sassuolo mangler bl.a. Adzic og Bowie, men det taler ikke tydeligt imod flere hjørnespark."
+   ],
+   "risk": "Det er næsten et møntkast, og begge hold har få egne hjørnespark i snit, så 10+ kræver en åben kamp."
+  },
+  {
+   "rank": 7,
+   "fid": 1550229,
+   "d": "2026-12-12T20:45:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "Como – Bologna",
+   "mk": "co8.5",
+   "lab": "Over 8,5 hjørnespark i kampen",
+   "o": 1.67,
+   "p": 0.623,
+   "est": 0.623,
+   "pb": 0.599,
+   "pm": 0.623,
+   "pms": "Pinnacle",
+   "ev": 0.04,
+   "best": [
+    1.67,
+    "Bet365"
+   ],
+   "o0": null,
+   "stake": 0.5,
+   "conf": "Lav",
+   "cat": "value",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": null,
+   "l510": [],
+   "why": [
+    "Bet365 giver 1,67, mens Pinnacle prissætter spillet til ca. 62 % – fair odds omkring 1,61.",
+    "Forventet værdi mod Pinnacle: +4,0 %.",
+    "Topopgør mellem nr. 5 (Como) og nr. 8 (Bologna), begge i god form.",
+    "Como mangler Kean og flere andre, men spiller stadig et boldbesiddende spil."
+   ],
+   "risk": "Kanten over Pinnacle er lille, og hjørnespark er ikke med i backtesten."
+  },
+  {
+   "rank": 8,
+   "fid": 1593383,
+   "d": "2026-12-12T16:00:00+01:00",
+   "lg": "Greece: Super League 1",
+   "m": "Kalamata – Panetolikos",
+   "mk": "1x",
+   "lab": "Kalamata taber ikke (1X)",
+   "o": 1.22,
+   "p": 0.783,
+   "est": 0.783,
+   "pb": 0.82,
+   "pm": 0.792,
+   "pms": "Pinnacle",
+   "ev": -0.045,
+   "best": [
+    1.25,
+    "BetVictor"
+   ],
+   "o0": 1.22,
+   "stake": 0,
+   "conf": "Middel-høj",
+   "cat": "hp",
+   "mod": {
+    "site": 0.776,
+    "dc": 0.942,
+    "mc": 0.763,
+    "elo": "172 til Kalamata"
+   },
+   "xg": "Kalamata xG 1,4 / xGA 1,2 (mål 1,8–1,7) · Panetolikos xG 0,6 / xGA 2,0 (mål 0,4–2,3) · forventede mål 2,66–0,62",
+   "l510": [
+    "Kalamata – seneste 10 · taber ikke: 8/10 (seneste 5: 4/5) · streak 3",
+    "Kalamata hjemme · taber ikke: 6/8 (seneste 5: 4/5)",
+    "Panetolikos – seneste 10 · vinder ikke: 8/10 (seneste 5: 3/5)",
+    "Panetolikos ude · vinder ikke: 7/8 (seneste 5: 5/5) · streak 5",
+    "Indbyrdes opgør (maks. 3 år): 1/2",
+    "Målmodel (Poisson): 9/10"
+   ],
+   "why": [
+    "Pinnacle siger ca. 79 %, vores estimat ca. 78 % – Kalamata taber sjældent hjemme (6 af 8 uden nederlag).",
+    "Panetolikos har tabt de seneste fem udekampe og 8 af de seneste 10 ligakampe.",
+    "Kalamata vandt 3-1 hjemme i sidste kamp; Elo og målmodel favoriserer Kalamata klart.",
+    "Datagrundlag: stærkt (22 kampe, modeller tæt på hinanden)."
+   ],
+   "risk": "EV er −4,5 %: du betaler for sikkerheden, og Panetolikos vandt det første opgør 2-0 i august."
+  },
+  {
+   "rank": 9,
+   "fid": 1552846,
+   "d": "2026-12-12T20:45:00+01:00",
+   "lg": "France: Ligue 1",
+   "m": "Angers – Strasbourg",
+   "mk": "o15",
+   "lab": "Over 1,5 mål i kampen",
+   "o": 1.22,
    "p": 0.779,
    "est": 0.779,
-   "pb": 0.833,
+   "pb": 0.82,
    "pm": 0.794,
-   "pms": "Bet365 minus anslået margin",
-   "ev": -0.066,
+   "pms": "Bet365 uden margin",
+   "ev": -0.049,
    "best": [
-    1.21,
-    "Marathonbet"
+    1.23,
+    "Betano"
+   ],
+   "o0": 1.2,
+   "stake": 0,
+   "conf": "Middel",
+   "cat": "hp",
+   "mod": {
+    "site": 0.879,
+    "dc": 0.82,
+    "mc": 0.757,
+    "elo": "11 til Angers"
+   },
+   "xg": "Angers xG 1,1 / xGA 2,0 (mål 0,8–2,5) · Strasbourg xG 1,5 / xGA 1,4 (mål 1,3–1,9) · forventede mål 1,3–1,77",
+   "l510": [
+    "Angers – seneste 10: 8/10 (seneste 5: 5/5) · streak 5",
+    "Angers hjemme: 8/9 (seneste 5: 4/5)",
+    "Strasbourg – seneste 10: 9/10 (seneste 5: 4/5)",
+    "Strasbourg ude: 9/9 (seneste 5: 5/5) · streak 9",
+    "Indbyrdes opgør (maks. 3 år): 5/5 · streak 5",
+    "Målmodel (Poisson): 9/10"
+   ],
+   "why": [
+    "Pinnacle siger ca. 79 %, vores estimat ca. 78 %.",
+    "Strasbourg har haft over 1,5 mål i alle 9 udekampe, og de seneste 5 indbyrdes opgør har alle haft 2+ mål.",
+    "Angers har tabt fem i træk og lukket 3,0 mål ind i snit i den periode.",
+    "Strasbourg mangler bl.a. Panichelli, men Harder står forrest."
+   ],
+   "risk": "EV er −4,9 %: du betaler for sikkerheden, og Angers har scoret meget lidt (0,6 mål i snit i de seneste fem)."
+  },
+  {
+   "rank": 10,
+   "fid": 1556732,
+   "d": "2026-12-12T16:00:00+01:00",
+   "lg": "Scotland: Premiership",
+   "m": "Falkirk – Aberdeen",
+   "mk": "hs",
+   "lab": "Falkirk scorer (over 0,5)",
+   "o": 1.22,
+   "p": 0.775,
+   "est": 0.775,
+   "pb": 0.82,
+   "pm": 0.781,
+   "pms": "Bet365 minus anslået margin",
+   "ev": -0.054,
+   "best": [
+    1.23,
+    "Betano"
    ],
    "o0": 1.22,
    "stake": 0,
    "conf": "Middel",
    "cat": "hp",
    "mod": {
-    "site": 0.848,
-    "dc": 0.827,
-    "mc": null,
-    "elo": null
+    "site": 0.884,
+    "dc": 0.85,
+    "mc": 0.767,
+    "elo": "136 til Falkirk"
    },
-   "xg": {
-    "h": {
-     "n": 10,
-     "gf": 1.2,
-     "ga": 1.3,
-     "xg": 1.03,
-     "xga": 1.46
-    },
-    "a": {
-     "n": 10,
-     "gf": 2.9,
-     "ga": 1.5,
-     "xg": 1.56,
-     "xga": 1.15
-    }
-   },
+   "xg": "Falkirk xG 1,4 / xGA 2,0 (mål 1,8–1,0) · Aberdeen xG 1,6 / xGA 2,0 (mål 1,5–2,1) · forventede mål 1,9–1,52",
    "l510": [
-    "Sevilla – seneste 10 · scorer: 9/10 (seneste 5: 4/5) · streak 4",
-    "Sevilla ude · scorer: 8/8 (seneste 5: 5/5) · streak 8",
-    "Elche – seneste 10 · lukker mål ind: 7/10 (seneste 5: 5/5) · streak 7",
-    "Elche hjemme · lukker mål ind: 5/6 (seneste 5: 4/5) · streak 3"
+    "Falkirk – seneste 10 · scorer: 9/10 (seneste 5: 4/5)",
+    "Falkirk hjemme · scorer: 7/7 (seneste 5: 5/5) · streak 7",
+    "Aberdeen – seneste 10 · lukker mål ind: 9/10 (seneste 5: 4/5)",
+    "Aberdeen ude · lukker mål ind: 8/9 (seneste 5: 5/5) · streak 7",
+    "Indbyrdes opgør (maks. 3 år): 4/4 · streak 4",
+    "Målmodel (Poisson): 9/10"
    ],
    "why": [
-    "Vi vurderer 78 %, at Sevilla scorer; siden (85 %) og Dixon-Coles (83 %) ligger endnu højere.",
-    "Sevilla har scoret i alle 8 udekampe i datagrundlaget og i 9 af de seneste 10.",
-    "Elche er nr. 19, uden sejr i fem kampe, og har lukket mål ind i alle sine seneste 5.",
-    "Sevillas fravær (Carmona, A. González, Sierra, Guridi, Marcão) rammer ikke den forventede angriber Stassin.",
-    "Datagrundlag: God (22 kampe). Markedstallet er Bet365 minus anslået margin, ikke Pinnacle."
+    "Markedet siger ca. 78 %, vores estimat ca. 78 %.",
+    "Falkirk har scoret i alle 7 hjemmekampe og i 9 af de seneste 10.",
+    "Aberdeen har lukket mål ind i 8 af 9 udekampe og tabt 4-1 og 2-1 i to af de seneste kampe.",
+    "Ingen skader eller karantæner meldt hos nogen af holdene."
    ],
-   "risk": "Du betaler for sikkerheden: oddset 1,20 svarer til 83 %, men vi vurderer 78 %, så den forventede værdi er −6,6 % pr. spil."
+   "risk": "EV er −5,4 %: du betaler for sikkerheden, og der er ingen Pinnacle-linje, så estimatet er mere usikkert (±7 pt)."
   }
  ],
  "summary": {
   "top3": [
    1,
-   2
+   2,
+   3
   ],
-  "maxp": 2,
+  "maxp": 8,
   "maxev": 1,
-  "ou": null,
+  "ou": 9,
   "ah": null,
   "btts": null,
   "value": 1,
-  "learn": "Fredag har kun to kampe med bets i good.json. Value-bettet er et kortspil, som backtesten ikke dækker – følg lukkeodds (CLV). High probability-bettet har negativ EV, så det er et sikkerhedsvalg, ikke et værdivalg.",
+  "learn": "Value-bettene er hjørne- og kortspil, som backtesten ikke dækker – følg lukkeodds (CLV). Tre af dem er næsten møntkast til odds 2,00. High probability-bettene har alle negativ EV, så de er sikkerhedsvalg, ikke værdivalg.",
   "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units (0 ved negativ EV). Statistik, ikke sikre gevinster."
  },
- "rejected": []
+ "rejected": [
+  {
+   "fid": 1550233,
+   "m": "Lecce – Sassuolo",
+   "mk": "o15",
+   "lab": "Over 1,5 mål i kampen",
+   "o": 1.25,
+   "reason": "Samme kamp som Lecce – Sassuolo (hjørnespark, value). Kun ét bet pr. kamp; value-bettet blev valgt pga. positiv EV. Ikke fjernet pga. nyheder."
+  },
+  {
+   "fid": 1557514,
+   "m": "Liverpool – Leeds",
+   "mk": "ko3.5",
+   "lab": "Over 3,5 kort i kampen",
+   "o": 1.73,
+   "reason": "Højst 10 bets: et af de to svageste value-bets (EV +3,5 %, lige over grænsen). Ikke fjernet pga. nyheder (Liverpool mangler Mac Allister og Barcola i karantæne, dommer Stuart Attwell)."
+  },
+  {
+   "fid": 1552260,
+   "m": "PEC Zwolle – Excelsior",
+   "mk": "aco4.5",
+   "lab": "Excelsior over 4,5 egne hjørnespark",
+   "o": 2,
+   "reason": "Højst 10 bets: dagens svageste value-bet (EV +3,4 %, indsats 0,25). Ikke fjernet pga. nyheder."
+  }
+ ]
 }
