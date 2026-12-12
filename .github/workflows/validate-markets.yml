@@ -1,0 +1,29 @@
+name: Valider kernemarkeder historisk
+
+on:
+  pull_request:
+    paths:
+      - "scripts/validate_markets.py"
+      - "tests/test_validate_markets.py"
+      - ".github/workflows/validate-markets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  valider:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hent historiske CSV-filer fra eksisterende datakilde
+        run: python3 scripts/backtest.py --hent historiske_csv
+      - name: Sammenlign marginmetoder på samme kampe
+        run: python3 scripts/validate_markets.py historiske_csv market_validation.json
+      - name: Gem valideringsrapport som artefakt
+        uses: actions/upload-artifact@v4
+        with:
+          name: market-validation
+          path: market_validation.json
+          if-no-files-found: error
