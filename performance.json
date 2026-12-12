@@ -1,19 +1,19 @@
 {
- "genereret": "2026-12-12T18:17:30+01:00",
+ "genereret": "2026-12-13T00:06:15+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
    "samlet": {
     "bets": 32,
-    "afgjort": 21,
-    "vundet": 11,
-    "tabt": 10,
+    "afgjort": 24,
+    "vundet": 13,
+    "tabt": 11,
     "annulleret": 0,
-    "afventer": 11,
-    "hitrate": 0.524,
-    "units": -1.08,
-    "roi": -0.051,
-    "snitodds": 1.82
+    "afventer": 8,
+    "hitrate": 0.542,
+    "units": -1.16,
+    "roi": -0.048,
+    "snitodds": 1.78
    },
    "spillerbets": {
     "bets": 0,
@@ -29,15 +29,15 @@
    },
    "holdbets": {
     "bets": 32,
-    "afgjort": 21,
-    "vundet": 11,
-    "tabt": 10,
+    "afgjort": 24,
+    "vundet": 13,
+    "tabt": 11,
     "annulleret": 0,
-    "afventer": 11,
-    "hitrate": 0.524,
-    "units": -1.08,
-    "roi": -0.051,
-    "snitodds": 1.82
+    "afventer": 8,
+    "hitrate": 0.542,
+    "units": -1.16,
+    "roi": -0.048,
+    "snitodds": 1.78
    },
    "player_shots_on_target": {
     "bets": 0,
@@ -54,14 +54,14 @@
    "pr_marked": {
     "Kort": {
      "bets": 13,
-     "afgjort": 9,
-     "vundet": 5,
-     "tabt": 4,
+     "afgjort": 11,
+     "vundet": 6,
+     "tabt": 5,
      "annulleret": 0,
-     "afventer": 4,
-     "hitrate": 0.556,
-     "units": -0.58,
-     "roi": -0.064,
+     "afventer": 2,
+     "hitrate": 0.545,
+     "units": -0.91,
+     "roi": -0.083,
      "snitodds": 1.69
     },
     "Hjørnespark": {
@@ -78,15 +78,15 @@
     },
     "Dobbeltchance/1X2": {
      "bets": 1,
-     "afgjort": 0,
-     "vundet": 0,
+     "afgjort": 1,
+     "vundet": 1,
      "tabt": 0,
      "annulleret": 0,
-     "afventer": 1,
-     "hitrate": null,
-     "units": 0,
-     "roi": null,
-     "snitodds": null
+     "afventer": 0,
+     "hitrate": 1.0,
+     "units": 0.25,
+     "roi": 0.25,
+     "snitodds": 1.25
     },
     "Over/under mål": {
      "bets": 1,
@@ -106,15 +106,15 @@
    "navn": "High probability",
    "samlet": {
     "bets": 12,
-    "afgjort": 4,
-    "vundet": 1,
-    "tabt": 3,
+    "afgjort": 8,
+    "vundet": 2,
+    "tabt": 6,
     "annulleret": 0,
-    "afventer": 8,
+    "afventer": 4,
     "hitrate": 0.25,
-    "units": -2.8,
-    "roi": -0.7,
-    "snitodds": 1.21
+    "units": -5.58,
+    "roi": -0.698,
+    "snitodds": 1.22
    },
    "spillerbets": {
     "bets": 0,
@@ -130,15 +130,15 @@
    },
    "holdbets": {
     "bets": 12,
-    "afgjort": 4,
-    "vundet": 1,
-    "tabt": 3,
+    "afgjort": 8,
+    "vundet": 2,
+    "tabt": 6,
     "annulleret": 0,
-    "afventer": 8,
+    "afventer": 4,
     "hitrate": 0.25,
-    "units": -2.8,
-    "roi": -0.7,
-    "snitodds": 1.21
+    "units": -5.58,
+    "roi": -0.698,
+    "snitodds": 1.22
    },
    "player_shots_on_target": {
     "bets": 0,
@@ -155,39 +155,39 @@
    "pr_marked": {
     "Dobbeltchance/1X2": {
      "bets": 2,
-     "afgjort": 1,
-     "vundet": 1,
+     "afgjort": 2,
+     "vundet": 2,
      "tabt": 0,
      "annulleret": 0,
-     "afventer": 1,
+     "afventer": 0,
      "hitrate": 1.0,
-     "units": 0.2,
-     "roi": 0.2,
-     "snitodds": 1.2
+     "units": 0.42,
+     "roi": 0.21,
+     "snitodds": 1.21
     },
     "Over/under mål": {
      "bets": 7,
+     "afgjort": 4,
+     "vundet": 0,
+     "tabt": 4,
+     "annulleret": 0,
+     "afventer": 3,
+     "hitrate": 0.0,
+     "units": -4.0,
+     "roi": -1.0,
+     "snitodds": 1.22
+    },
+    "Holdmål": {
+     "bets": 3,
      "afgjort": 2,
      "vundet": 0,
      "tabt": 2,
      "annulleret": 0,
-     "afventer": 5,
+     "afventer": 1,
      "hitrate": 0.0,
      "units": -2.0,
      "roi": -1.0,
      "snitodds": 1.21
-    },
-    "Holdmål": {
-     "bets": 3,
-     "afgjort": 1,
-     "vundet": 0,
-     "tabt": 1,
-     "annulleret": 0,
-     "afventer": 2,
-     "hitrate": 0.0,
-     "units": -1.0,
-     "roi": -1.0,
-     "snitodds": 1.2
     }
    }
   },
@@ -361,15 +361,15 @@
    "navn": "Value + high probability (unikke bets)",
    "samlet": {
     "bets": 44,
-    "afgjort": 25,
-    "vundet": 12,
-    "tabt": 13,
+    "afgjort": 32,
+    "vundet": 15,
+    "tabt": 17,
     "annulleret": 0,
-    "afventer": 19,
-    "hitrate": 0.48,
-    "units": -3.88,
-    "roi": -0.155,
-    "snitodds": 1.72
+    "afventer": 12,
+    "hitrate": 0.469,
+    "units": -6.74,
+    "roi": -0.211,
+    "snitodds": 1.64
    }
   }
  }
