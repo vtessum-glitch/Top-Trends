@@ -1,119 +1,119 @@
 {
- "generated": "2026-12-12T17:17:19.527Z",
- "data": "2026-12-12T17:17:14+00:00",
+ "generated": "2026-12-13T19:55:40.356Z",
+ "data": "2026-12-13T19:55:35+00:00",
  "kort": {
-  "n": 2445,
-  "nRef5": 923,
+  "n": 1612,
+  "nRef5": 274,
   "best": {
    "kT": 50,
-   "kR": 25,
-   "r": 50
+   "kR": 15,
+   "r": 100
   },
-  "ll": -2.1358,
-  "llLeagueOnly": -2.1426,
-  "llNoRef": -2.1389,
-  "refGainPerMatch": 0.0047,
-  "mean": 4.07,
-  "predMean": 4.17,
+  "ll": -2.1332,
+  "llLeagueOnly": -2.1387,
+  "llNoRef": -2.1374,
+  "refGainPerMatch": 0.0089,
+  "mean": 4.16,
+  "predMean": 4.14,
   "calib": {
    "line": 4.5,
    "bins": [
     {
      "fra": 0,
      "til": 0.2,
-     "n": 6,
-     "forventet": 0.194,
-     "faktisk": 0.333
+     "n": 25,
+     "forventet": 0.175,
+     "faktisk": 0.24
     },
     {
      "fra": 0.2,
      "til": 0.35,
-     "n": 773,
-     "forventet": 0.301,
-     "faktisk": 0.307
+     "n": 509,
+     "forventet": 0.298,
+     "faktisk": 0.338
     },
     {
      "fra": 0.35,
      "til": 0.5,
-     "n": 1306,
-     "forventet": 0.411,
-     "faktisk": 0.398
+     "n": 788,
+     "forventet": 0.406,
+     "faktisk": 0.393
     },
     {
      "fra": 0.5,
      "til": 0.65,
-     "n": 295,
-     "forventet": 0.551,
-     "faktisk": 0.492
+     "n": 271,
+     "forventet": 0.555,
+     "faktisk": 0.539
     },
     {
      "fra": 0.65,
      "til": 0.8,
-     "n": 65,
-     "forventet": 0.698,
-     "faktisk": 0.631
+     "n": 19,
+     "forventet": 0.695,
+     "faktisk": 0.737
     }
    ]
   }
  },
  "frispark": {
-  "n": 2434,
-  "nRef5": 919,
+  "n": 1607,
+  "nRef5": 274,
   "best": {
    "kT": 10,
    "kR": 25,
    "r": 100
   },
-  "ll": -3.0946,
-  "llLeagueOnly": -3.1386,
-  "llNoRef": -3.0973,
-  "refGainPerMatch": 0.0055,
-  "mean": 24.08,
-  "predMean": 24.05,
+  "ll": -3.088,
+  "llLeagueOnly": -3.1313,
+  "llNoRef": -3.0905,
+  "refGainPerMatch": 0.0179,
+  "mean": 24.45,
+  "predMean": 24.39,
   "calib": {
    "line": 22.5,
    "bins": [
     {
      "fra": 0,
      "til": 0.2,
-     "n": 14,
-     "forventet": 0.183,
-     "faktisk": 0.143
+     "n": 4,
+     "forventet": 0.184,
+     "faktisk": 0
     },
     {
      "fra": 0.2,
      "til": 0.35,
-     "n": 188,
-     "forventet": 0.298,
-     "faktisk": 0.335
+     "n": 80,
+     "forventet": 0.301,
+     "faktisk": 0.325
     },
     {
      "fra": 0.35,
      "til": 0.5,
-     "n": 579,
-     "forventet": 0.433,
-     "faktisk": 0.442
+     "n": 302,
+     "forventet": 0.437,
+     "faktisk": 0.417
     },
     {
      "fra": 0.5,
      "til": 0.65,
-     "n": 806,
-     "forventet": 0.582,
-     "faktisk": 0.596
+     "n": 576,
+     "forventet": 0.579,
+     "faktisk": 0.583
     },
     {
      "fra": 0.65,
      "til": 0.8,
-     "n": 650,
-     "forventet": 0.718,
-     "faktisk": 0.729
+     "n": 506,
+     "forventet": 0.716,
+     "faktisk": 0.745
     },
     {
      "fra": 0.8,
      "til": 1.01,
-     "n": 197,
-     "forventet": 0.853,
-     "faktisk": 0.848
+     "n": 139,
+     "forventet": 0.856,
+     "faktisk": 0.885
     }
    ]
   }
