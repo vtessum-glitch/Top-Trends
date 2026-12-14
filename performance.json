@@ -1,5 +1,5 @@
 {
- "genereret": "2026-12-14T00:12:19+01:00",
+ "genereret": "2026-12-14T10:01:46+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
@@ -65,12 +65,12 @@
      "snitodds": 1.68
     },
     "Hjørnespark": {
-     "bets": 18,
+     "bets": 17,
      "afgjort": 17,
      "vundet": 9,
      "tabt": 8,
      "annulleret": 0,
-     "afventer": 1,
+     "afventer": 0,
      "hitrate": 0.529,
      "units": -0.09,
      "roi": -0.005,
@@ -89,12 +89,12 @@
      "snitodds": 1.25
     },
     "Over/under mål": {
-     "bets": 1,
+     "bets": 2,
      "afgjort": 1,
      "vundet": 0,
      "tabt": 1,
      "annulleret": 0,
-     "afventer": 0,
+     "afventer": 1,
      "hitrate": 0.0,
      "units": -1.0,
      "roi": -1.0,
@@ -105,12 +105,12 @@
   "hp": {
    "navn": "High probability",
    "samlet": {
-    "bets": 15,
+    "bets": 13,
     "afgjort": 12,
     "vundet": 6,
     "tabt": 6,
     "annulleret": 0,
-    "afventer": 3,
+    "afventer": 1,
     "hitrate": 0.5,
     "units": -4.71,
     "roi": -0.393,
@@ -129,12 +129,12 @@
     "snitodds": null
    },
    "holdbets": {
-    "bets": 15,
+    "bets": 13,
     "afgjort": 12,
     "vundet": 6,
     "tabt": 6,
     "annulleret": 0,
-    "afventer": 3,
+    "afventer": 1,
     "hitrate": 0.5,
     "units": -4.71,
     "roi": -0.393,
@@ -154,24 +154,24 @@
    },
    "pr_marked": {
     "Dobbeltchance/1X2": {
-     "bets": 3,
+     "bets": 2,
      "afgjort": 2,
      "vundet": 2,
      "tabt": 0,
      "annulleret": 0,
-     "afventer": 1,
+     "afventer": 0,
      "hitrate": 1.0,
      "units": 0.42,
      "roi": 0.21,
      "snitodds": 1.21
     },
     "Over/under mål": {
-     "bets": 9,
+     "bets": 8,
      "afgjort": 7,
      "vundet": 3,
      "tabt": 4,
      "annulleret": 0,
-     "afventer": 2,
+     "afventer": 1,
      "hitrate": 0.429,
      "units": -3.38,
      "roi": -0.483,
@@ -360,12 +360,12 @@
   "strategier_samlet": {
    "navn": "Value + high probability (unikke bets)",
    "samlet": {
-    "bets": 48,
+    "bets": 46,
     "afgjort": 43,
     "vundet": 23,
     "tabt": 20,
     "annulleret": 0,
-    "afventer": 5,
+    "afventer": 3,
     "hitrate": 0.535,
     "units": -5.84,
     "roi": -0.136,
