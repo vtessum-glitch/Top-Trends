@@ -1,266 +1,32 @@
 {
- "day": "2026-12-13",
- "generated": "2026-12-13T07:43:07+01:00",
+ "day": "2026-12-14",
+ "generated": "2026-12-14T07:55:00+01:00",
  "author": "Claude",
- "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl., skader) + good.json (value- og high probability-bets som på siden, genereret 13. dec. kl. 07.40) + nyheder fra Squawka, Khel Now, Sports Mole, Sportsgambler, bet365 News og Fjord Norway",
- "note": "10 bets i dag: 7 value og 3 high probability – udvalgt blandt de 14 bets i good.json, der spilles i dag (13 kampe: 10 value, 4 high probability). Ét pr. kamp og højst 10, så Lorient – Lille under 3,5 mål samt de tre svageste value-bets (Moreirense, Start og Deportivo hjørnespark) kom ikke med (se rejected). Ingen bets blev fjernet pga. nyheder. Listen fyldes aldrig op.",
+ "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl., skader) + good.json (value- og high probability-bets som på siden, genereret 14. dec. kl. 07.40) + nyheder fra Squawka, TifoJuventus og BergamoNews",
+ "note": "3 bets i dag: 1 value og 2 high probability – det er alle de bets i good.json, der spilles i dag (good.json har også Omonia Aradippou – Omonia Nicosia over 1,5 mål, men den spilles 15. dec.). Ingen bets blev fjernet pga. nyheder. Listen fyldes aldrig op med svagere spil.",
  "picks": [
   {
    "rank": 1,
-   "fid": 1550232,
-   "d": "2026-12-13T12:30:00+01:00",
-   "lg": "Italy: Serie A",
-   "m": "Lazio – AS Roma",
-   "mk": "ku7.5",
-   "lab": "Under 7,5 kort i kampen",
-   "o": 1.67,
-   "p": 0.67,
-   "est": 0.67,
-   "pb": 0.599,
-   "pm": 0.67,
+   "fid": 1557512,
+   "d": "2026-12-14T21:00:00+01:00",
+   "lg": "England: Premier League",
+   "m": "Hull City – Tottenham",
+   "mk": "co9.5",
+   "lab": "Over 9,5 hjørnespark i kampen",
+   "o": 1.82,
+   "p": 0.567,
+   "est": 0.567,
+   "pb": 0.549,
+   "pm": 0.567,
    "pms": "Pinnacle",
-   "ev": 0.118,
-   "best": [
-    1.67,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 1.75,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,67, mens Pinnacle prissætter spillet til ca. 67 % – fair odds omkring 1,49.",
-    "Forventet værdi mod Pinnacle: +11,8 % – dagens største.",
-    "Sidens kortmodel venter ca. 4,5 kort i kampen, altså et godt stykke under 7,5.",
-    "Lazio mangler Dele-Bashiru (karantæne efter rødt kort); ingen nyheder om dommer eller andet, der peger mod en ekstra hidsig derby."
-   ],
-   "risk": "Det er Rom-derbyet med høj intensitet, og kortspil er ikke med i backtesten – en hidsig slutfase kan hurtigt give mange kort."
-  },
-  {
-   "rank": 2,
-   "fid": 1575248,
-   "d": "2026-12-13T17:30:00+01:00",
-   "lg": "Germany: Bundesliga",
-   "m": "1899 Hoffenheim – Bayern München",
-   "mk": "cu11.5",
-   "lab": "Under 11,5 hjørnespark i kampen",
-   "o": 1.73,
-   "p": 0.629,
-   "est": 0.629,
-   "pb": 0.578,
-   "pm": 0.629,
-   "pms": "Pinnacle",
-   "ev": 0.088,
-   "best": [
-    1.73,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 1.25,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,73, mens Pinnacle siger ca. 63 % – fair odds omkring 1,59.",
-    "Forventet værdi mod Pinnacle: +8,8 %.",
-    "Bayern mangler ifølge Khel Now bl.a. Kane, Musiala, Olise, Neuer og Kimmich (karantæne) – et svækket angreb taler ikke for flere hjørnespark.",
-    "Linjen er høj (11,5), så der skal mange hjørner til, før spillet taber."
-   ],
-   "risk": "Hjørnespark er ikke med i backtesten, og hvis Bayern presser hele kampen mod et dybt Hoffenheim, kan antallet løbe op."
-  },
-  {
-   "rank": 3,
-   "fid": 1552256,
-   "d": "2026-12-13T12:15:00+01:00",
-   "lg": "Netherlands: Eredivisie",
-   "m": "PSV Eindhoven – Telstar",
-   "mk": "aco2.5",
-   "lab": "Telstar over 2,5 egne hjørnespark",
-   "o": 2.1,
-   "p": 0.514,
-   "est": 0.514,
-   "pb": 0.476,
-   "pm": 0.514,
-   "pms": "Pinnacle",
-   "ev": 0.08,
-   "best": [
-    2.1,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 0.75,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 2,10, mens Pinnacle siger ca. 51 % – fair odds omkring 1,95.",
-    "Forventet værdi mod Pinnacle: +8,0 %.",
-    "Telstar skal kun have 3 hjørnespark; PSV dominerer typisk, men et hold i underskud søger ofte frem i slutningen.",
-    "Ingen karantæner hos nogen af holdene; Telstar har fire spillere som tvivlere."
-   ],
-   "risk": "Det er næsten et møntkast (ca. 51 %), og hvis PSV styrer bolden hele kampen, kan Telstar ende med meget få hjørnespark."
-  },
-  {
-   "rank": 4,
-   "fid": 1552850,
-   "d": "2026-12-13T15:00:00+01:00",
-   "lg": "France: Ligue 1",
-   "m": "Lorient – Lille",
-   "mk": "ku4.5",
-   "lab": "Under 4,5 kort i kampen",
-   "o": 1.62,
-   "p": 0.665,
-   "est": 0.665,
-   "pb": 0.617,
-   "pm": 0.665,
-   "pms": "Pinnacle",
-   "ev": 0.078,
-   "best": [
-    1.62,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 1.25,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": 0.586,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,62, mens Pinnacle siger ca. 67 % – fair odds omkring 1,50.",
-    "Forventet værdi mod Pinnacle: +7,8 %.",
-    "Dommer Jeremy Stinat giver i snit ca. 4,0 kort, og sidens model venter ca. 4,2 kort.",
-    "Ingen karantæner meldt; Sports Mole venter en tæt kamp (0-1)."
-   ],
-   "risk": "Sidens egen kortmodel er mere forsigtig end Pinnacle (ca. 59 % mod 67 %), og kortspil er ikke med i backtesten."
-  },
-  {
-   "rank": 5,
-   "fid": 1584500,
-   "d": "2026-12-13T11:30:00+01:00",
-   "lg": "Turkey: Süper Lig",
-   "m": "Kocaelispor – Gençlerbirliği S.K.",
-   "mk": "co8.5",
-   "lab": "Over 8,5 hjørnespark i kampen",
-   "o": 1.78,
-   "p": 0.597,
-   "est": 0.597,
-   "pb": 0.562,
-   "pm": 0.597,
-   "pms": "Pinnacle",
-   "ev": 0.063,
-   "best": [
-    1.78,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 0.75,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,78, mens Pinnacle siger ca. 60 % – fair odds omkring 1,67.",
-    "Forventet værdi mod Pinnacle: +6,3 %.",
-    "Bettet bygger kun på Pinnacles pris; der er ingen egne hjørnetal bag.",
-    "Jeg fandt ingen aktuelle nyheder om skader eller karantæner til denne kamp."
-   ],
-   "risk": "Ingen opdaterede holdnyheder fundet, og hjørnespark er ikke med i backtesten."
-  },
-  {
-   "rank": 6,
-   "fid": 1550234,
-   "d": "2026-12-13T20:45:00+01:00",
-   "lg": "Italy: Serie A",
-   "m": "Napoli – AC Milan",
-   "mk": "co8.5",
-   "lab": "Over 8,5 hjørnespark i kampen",
-   "o": 1.8,
-   "p": 0.587,
-   "est": 0.587,
-   "pb": 0.556,
-   "pm": 0.587,
-   "pms": "Pinnacle",
-   "ev": 0.057,
-   "best": [
-    1.8,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 0.75,
-   "conf": "Lav",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,80, mens Pinnacle siger ca. 59 % – fair odds omkring 1,70.",
-    "Forventet værdi mod Pinnacle: +5,7 %.",
-    "Topkamp mellem to offensive hold: Milan har vundet fem i træk, Napoli spiller med kantspillere som Politano og Lang.",
-    "Fravær (bl.a. Buongiorno hos Napoli, Saelemaekers og Rabiot hos Milan) ændrer ikke klart billedet for hjørnespark."
-   ],
-   "risk": "Topkampe kan blive lukkede og taktiske, og hjørnespark er ikke med i backtesten."
-  },
-  {
-   "rank": 7,
-   "fid": 1555444,
-   "d": "2026-12-13T14:00:00+01:00",
-   "lg": "Switzerland: Super League",
-   "m": "FC Luzern – Servette FC",
-   "mk": "hco5.5",
-   "lab": "FC Luzern over 5,5 egne hjørnespark",
-   "o": 1.83,
-   "p": 0.574,
-   "est": 0.574,
-   "pb": 0.546,
-   "pm": 0.574,
-   "pms": "Pinnacle",
-   "ev": 0.05,
+   "ev": 0.032,
    "best": [
     1.85,
     "Betano"
    ],
    "o0": null,
    "stake": 0.5,
-   "conf": "Lav",
+   "conf": "Middel",
    "cat": "value",
    "mod": {
     "site": null,
@@ -271,150 +37,104 @@
    "xg": null,
    "l510": [],
    "why": [
-    "Bet365 giver 1,83, mens Pinnacle siger ca. 57 % – fair odds omkring 1,74.",
-    "Forventet værdi mod Pinnacle: +5,0 % (Betano giver 1,85).",
-    "Luzern skal selv have 6 hjørnespark på hjemmebane.",
-    "Jeg fandt ingen aktuelle nyheder om skader eller karantæner til denne kamp."
+    "Bet365 giver 1,82, mens Pinnacle prissætter spillet til ca. 57 % – fair odds omkring 1,76.",
+    "Forventet værdi mod Pinnacle: +3,2 % – lige over grænsen på +3 %.",
+    "Pinnacle-linjen giver stærkt datagrundlag (usikkerhed ±2 point); bedste odds i markedet er 1,85 hos Betano.",
+    "Begge hold mangler offensive spillere: Hull uden topscorer McBurnie (karantæne), Tottenham uden bl.a. Simons, Odobert og Tel (Squawka). Det er formentlig allerede i Pinnacles pris."
    ],
-   "risk": "Ingen opdaterede holdnyheder fundet, og der skal 6 hjørnespark til ét hold – det er ikke langt fra et møntkast."
+   "risk": "Fordelen er lille, og Squawka venter en tæt kamp med få chancer og Hull i 5-4-1 – hjørnespark er ikke med i backtesten."
   },
   {
-   "rank": 8,
-   "fid": 1494835,
-   "d": "2026-12-13T17:00:00+01:00",
-   "lg": "Norway: Eliteserien",
-   "m": "Viking – Ham-Kam",
-   "mk": "o25",
-   "lab": "Over 2,5 mål i kampen",
-   "o": 1.2,
-   "p": 0.793,
-   "est": 0.793,
-   "pb": 0.833,
-   "pm": 0.818,
-   "pms": "Pinnacle",
-   "ev": -0.048,
+   "rank": 2,
+   "fid": 1550231,
+   "d": "2026-12-14T20:45:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "Juventus – Monza",
+   "mk": "o15",
+   "lab": "Over 1,5 mål i kampen",
+   "o": 1.22,
+   "p": 0.787,
+   "est": 0.787,
+   "pb": 0.82,
+   "pm": 0.794,
+   "pms": "Bet365 uden margin",
+   "ev": -0.04,
    "best": [
-    1.21,
-    "BetVictor"
+    1.24,
+    "Betano"
    ],
    "o0": 1.22,
    "stake": 0,
-   "conf": "Middel-høj",
-   "cat": "hp",
    "mod": {
-    "site": 0.814,
-    "dc": 0.789,
-    "mc": 0.735,
-    "elo": "249 til Viking"
+    "site": 0.907,
+    "dc": 0.872,
+    "mc": 0.782,
+    "elo": "204 til Juventus"
    },
-   "xg": "Viking xG 2,0 / xGA 1,7 (mål 3,2–2,1) · Ham-Kam xG 1,6 / xGA 1,8 (mål 1,6–1,8) · forventede mål 2,7–1,49",
+   "xg": "Juventus xG 1,6 / xGA 1,1 (mål 2,5–1,1) · Monza xG 1,5 / xGA 1,9 (mål 1,6–1,9) · forventede mål 2,38–1,13",
    "l510": [
-    "Viking – seneste 10: 9/10 (seneste 5: 4/5) · streak 3",
-    "Viking hjemme: 8/8 (seneste 5: 5/5) · streak 8",
-    "Ham-Kam – seneste 10: 7/10 (seneste 5: 3/5)",
-    "Ham-Kam ude: 6/8 (seneste 5: 4/5)",
-    "Indbyrdes opgør (maks. 3 år): 5/5 · streak 5",
+    "Juventus – seneste 10: 10/10 (seneste 5: 5/5) · streak 10",
+    "Juventus hjemme: 7/7 (seneste 5: 5/5) · streak 7",
+    "Monza – seneste 10: 9/10 (seneste 5: 4/5) · streak 3",
+    "Monza ude: 7/8 (seneste 5: 5/5) · streak 7",
+    "Indbyrdes opgør (maks. 3 år): 3/3 · streak 3",
     "Målmodel (Poisson): 9/10"
    ],
+   "conf": "Middel-høj",
+   "cat": "hp",
    "why": [
-    "Markedet (Pinnacle) siger ca. 82 %, vores estimat ca. 79 %.",
-    "Viking har haft over 2,5 mål i alle 8 hjemmekampe og 9 af de seneste 10.",
-    "Alle 5 indbyrdes opgør de seneste 3 år har haft over 2,5 mål.",
-    "Sæsonafslutning på udsolgt stadion; Ham-Kam mangler Mares (karantæne) og to skadede."
+    "Vores estimat er ca. 79 % (markedet, Bet365 uden margin, siger ca. 79 %).",
+    "Juventus har haft over 1,5 mål i alle 10 seneste kampe og alle 7 hjemmekampe.",
+    "Alle 3 indbyrdes opgør de seneste 3 år har haft over 1,5 mål; Monza har 7 af 8 udekampe over.",
+    "Monza lukker 1,9 mål ind i snit, og modellen venter ca. 2,4–1,1 i mål. Monza kommer fra en sejr over Como."
    ],
-   "risk": "EV er −4,8 %: du betaler for sikkerheden, og i sidste runde kan motivationen være uklar."
+   "risk": "EV er −4,0 %: du betaler for sikkerheden, og Juventus mangler flere offensive spillere (bl.a. Yildiz, Thuram og Kolo Muani ifølge skadeslisten)."
   },
   {
-   "rank": 9,
-   "fid": 1558700,
-   "d": "2026-12-13T16:00:00+01:00",
-   "lg": "Belgium: Jupiler Pro League",
-   "m": "Club Brugge KV – KVC Westerlo",
-   "mk": "o25",
-   "lab": "Over 2,5 mål i kampen",
+   "rank": 3,
+   "fid": 1550227,
+   "d": "2026-12-14T18:30:00+01:00",
+   "lg": "Italy: Serie A",
+   "m": "Atalanta – Genoa",
+   "mk": "1x",
+   "lab": "Atalanta taber ikke (1X)",
    "o": 1.22,
-   "p": 0.781,
-   "est": 0.781,
+   "p": 0.758,
+   "est": 0.758,
    "pb": 0.82,
-   "pm": 0.815,
+   "pm": 0.78,
    "pms": "Pinnacle",
-   "ev": -0.047,
+   "ev": -0.076,
    "best": [
-    1.23,
-    "Betano"
+    1.25,
+    "1xBet"
    ],
    "o0": 1.22,
    "stake": 0,
+   "mod": {
+    "site": 0.715,
+    "dc": 0.792,
+    "mc": 0.685,
+    "elo": "103 til Atalanta"
+   },
+   "xg": "Atalanta xG 2,5 / xGA 1,6 (mål 2,5–2,0) · Genoa xG 1,1 / xGA 1,5 (mål 1,2–1,3) · forventede mål 2,23–1,3",
+   "l510": [
+    "Atalanta – seneste 10 · taber ikke: 9/10 (seneste 5: 5/5) · streak 7",
+    "Atalanta hjemme · taber ikke: 5/6 (seneste 5: 4/5)",
+    "Genoa – seneste 10 · vinder ikke: 5/10 (seneste 5: 4/5) · streak 3",
+    "Genoa ude · vinder ikke: 5/7 (seneste 5: 3/5)",
+    "Indbyrdes opgør (maks. 3 år): 6/6 · streak 6",
+    "Målmodel (Poisson): 7/10"
+   ],
    "conf": "Middel",
    "cat": "hp",
-   "mod": {
-    "site": 0.696,
-    "dc": 0.788,
-    "mc": 0.702,
-    "elo": "197 til Club Brugge KV"
-   },
-   "xg": "Club Brugge KV xG 2,0 / xGA 1,7 (mål 2,1–1,7) · KVC Westerlo xG 1,4 / xGA 2,0 (mål 2,1–2,2) · forventede mål 2,63–1,55",
-   "l510": [
-    "Club Brugge KV – seneste 10: 9/10 (seneste 5: 5/5) · streak 5",
-    "Club Brugge KV hjemme: 6/8 (seneste 5: 4/5)",
-    "KVC Westerlo – seneste 10: 6/10 (seneste 5: 3/5)",
-    "KVC Westerlo ude: 5/7 (seneste 5: 3/5)",
-    "Indbyrdes opgør (maks. 3 år): 5/5 · streak 5",
-    "Målmodel (Poisson): 6/10"
-   ],
    "why": [
-    "Markedet (Pinnacle) siger ca. 82 %, vores estimat ca. 78 %.",
-    "Brugge har haft over 2,5 mål i 9 af de seneste 10 og scorer 3,2 mål i snit hjemme (Sportsgambler).",
-    "Alle 5 indbyrdes opgør de seneste 3 år har haft over 2,5 mål.",
-    "Westerlo har tabt fire i træk, men lukker mange mål ind (2,1 i snit)."
+    "Pinnacle siger ca. 78 %, vores estimat er ca. 76 %.",
+    "Atalanta er ubesejret i 7 kampe i træk og har ikke tabt i 9 af de seneste 10.",
+    "Atalanta har ikke tabt nogen af de 6 indbyrdes opgør de seneste 3 år.",
+    "Sarri roterede i Europa og ventes at stille stærkere op; Kessié er klar igen. Genoa mangler Colombo og Østigård."
    ],
-   "risk": "EV er −4,7 %: du betaler for sikkerheden, og modellerne er ret uenige (op til 14 point), så estimatet er mere usikkert."
-  },
-  {
-   "rank": 10,
-   "fid": 1557510,
-   "d": "2026-12-13T20:00:00+01:00",
-   "lg": "England: Premier League",
-   "m": "Crystal Palace – Manchester United",
-   "mk": "hs",
-   "lab": "Crystal Palace scorer (over 0,5)",
-   "o": 1.25,
-   "p": 0.772,
-   "est": 0.772,
-   "pb": 0.8,
-   "pm": 0.762,
-   "pms": "Bet365 minus anslået margin",
-   "ev": -0.035,
-   "best": [
-    1.26,
-    "Betano"
-   ],
-   "o0": 1.25,
-   "stake": 0,
-   "conf": "Middel",
-   "cat": "hp",
-   "mod": {
-    "site": 0.873,
-    "dc": 0.917,
-    "mc": 0.787,
-    "elo": "14 til Crystal Palace"
-   },
-   "xg": "Crystal Palace xG 1,5 / xGA 2,0 (mål 1,5–2,0) · Manchester United xG 1,8 / xGA 2,4 (mål 1,4–2,5) · forventede mål 2,48–1,76",
-   "l510": [
-    "Crystal Palace – seneste 10 · scorer: 9/10 (seneste 5: 5/5) · streak 8",
-    "Crystal Palace hjemme · scorer: 5/6 (seneste 5: 4/5) · streak 4",
-    "Manchester United – seneste 10 · lukker mål ind: 10/10 (seneste 5: 5/5) · streak 10",
-    "Manchester United ude · lukker mål ind: 8/8 (seneste 5: 5/5) · streak 8",
-    "Indbyrdes opgør (maks. 3 år): 4/5 · streak 3",
-    "Målmodel (Poisson): 8/10"
-   ],
-   "why": [
-    "Markedet siger ca. 76 %, vores estimat ca. 77 %.",
-    "Manchester United har lukket mål ind i alle 10 seneste kampe og alle 8 seneste udekampe.",
-    "Crystal Palace har scoret i 9 af de seneste 10.",
-    "Mateta ventes at starte; Palace mangler dog Sarr og Guessand."
-   ],
-   "risk": "EV er −3,5 %: du betaler for sikkerheden, og der er ingen Pinnacle-linje, så estimatet er mere usikkert (±7 pt)."
+   "risk": "EV er −7,6 %: du betaler for sikkerheden, og Genoa har været i god form (16 point på to måneder) – Bet365 betaler også under Pinnacles fair pris."
   }
  ],
  "summary": {
@@ -423,47 +143,14 @@
    2,
    3
   ],
-  "maxp": 8,
+  "maxp": 2,
   "maxev": 1,
-  "ou": 8,
+  "ou": 2,
   "ah": null,
   "btts": null,
   "value": 1,
-  "learn": "Alle value-bets i dag er hjørne- og kortspil, som backtesten ikke dækker – følg lukkeodds (CLV). PSV – Telstar og Luzern-hjørnerne er tæt på møntkast. High probability-bettene har alle negativ EV, så de er sikkerhedsvalg, ikke værdivalg.",
+  "learn": "Kun ét value-bet i dag, og det ligger lige over grænsen (+3,2 %) på hjørnespark, som backtesten ikke dækker – følg lukkeodds (CLV). Begge high probability-bets har negativ EV, så de er sikkerhedsvalg, ikke værdivalg.",
   "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units (0 ved negativ EV). Statistik, ikke sikre gevinster."
  },
- "rejected": [
-  {
-   "fid": 1552850,
-   "m": "Lorient – Lille",
-   "mk": "u35",
-   "lab": "Under 3,5 mål i kampen",
-   "o": 1.2,
-   "reason": "Samme kamp som Lorient – Lille (under 4,5 kort, value). Kun ét bet pr. kamp; value-bettet blev valgt pga. positiv EV (+7,8 % mod −5,9 %). Ikke fjernet pga. nyheder."
-  },
-  {
-   "fid": 1575570,
-   "m": "Moreirense – Famalicao",
-   "mk": "hco3.5",
-   "lab": "Moreirense over 3,5 egne hjørnespark",
-   "o": 1.8,
-   "reason": "Højst 10 bets: et af de tre svageste value-bets (EV +4,8 %). Ikke fjernet pga. nyheder."
-  },
-  {
-   "fid": 1494834,
-   "m": "Start – Kristiansund BK",
-   "mk": "co9.5",
-   "lab": "Over 9,5 hjørnespark i kampen",
-   "o": 1.73,
-   "reason": "Højst 10 bets: et af de tre svageste value-bets (EV +3,8 %, lige over grænsen). Ikke fjernet pga. nyheder."
-  },
-  {
-   "fid": 1570485,
-   "m": "Deportivo La Coruna – Athletic Club",
-   "mk": "co9.5",
-   "lab": "Over 9,5 hjørnespark i kampen",
-   "o": 1.78,
-   "reason": "Højst 10 bets: dagens svageste value-bet (EV +3,7 %, lige over grænsen). Ikke fjernet pga. nyheder (Athletic mangler Guruzeta, Vivian, Sannadi og Gerenabarrena i karantæne)."
-  }
- ]
+ "rejected": []
 }
