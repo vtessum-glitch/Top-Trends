@@ -1,124 +1,124 @@
 {
- "kampe": 1890,
+ "kampe": 1871,
  "metode": "Walk-forward kalibreringstest af sidens målmodeller – uden datalækage.",
  "markeder": {
   "o15": {
    "navn": "Over 1,5 mål",
-   "n": 1890,
-   "faktisk": 0.805,
+   "n": 1871,
+   "faktisk": 0.802,
    "modeller": {
     "streak": {
-     "brier": 0.1651,
-     "logloss": 0.5248,
+     "brier": 0.1659,
+     "logloss": 0.5249,
      "intervaller": [
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 34,
-       "lovet": 0.549,
-       "faktisk": 0.765
+       "n": 31,
+       "lovet": 0.548,
+       "faktisk": 0.839
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 160,
-       "lovet": 0.652,
-       "faktisk": 0.775
+       "n": 152,
+       "lovet": 0.653,
+       "faktisk": 0.763
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 493,
+       "n": 510,
        "lovet": 0.742,
-       "faktisk": 0.809
+       "faktisk": 0.806
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 1198,
+       "n": 1175,
        "lovet": 0.869,
-       "faktisk": 0.807
+       "faktisk": 0.805
       }
      ]
     },
     "dixon_coles": {
-     "brier": 0.1624,
-     "logloss": 0.5109,
+     "brier": 0.1621,
+     "logloss": 0.5089,
      "intervaller": [
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 43,
-       "lovet": 0.567,
-       "faktisk": 0.744
+       "n": 36,
+       "lovet": 0.573,
+       "faktisk": 0.75
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 191,
-       "lovet": 0.66,
-       "faktisk": 0.822
+       "n": 186,
+       "lovet": 0.661,
+       "faktisk": 0.79
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 583,
+       "n": 574,
        "lovet": 0.755,
-       "faktisk": 0.772
+       "faktisk": 0.768
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 1071,
+       "n": 1074,
        "lovet": 0.873,
-       "faktisk": 0.822
+       "faktisk": 0.825
       }
      ]
     },
     "blanding": {
-     "brier": 0.1625,
-     "logloss": 0.5117,
+     "brier": 0.1627,
+     "logloss": 0.511,
      "intervaller": [
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 30,
-       "lovet": 0.565,
-       "faktisk": 0.767
+       "n": 26,
+       "lovet": 0.569,
+       "faktisk": 0.769
       },
       {
        "fra": 0.6,
        "til": 0.7,
        "n": 166,
-       "lovet": 0.663,
-       "faktisk": 0.777
+       "lovet": 0.665,
+       "faktisk": 0.783
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 596,
+       "n": 590,
        "lovet": 0.755,
-       "faktisk": 0.789
+       "faktisk": 0.776
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 1094,
-       "lovet": 0.869,
-       "faktisk": 0.818
+       "n": 1087,
+       "lovet": 0.868,
+       "faktisk": 0.821
       }
      ]
     },
     "basisrate": {
-     "brier": 0.1572,
-     "logloss": 0.494,
+     "brier": 0.1588,
+     "logloss": 0.4977,
      "intervaller": [
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 1884,
+       "n": 1871,
        "lovet": 0.81,
-       "faktisk": 0.805
+       "faktisk": 0.802
       }
      ]
     }
@@ -127,149 +127,149 @@
   },
   "o25": {
    "navn": "Over 2,5 mål",
-   "n": 1890,
-   "faktisk": 0.607,
+   "n": 1871,
+   "faktisk": 0.608,
    "modeller": {
     "streak": {
-     "brier": 0.2469,
-     "logloss": 0.6894,
+     "brier": 0.2464,
+     "logloss": 0.6881,
      "intervaller": [
       {
        "fra": 0.0,
        "til": 0.5,
-       "n": 293,
-       "lovet": 0.404,
-       "faktisk": 0.59
+       "n": 291,
+       "lovet": 0.413,
+       "faktisk": 0.598
       },
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 517,
+       "n": 504,
        "lovet": 0.536,
-       "faktisk": 0.569
+       "faktisk": 0.567
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 595,
-       "lovet": 0.633,
+       "n": 587,
+       "lovet": 0.634,
        "faktisk": 0.61
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 354,
-       "lovet": 0.728,
-       "faktisk": 0.638
+       "n": 358,
+       "lovet": 0.727,
+       "faktisk": 0.637
       },
       {
        "fra": 0.8,
        "til": 1.0,
        "n": 131,
-       "lovet": 0.836,
+       "lovet": 0.834,
        "faktisk": 0.702
       }
      ]
     },
     "dixon_coles": {
-     "brier": 0.2488,
-     "logloss": 0.693,
+     "brier": 0.2466,
+     "logloss": 0.6877,
      "intervaller": [
       {
        "fra": 0.0,
        "til": 0.5,
-       "n": 520,
-       "lovet": 0.42,
-       "faktisk": 0.592
+       "n": 497,
+       "lovet": 0.422,
+       "faktisk": 0.594
       },
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 469,
+       "n": 475,
        "lovet": 0.55,
-       "faktisk": 0.557
+       "faktisk": 0.566
       },
       {
        "fra": 0.6,
        "til": 0.7,
        "n": 458,
-       "lovet": 0.648,
-       "faktisk": 0.631
+       "lovet": 0.647,
+       "faktisk": 0.609
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 321,
+       "n": 318,
        "lovet": 0.745,
-       "faktisk": 0.623
+       "faktisk": 0.645
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 122,
-       "lovet": 0.844,
-       "faktisk": 0.738
+       "n": 123,
+       "lovet": 0.841,
+       "faktisk": 0.732
       }
      ]
     },
     "blanding": {
-     "brier": 0.2462,
-     "logloss": 0.687,
+     "brier": 0.2449,
+     "logloss": 0.6838,
      "intervaller": [
       {
        "fra": 0.0,
        "til": 0.5,
-       "n": 413,
-       "lovet": 0.424,
-       "faktisk": 0.593
+       "n": 410,
+       "lovet": 0.43,
+       "faktisk": 0.602
       },
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 550,
+       "n": 524,
        "lovet": 0.551,
-       "faktisk": 0.575
+       "faktisk": 0.561
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 509,
+       "n": 520,
        "lovet": 0.648,
-       "faktisk": 0.603
+       "faktisk": 0.6
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 323,
-       "lovet": 0.74,
-       "faktisk": 0.656
+       "n": 326,
+       "lovet": 0.741,
+       "faktisk": 0.669
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 95,
-       "lovet": 0.838,
-       "faktisk": 0.716
+       "n": 91,
+       "lovet": 0.837,
+       "faktisk": 0.736
       }
      ]
     },
     "basisrate": {
-     "brier": 0.2386,
-     "logloss": 0.6702,
+     "brier": 0.2384,
+     "logloss": 0.6698,
      "intervaller": [
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 1815,
-       "lovet": 0.596,
-       "faktisk": 0.606
+       "n": 1098,
+       "lovet": 0.598,
+       "faktisk": 0.615
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 75,
-       "lovet": 0.601,
-       "faktisk": 0.653
+       "n": 773,
+       "lovet": 0.602,
+       "faktisk": 0.599
       }
      ]
     }
@@ -278,142 +278,142 @@
   },
   "u35": {
    "navn": "Under 3,5 mål",
-   "n": 1890,
-   "faktisk": 0.615,
+   "n": 1871,
+   "faktisk": 0.611,
    "modeller": {
     "streak": {
-     "brier": 0.2425,
-     "logloss": 0.6824,
+     "brier": 0.2433,
+     "logloss": 0.6836,
      "intervaller": [
       {
        "fra": 0.0,
        "til": 0.5,
-       "n": 284,
+       "n": 290,
        "lovet": 0.406,
-       "faktisk": 0.56
+       "faktisk": 0.552
       },
       {
        "fra": 0.5,
        "til": 0.6,
        "n": 461,
-       "lovet": 0.535,
-       "faktisk": 0.551
+       "lovet": 0.534,
+       "faktisk": 0.557
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 521,
-       "lovet": 0.634,
-       "faktisk": 0.631
+       "n": 524,
+       "lovet": 0.636,
+       "faktisk": 0.626
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 441,
-       "lovet": 0.729,
-       "faktisk": 0.678
+       "n": 425,
+       "lovet": 0.73,
+       "faktisk": 0.664
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 183,
-       "lovet": 0.839,
-       "faktisk": 0.661
+       "n": 171,
+       "lovet": 0.835,
+       "faktisk": 0.678
       }
      ]
     },
     "dixon_coles": {
-     "brier": 0.2446,
-     "logloss": 0.6873,
+     "brier": 0.2454,
+     "logloss": 0.6884,
      "intervaller": [
       {
        "fra": 0.0,
        "til": 0.5,
-       "n": 403,
-       "lovet": 0.407,
-       "faktisk": 0.541
+       "n": 400,
+       "lovet": 0.408,
+       "faktisk": 0.535
       },
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 393,
-       "lovet": 0.554,
-       "faktisk": 0.588
+       "n": 382,
+       "lovet": 0.553,
+       "faktisk": 0.576
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 475,
-       "lovet": 0.652,
-       "faktisk": 0.634
+       "n": 479,
+       "lovet": 0.65,
+       "faktisk": 0.656
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 447,
-       "lovet": 0.746,
-       "faktisk": 0.667
+       "n": 449,
+       "lovet": 0.745,
+       "faktisk": 0.641
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 172,
-       "lovet": 0.841,
-       "faktisk": 0.663
+       "n": 161,
+       "lovet": 0.838,
+       "faktisk": 0.665
       }
      ]
     },
     "blanding": {
-     "brier": 0.2418,
-     "logloss": 0.6801,
+     "brier": 0.2427,
+     "logloss": 0.6814,
      "intervaller": [
       {
        "fra": 0.0,
        "til": 0.5,
-       "n": 369,
-       "lovet": 0.421,
-       "faktisk": 0.539
+       "n": 375,
+       "lovet": 0.423,
+       "faktisk": 0.531
       },
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 443,
-       "lovet": 0.554,
-       "faktisk": 0.571
+       "n": 431,
+       "lovet": 0.553,
+       "faktisk": 0.585
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 504,
-       "lovet": 0.652,
-       "faktisk": 0.651
+       "n": 511,
+       "lovet": 0.651,
+       "faktisk": 0.64
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 432,
-       "lovet": 0.741,
-       "faktisk": 0.662
+       "n": 425,
+       "lovet": 0.742,
+       "faktisk": 0.649
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 142,
-       "lovet": 0.839,
-       "faktisk": 0.676
+       "n": 129,
+       "lovet": 0.835,
+       "faktisk": 0.69
       }
      ]
     },
     "basisrate": {
-     "brier": 0.2369,
-     "logloss": 0.6668,
+     "brier": 0.2379,
+     "logloss": 0.6687,
      "intervaller": [
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 1890,
-       "lovet": 0.625,
-       "faktisk": 0.615
+       "n": 1871,
+       "lovet": 0.619,
+       "faktisk": 0.611
       }
      ]
     }
@@ -422,40 +422,40 @@
   },
   "btts": {
    "navn": "Begge hold scorer",
-   "n": 1890,
-   "faktisk": 0.581,
+   "n": 1871,
+   "faktisk": 0.578,
    "modeller": {
     "streak": {
-     "brier": 0.2566,
-     "logloss": 0.7096,
+     "brier": 0.2555,
+     "logloss": 0.7072,
      "intervaller": [
       {
        "fra": 0.0,
        "til": 0.5,
-       "n": 490,
-       "lovet": 0.399,
-       "faktisk": 0.565
+       "n": 456,
+       "lovet": 0.404,
+       "faktisk": 0.555
       },
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 548,
-       "lovet": 0.537,
-       "faktisk": 0.591
+       "n": 546,
+       "lovet": 0.536,
+       "faktisk": 0.59
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 505,
-       "lovet": 0.631,
-       "faktisk": 0.574
+       "n": 526,
+       "lovet": 0.632,
+       "faktisk": 0.568
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 279,
+       "n": 275,
        "lovet": 0.728,
-       "faktisk": 0.599
+       "faktisk": 0.607
       },
       {
        "fra": 0.8,
@@ -467,97 +467,97 @@
      ]
     },
     "dixon_coles": {
-     "brier": 0.2494,
-     "logloss": 0.6938,
+     "brier": 0.2486,
+     "logloss": 0.6919,
      "intervaller": [
       {
        "fra": 0.0,
        "til": 0.5,
-       "n": 412,
-       "lovet": 0.442,
-       "faktisk": 0.568
+       "n": 395,
+       "lovet": 0.445,
+       "faktisk": 0.554
       },
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 605,
-       "lovet": 0.551,
-       "faktisk": 0.54
+       "n": 604,
+       "lovet": 0.552,
+       "faktisk": 0.545
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 582,
-       "lovet": 0.647,
-       "faktisk": 0.617
+       "n": 579,
+       "lovet": 0.646,
+       "faktisk": 0.608
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 263,
+       "n": 268,
        "lovet": 0.742,
-       "faktisk": 0.608
+       "faktisk": 0.616
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 28,
-       "lovet": 0.83,
-       "faktisk": 0.679
+       "n": 25,
+       "lovet": 0.829,
+       "faktisk": 0.68
       }
      ]
     },
     "blanding": {
-     "brier": 0.2504,
-     "logloss": 0.6955,
+     "brier": 0.2495,
+     "logloss": 0.6934,
      "intervaller": [
       {
        "fra": 0.0,
        "til": 0.5,
-       "n": 471,
-       "lovet": 0.436,
-       "faktisk": 0.563
+       "n": 440,
+       "lovet": 0.44,
+       "faktisk": 0.555
       },
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 617,
+       "n": 622,
        "lovet": 0.554,
-       "faktisk": 0.564
+       "faktisk": 0.548
       },
       {
        "fra": 0.6,
        "til": 0.7,
-       "n": 565,
-       "lovet": 0.647,
-       "faktisk": 0.604
+       "n": 567,
+       "lovet": 0.646,
+       "faktisk": 0.616
       },
       {
        "fra": 0.7,
        "til": 0.8,
-       "n": 218,
+       "n": 226,
        "lovet": 0.736,
        "faktisk": 0.606
       },
       {
        "fra": 0.8,
        "til": 1.0,
-       "n": 19,
-       "lovet": 0.832,
-       "faktisk": 0.684
+       "n": 16,
+       "lovet": 0.836,
+       "faktisk": 0.688
       }
      ]
     },
     "basisrate": {
-     "brier": 0.2441,
-     "logloss": 0.6812,
+     "brier": 0.2442,
+     "logloss": 0.6815,
      "intervaller": [
       {
        "fra": 0.5,
        "til": 0.6,
-       "n": 1890,
-       "lovet": 0.556,
-       "faktisk": 0.581
+       "n": 1871,
+       "lovet": 0.563,
+       "faktisk": 0.578
       }
      ]
     }
@@ -567,12 +567,12 @@
  },
  "fit": {
   "streak": {
-   "a": 0.3236,
-   "b": 0.5055
+   "a": 0.3137,
+   "b": 0.5172
   },
   "dixon_coles": {
-   "a": 0.3034,
-   "b": 0.5357
+   "a": 0.2895,
+   "b": 0.5529
   }
  }
 }
