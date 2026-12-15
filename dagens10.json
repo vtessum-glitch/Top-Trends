@@ -1,155 +1,69 @@
 {
- "day": "2026-12-14",
- "generated": "2026-12-14T07:55:00+01:00",
+ "day": "2026-12-15",
+ "generated": "2026-12-15T07:55:00+01:00",
  "author": "Claude",
- "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl., skader) + good.json (value- og high probability-bets som på siden, genereret 14. dec. kl. 07.40) + nyheder fra Squawka, TifoJuventus og BergamoNews",
- "note": "3 bets i dag: 1 value og 2 high probability – det er alle de bets i good.json, der spilles i dag (good.json har også Omonia Aradippou – Omonia Nicosia over 1,5 mål, men den spilles 15. dec.). Ingen bets blev fjernet pga. nyheder. Listen fyldes aldrig op med svagere spil.",
+ "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl.) + good.json (value- og high probability-bets som på siden, genereret 15. dec. kl. 07.40) + nyheder fra Foxbet.gr",
+ "note": "Kun 1 bet i dag: 0 value og 1 high probability – det er det eneste bet i good.json i dag. Ingen bets blev fjernet pga. nyheder. Listen fyldes aldrig op med svagere spil.",
  "picks": [
   {
    "rank": 1,
-   "fid": 1557512,
-   "d": "2026-12-14T21:00:00+01:00",
-   "lg": "England: Premier League",
-   "m": "Hull City – Tottenham",
-   "mk": "co9.5",
-   "lab": "Over 9,5 hjørnespark i kampen",
-   "o": 1.82,
-   "p": 0.567,
-   "est": 0.567,
-   "pb": 0.549,
-   "pm": 0.567,
-   "pms": "Pinnacle",
-   "ev": 0.032,
-   "best": [
-    1.85,
-    "Betano"
-   ],
-   "o0": null,
-   "stake": 0.5,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,82, mens Pinnacle prissætter spillet til ca. 57 % – fair odds omkring 1,76.",
-    "Forventet værdi mod Pinnacle: +3,2 % – lige over grænsen på +3 %.",
-    "Pinnacle-linjen giver stærkt datagrundlag (usikkerhed ±2 point); bedste odds i markedet er 1,85 hos Betano.",
-    "Begge hold mangler offensive spillere: Hull uden topscorer McBurnie (karantæne), Tottenham uden bl.a. Simons, Odobert og Tel (Squawka). Det er formentlig allerede i Pinnacles pris."
-   ],
-   "risk": "Fordelen er lille, og Squawka venter en tæt kamp med få chancer og Hull i 5-4-1 – hjørnespark er ikke med i backtesten."
-  },
-  {
-   "rank": 2,
-   "fid": 1550231,
-   "d": "2026-12-14T20:45:00+01:00",
-   "lg": "Italy: Serie A",
-   "m": "Juventus – Monza",
+   "fid": 1603639,
+   "d": "2026-12-15T18:00:00+01:00",
+   "lg": "Cyprus: 1. Division",
+   "m": "Omonia Aradippou – Omonia Nicosia",
    "mk": "o15",
    "lab": "Over 1,5 mål i kampen",
-   "o": 1.22,
+   "o": 1.2,
    "p": 0.787,
    "est": 0.787,
-   "pb": 0.82,
-   "pm": 0.794,
+   "pb": 0.833,
+   "pm": 0.801,
    "pms": "Bet365 uden margin",
-   "ev": -0.04,
+   "ev": -0.055,
    "best": [
-    1.24,
-    "Betano"
+    1.2,
+    "Bet365"
    ],
-   "o0": 1.22,
+   "o0": 1.2,
    "stake": 0,
-   "mod": {
-    "site": 0.907,
-    "dc": 0.872,
-    "mc": 0.782,
-    "elo": "204 til Juventus"
-   },
-   "xg": "Juventus xG 1,6 / xGA 1,1 (mål 2,5–1,1) · Monza xG 1,5 / xGA 1,9 (mål 1,6–1,9) · forventede mål 2,38–1,13",
-   "l510": [
-    "Juventus – seneste 10: 10/10 (seneste 5: 5/5) · streak 10",
-    "Juventus hjemme: 7/7 (seneste 5: 5/5) · streak 7",
-    "Monza – seneste 10: 9/10 (seneste 5: 4/5) · streak 3",
-    "Monza ude: 7/8 (seneste 5: 5/5) · streak 7",
-    "Indbyrdes opgør (maks. 3 år): 3/3 · streak 3",
-    "Målmodel (Poisson): 9/10"
-   ],
-   "conf": "Middel-høj",
-   "cat": "hp",
-   "why": [
-    "Vores estimat er ca. 79 % (markedet, Bet365 uden margin, siger ca. 79 %).",
-    "Juventus har haft over 1,5 mål i alle 10 seneste kampe og alle 7 hjemmekampe.",
-    "Alle 3 indbyrdes opgør de seneste 3 år har haft over 1,5 mål; Monza har 7 af 8 udekampe over.",
-    "Monza lukker 1,9 mål ind i snit, og modellen venter ca. 2,4–1,1 i mål. Monza kommer fra en sejr over Como."
-   ],
-   "risk": "EV er −4,0 %: du betaler for sikkerheden, og Juventus mangler flere offensive spillere (bl.a. Yildiz, Thuram og Kolo Muani ifølge skadeslisten)."
-  },
-  {
-   "rank": 3,
-   "fid": 1550227,
-   "d": "2026-12-14T18:30:00+01:00",
-   "lg": "Italy: Serie A",
-   "m": "Atalanta – Genoa",
-   "mk": "1x",
-   "lab": "Atalanta taber ikke (1X)",
-   "o": 1.22,
-   "p": 0.758,
-   "est": 0.758,
-   "pb": 0.82,
-   "pm": 0.78,
-   "pms": "Pinnacle",
-   "ev": -0.076,
-   "best": [
-    1.25,
-    "1xBet"
-   ],
-   "o0": 1.22,
-   "stake": 0,
-   "mod": {
-    "site": 0.715,
-    "dc": 0.792,
-    "mc": 0.685,
-    "elo": "103 til Atalanta"
-   },
-   "xg": "Atalanta xG 2,5 / xGA 1,6 (mål 2,5–2,0) · Genoa xG 1,1 / xGA 1,5 (mål 1,2–1,3) · forventede mål 2,23–1,3",
-   "l510": [
-    "Atalanta – seneste 10 · taber ikke: 9/10 (seneste 5: 5/5) · streak 7",
-    "Atalanta hjemme · taber ikke: 5/6 (seneste 5: 4/5)",
-    "Genoa – seneste 10 · vinder ikke: 5/10 (seneste 5: 4/5) · streak 3",
-    "Genoa ude · vinder ikke: 5/7 (seneste 5: 3/5)",
-    "Indbyrdes opgør (maks. 3 år): 6/6 · streak 6",
-    "Målmodel (Poisson): 7/10"
-   ],
    "conf": "Middel",
    "cat": "hp",
-   "why": [
-    "Pinnacle siger ca. 78 %, vores estimat er ca. 76 %.",
-    "Atalanta er ubesejret i 7 kampe i træk og har ikke tabt i 9 af de seneste 10.",
-    "Atalanta har ikke tabt nogen af de 6 indbyrdes opgør de seneste 3 år.",
-    "Sarri roterede i Europa og ventes at stille stærkere op; Kessié er klar igen. Genoa mangler Colombo og Østigård."
+   "mod": {
+    "site": 0.872,
+    "dc": 0.868,
+    "mc": 0.767,
+    "elo": "66 til Omonia Nicosia"
+   },
+   "xg": "Omonia Aradippou xG 1,0 / xGA 1,8 (mål 1,1–2,2) · Omonia Nicosia xG 2,0 / xGA 2,0 (mål 1,7–1,4) · forventede mål 1,40–2,06",
+   "l510": [
+    "Omonia Aradippou – seneste 10: 9/10 (seneste 5: 5/5) · streak 9",
+    "Omonia Aradippou hjemme: 7/7 (seneste 5: 5/5) · streak 7",
+    "Omonia Nicosia – seneste 10: 9/10 (seneste 5: 4/5)",
+    "Omonia Nicosia ude: 8/8 (seneste 5: 5/5) · streak 8",
+    "Indbyrdes opgør (maks. 3 år): 4/5",
+    "Målmodel (Poisson): 8/10"
    ],
-   "risk": "EV er −7,6 %: du betaler for sikkerheden, og Genoa har været i god form (16 point på to måneder) – Bet365 betaler også under Pinnacles fair pris."
+   "why": [
+    "Vores estimat er ca. 79 % (markedet, Bet365 uden margin, siger ca. 80 %); datagrundlag God (25 kampe, usikkerhed ±4 point).",
+    "Aradippou har haft over 1,5 mål i alle 7 hjemmekampe, og Omonia Nicosia i alle 8 udekampe.",
+    "Aradippou lukker 2,2 mål ind i snit og er uden sejr i 11 kampe; modellen venter ca. 1,4–2,1 i mål.",
+    "4 af 5 indbyrdes opgør havde over 1,5 mål, senest 4-1 til Omonia (Foxbet).",
+    "Omonia får flere spillere tilbage (bl.a. Brouwers, Tanase og Odubajo) og er ét point fra toppen."
+   ],
+   "risk": "EV er −5,5 %: du betaler for sikkerheden – og Omonia mangler angriberen Montnor (karantæne), har spillet Europa League torsdag, og der er meldt regn, mens Aradippou forventes at forsvare sig dybt."
   }
  ],
  "summary": {
   "top3": [
-   1,
-   2,
-   3
+   1
   ],
-  "maxp": 2,
-  "maxev": 1,
-  "ou": 2,
+  "maxp": 1,
+  "maxev": null,
+  "ou": 1,
   "ah": null,
   "btts": null,
-  "value": 1,
-  "learn": "Kun ét value-bet i dag, og det ligger lige over grænsen (+3,2 %) på hjørnespark, som backtesten ikke dækker – følg lukkeodds (CLV). Begge high probability-bets har negativ EV, så de er sikkerhedsvalg, ikke værdivalg.",
+  "value": null,
+  "learn": "Ingen value-bets i dag. Det ene high probability-bet har negativ EV (−5,5 %), så det er et sikkerhedsvalg, ikke et værdivalg – backtesten viser omkring nul på lang sigt for den type spil.",
   "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units (0 ved negativ EV). Statistik, ikke sikre gevinster."
  },
  "rejected": []
