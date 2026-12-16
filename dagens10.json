@@ -1,70 +1,111 @@
 {
- "day": "2026-12-15",
- "generated": "2026-12-15T07:55:00+01:00",
+ "day": "2026-12-16",
+ "generated": "2026-12-16T08:00:00+01:00",
  "author": "Claude",
- "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl.) + good.json (value- og high probability-bets som på siden, genereret 15. dec. kl. 07.40) + nyheder fra Foxbet.gr",
- "note": "Kun 1 bet i dag: 0 value og 1 high probability – det er det eneste bet i good.json i dag. Ingen bets blev fjernet pga. nyheder. Listen fyldes aldrig op med svagere spil.",
+ "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl.) + good.json (value- og high probability-bets som på siden, genereret 16. dec. kl. 07.40) + nyheder fra Sky Sport Italia, Il Napoli Online og Kalshi",
+ "note": "2 bets i dag: 2 value og 0 high probability. good.json havde 3 bets i 2 kampe; Napoli – Fiorentina 1X (high probability) blev valgt fra, fordi der kun må være ét bet pr. kamp. Ingen bets blev fjernet pga. nyheder. Listen fyldes aldrig op med svagere spil.",
  "picks": [
   {
    "rank": 1,
-   "fid": 1603639,
-   "d": "2026-12-15T18:00:00+01:00",
-   "lg": "Cyprus: 1. Division",
-   "m": "Omonia Aradippou – Omonia Nicosia",
-   "mk": "o15",
-   "lab": "Over 1,5 mål i kampen",
-   "o": 1.2,
-   "p": 0.787,
-   "est": 0.787,
-   "pb": 0.833,
-   "pm": 0.801,
-   "pms": "Bet365 uden margin",
-   "ev": -0.055,
+   "fid": 1612699,
+   "d": "2026-12-16T20:00:00+01:00",
+   "lg": "England: WSL Cup",
+   "m": "Sunderland W – Everton W",
+   "mk": "x2",
+   "lab": "Everton W taber ikke (X2)",
+   "o": 1.33,
+   "p": 0.786,
+   "est": 0.786,
+   "pb": 0.752,
+   "pm": 0.786,
+   "pms": "Pinnacle",
+   "ev": 0.046,
    "best": [
-    1.2,
+    1.33,
     "Bet365"
    ],
-   "o0": 1.2,
-   "stake": 0,
+   "o0": null,
+   "stake": 1.5,
    "conf": "Middel",
-   "cat": "hp",
+   "cat": "value",
    "mod": {
-    "site": 0.872,
-    "dc": 0.868,
-    "mc": 0.767,
-    "elo": "66 til Omonia Nicosia"
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
    },
-   "xg": "Omonia Aradippou xG 1,0 / xGA 1,8 (mål 1,1–2,2) · Omonia Nicosia xG 2,0 / xGA 2,0 (mål 1,7–1,4) · forventede mål 1,40–2,06",
-   "l510": [
-    "Omonia Aradippou – seneste 10: 9/10 (seneste 5: 5/5) · streak 9",
-    "Omonia Aradippou hjemme: 7/7 (seneste 5: 5/5) · streak 7",
-    "Omonia Nicosia – seneste 10: 9/10 (seneste 5: 4/5)",
-    "Omonia Nicosia ude: 8/8 (seneste 5: 5/5) · streak 8",
-    "Indbyrdes opgør (maks. 3 år): 4/5",
-    "Målmodel (Poisson): 8/10"
-   ],
+   "xg": null,
+   "l510": [],
    "why": [
-    "Vores estimat er ca. 79 % (markedet, Bet365 uden margin, siger ca. 80 %); datagrundlag God (25 kampe, usikkerhed ±4 point).",
-    "Aradippou har haft over 1,5 mål i alle 7 hjemmekampe, og Omonia Nicosia i alle 8 udekampe.",
-    "Aradippou lukker 2,2 mål ind i snit og er uden sejr i 11 kampe; modellen venter ca. 1,4–2,1 i mål.",
-    "4 af 5 indbyrdes opgør havde over 1,5 mål, senest 4-1 til Omonia (Foxbet).",
-    "Omonia får flere spillere tilbage (bl.a. Brouwers, Tanase og Odubajo) og er ét point fra toppen."
+    "Bet365 giver 1,33, mens Pinnacle prissætter spillet til ca. 79 % – fair odds omkring 1,27.",
+    "Forventet værdi mod Pinnacle: +4,6 % – over grænsen på +3 %.",
+    "Kalshi-markedet peger samme vej: Everton ca. 56 % og uafgjort ca. 25 %, altså ca. 81 % for X2.",
+    "Ingen nyheder om skader eller karantæner fundet, der ændrer billedet (kampen spilles kl. 20.00 på Eppleton Colliery)."
    ],
-   "risk": "EV er −5,5 %: du betaler for sikkerheden – og Omonia mangler angriberen Montnor (karantæne), har spillet Europa League torsdag, og der er meldt regn, mens Aradippou forventes at forsvare sig dybt."
+   "risk": "Ligacup i kvindefodbold er et tyndt marked med få nyheder, så rotation hos Everton kan ikke udelukkes – og spillet er ikke med i backtesten."
+  },
+  {
+   "rank": 2,
+   "fid": 1639883,
+   "d": "2026-12-16T21:00:00+01:00",
+   "lg": "Italy: Coppa Italia",
+   "m": "Napoli – Fiorentina",
+   "mk": "co8.5",
+   "lab": "Over 8,5 hjørnespark i kampen",
+   "o": 1.82,
+   "p": 0.581,
+   "est": 0.581,
+   "pb": 0.549,
+   "pm": 0.581,
+   "pms": "Pinnacle",
+   "ev": 0.057,
+   "best": [
+    1.82,
+    "Bet365"
+   ],
+   "o0": null,
+   "stake": 0.75,
+   "conf": "Middel",
+   "cat": "value",
+   "mod": {
+    "site": null,
+    "dc": null,
+    "mc": null,
+    "elo": null
+   },
+   "xg": "Napoli xG 1,7 / xGA 1,2 · Fiorentina xG 1,7 / xGA 1,4 (seneste 10) · forventede mål 1,83–1,26",
+   "l510": [],
+   "why": [
+    "Bet365 giver 1,82, mens Pinnacle prissætter spillet til ca. 58 % – fair odds omkring 1,72.",
+    "Forventet værdi mod Pinnacle: +5,7 %, det højeste i dag.",
+    "Pinnacle-linjen giver stærkt datagrundlag (usikkerhed ±2 point).",
+    "Ottendedelsfinale, hvor ingen af holdene har råd til at tabe (Sky Sport), og begge hold skaber ca. 1,7 xG pr. kamp."
+   ],
+   "risk": "Napoli (Allegri) kan lave op til syv ændringer og mangler bl.a. De Bruyne, Neres (tvivl) og Buongiorno, så tempoet kan blive lavere – hjørnespark er ikke med i backtesten."
   }
  ],
  "summary": {
   "top3": [
-   1
+   1,
+   2
   ],
   "maxp": 1,
-  "maxev": null,
-  "ou": 1,
+  "maxev": 2,
+  "ou": null,
   "ah": null,
   "btts": null,
-  "value": null,
-  "learn": "Ingen value-bets i dag. Det ene high probability-bet har negativ EV (−5,5 %), så det er et sikkerhedsvalg, ikke et værdivalg – backtesten viser omkring nul på lang sigt for den type spil.",
+  "value": 2,
+  "learn": "Kun value-bets i dag, begge med lille fordel mod Pinnacle (+4,6 % og +5,7 %). Napoli 1X var high probability, men med EV −8,4 % betaler man for sikkerheden, så hjørnespark-spillet i samme kamp blev foretrukket.",
   "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units (0 ved negativ EV). Statistik, ikke sikre gevinster."
  },
- "rejected": []
+ "rejected": [
+  {
+   "fid": 1639883,
+   "m": "Napoli – Fiorentina",
+   "mk": "1x",
+   "lab": "Napoli taber ikke (1X)",
+   "o": 1.2,
+   "reason": "Ikke fjernet pga. nyheder: kun ét bet pr. kamp, og hjørnespark over 8,5 (value, EV +5,7 %) blev valgt frem for 1X (high probability, estimat 76 %, EV −8,4 %). Napoli roterer desuden kraftigt og mangler flere spillere."
+  }
+ ]
 }
