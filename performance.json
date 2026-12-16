@@ -1,15 +1,15 @@
 {
- "genereret": "2026-12-16T00:05:01+01:00",
+ "genereret": "2026-12-16T03:43:28+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
    "samlet": {
-    "bets": 33,
+    "bets": 35,
     "afgjort": 32,
     "vundet": 18,
     "tabt": 14,
     "annulleret": 0,
-    "afventer": 1,
+    "afventer": 3,
     "hitrate": 0.562,
     "units": -0.8,
     "roi": -0.025,
@@ -28,12 +28,12 @@
     "snitodds": null
    },
    "holdbets": {
-    "bets": 33,
+    "bets": 35,
     "afgjort": 32,
     "vundet": 18,
     "tabt": 14,
     "annulleret": 0,
-    "afventer": 1,
+    "afventer": 3,
     "hitrate": 0.562,
     "units": -0.8,
     "roi": -0.025,
@@ -65,24 +65,24 @@
      "snitodds": 1.68
     },
     "Hjørnespark": {
-     "bets": 17,
+     "bets": 18,
      "afgjort": 17,
      "vundet": 9,
      "tabt": 8,
      "annulleret": 0,
-     "afventer": 0,
+     "afventer": 1,
      "hitrate": 0.529,
      "units": -0.09,
      "roi": -0.005,
      "snitodds": 1.89
     },
     "Dobbeltchance/1X2": {
-     "bets": 1,
+     "bets": 2,
      "afgjort": 1,
      "vundet": 1,
      "tabt": 0,
      "annulleret": 0,
-     "afventer": 0,
+     "afventer": 1,
      "hitrate": 1.0,
      "units": 0.25,
      "roi": 0.25,
@@ -105,12 +105,12 @@
   "hp": {
    "navn": "High probability",
    "samlet": {
-    "bets": 14,
+    "bets": 15,
     "afgjort": 14,
     "vundet": 8,
     "tabt": 6,
     "annulleret": 0,
-    "afventer": 0,
+    "afventer": 1,
     "hitrate": 0.571,
     "units": -4.29,
     "roi": -0.306,
@@ -129,12 +129,12 @@
     "snitodds": null
    },
    "holdbets": {
-    "bets": 14,
+    "bets": 15,
     "afgjort": 14,
     "vundet": 8,
     "tabt": 6,
     "annulleret": 0,
-    "afventer": 0,
+    "afventer": 1,
     "hitrate": 0.571,
     "units": -4.29,
     "roi": -0.306,
@@ -154,12 +154,12 @@
    },
    "pr_marked": {
     "Dobbeltchance/1X2": {
-     "bets": 2,
+     "bets": 3,
      "afgjort": 2,
      "vundet": 2,
      "tabt": 0,
      "annulleret": 0,
-     "afventer": 0,
+     "afventer": 1,
      "hitrate": 1.0,
      "units": 0.42,
      "roi": 0.21,
@@ -360,12 +360,12 @@
   "strategier_samlet": {
    "navn": "Value + high probability (unikke bets)",
    "samlet": {
-    "bets": 47,
+    "bets": 50,
     "afgjort": 46,
     "vundet": 26,
     "tabt": 20,
     "annulleret": 0,
-    "afventer": 1,
+    "afventer": 4,
     "hitrate": 0.565,
     "units": -5.09,
     "roi": -0.111,
