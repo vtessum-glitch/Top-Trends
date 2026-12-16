@@ -45,22 +45,41 @@ def team_stats(fx):
     """Hjørnespark og kort pr. hold [hjemme, ude] fra kampstatistikken."""
     st = fx.get("statistics") or []
     home = fx["teams"]["home"]["id"]
-    st = sorted(st, key=lambda t: 0 if t["team"]["id"] == home else 1)
-    if len(st) != 2:
+    away = fx["teams"]["away"]["id"]
+    by_team = {t.get("team", {}).get("id"): t for t in st}
+    if home == away or len(st) != 2 or set(by_team) != {home, away}:
         return None, None
+    st = [by_team[home], by_team[away]]
 
     def val(t, name):
         for s in t.get("statistics") or []:
             if s.get("type") == name:
-                return int(s.get("value") or 0)
+                # Nul er en måling. Null eller ugyldige værdier er manglende data.
+                raw = s.get("value")
+                if isinstance(raw, bool):
+                    return None
+                if isinstance(raw, int) and raw >= 0:
+                    return raw
+                if isinstance(raw, str) and raw.isdecimal():
+                    return int(raw)
+                return None
         return None
 
     c = [val(t, "Corner Kicks") for t in st]
     y = [val(t, "Yellow Cards") for t in st]
     r = [val(t, "Red Cards") for t in st]
     corners = None if None in c else c
-    cards = None if (None in y and None in r) else [(y[i] or 0) + (r[i] or 0) for i in range(2)]
+    # Afregn kun når alle fire korttal er kendte. Dette ændrer ikke kortreglerne.
+    cards = None if None in y or None in r else [y[i] + r[i] for i in range(2)]
     return corners, cards
+
+
+def missing_team_stats(mk, fx):
+    """Manglende statistik er ikke en push eller en bookmakerannullering."""
+    if re.match(r"^(?:[ha]?c|k)[ou]\d", mk):
+        corners, cards = team_stats(fx)
+        return (cards if mk.startswith("k") else corners) is None
+    return False
 
 
 def first_scorer(fx):
@@ -223,6 +242,10 @@ def main():
             if short in VOID:
                 e["status"] = "void"
             elif short in FIN:
+                if missing_team_stats(e["mk"], fx):
+                    e["pending_reason"] = "Mangler dokumenteret kort- eller hjørnesparksstatistik"
+                    continue  # behold åben til næste opdatering; gæt ikke resultatet
+                e.pop("pending_reason", None)
                 res = settle(e["mk"], fx, pstats.get(e["fid"], {}))
                 e["status"] = "void" if res is None else ("won" if res else "lost")
                 ft = (fx.get("score") or {}).get("fulltime") or {}
