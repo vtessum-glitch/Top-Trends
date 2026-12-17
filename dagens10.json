@@ -1,66 +1,27 @@
 {
- "day": "2026-12-16",
- "generated": "2026-12-16T08:00:00+01:00",
+ "day": "2026-12-17",
+ "generated": "2026-12-17T07:50:00+01:00",
  "author": "Claude",
- "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl.) + good.json (value- og high probability-bets som på siden, genereret 16. dec. kl. 07.40) + nyheder fra Sky Sport Italia, Il Napoli Online og Kalshi",
- "note": "2 bets i dag: 2 value og 0 high probability. good.json havde 3 bets i 2 kampe; Napoli – Fiorentina 1X (high probability) blev valgt fra, fordi der kun må være ét bet pr. kamp. Ingen bets blev fjernet pga. nyheder. Listen fyldes aldrig op med svagere spil.",
+ "data": "API-Football (kampdata og odds: Bet365, Pinnacle m.fl.) + good.json (value- og high probability-bets som på siden, genereret 17. dec. kl. 07.40) + nyheder fra Observador og fcporto.ws",
+ "note": "1 bet i dag: 1 value og 0 high probability. good.json havde kun 1 kvalificeret bet, så listen er kort – den fyldes aldrig op med svagere spil. Ingen bets blev fjernet pga. nyheder.",
  "picks": [
   {
    "rank": 1,
-   "fid": 1612699,
-   "d": "2026-12-16T20:00:00+01:00",
-   "lg": "England: WSL Cup",
-   "m": "Sunderland W – Everton W",
-   "mk": "x2",
-   "lab": "Everton W taber ikke (X2)",
-   "o": 1.33,
-   "p": 0.786,
-   "est": 0.786,
-   "pb": 0.752,
-   "pm": 0.786,
+   "fid": 1651282,
+   "d": "2026-12-17T20:00:00+01:00",
+   "lg": "Portugal: Taça de Portugal",
+   "m": "União de Leiria – FC Porto",
+   "mk": "o25",
+   "lab": "Over 2,5 mål i kampen",
+   "o": 1.65,
+   "p": 0.636,
+   "est": 0.636,
+   "pb": 0.606,
+   "pm": 0.636,
    "pms": "Pinnacle",
-   "ev": 0.046,
+   "ev": 0.05,
    "best": [
-    1.33,
-    "Bet365"
-   ],
-   "o0": null,
-   "stake": 1.5,
-   "conf": "Middel",
-   "cat": "value",
-   "mod": {
-    "site": null,
-    "dc": null,
-    "mc": null,
-    "elo": null
-   },
-   "xg": null,
-   "l510": [],
-   "why": [
-    "Bet365 giver 1,33, mens Pinnacle prissætter spillet til ca. 79 % – fair odds omkring 1,27.",
-    "Forventet værdi mod Pinnacle: +4,6 % – over grænsen på +3 %.",
-    "Kalshi-markedet peger samme vej: Everton ca. 56 % og uafgjort ca. 25 %, altså ca. 81 % for X2.",
-    "Ingen nyheder om skader eller karantæner fundet, der ændrer billedet (kampen spilles kl. 20.00 på Eppleton Colliery)."
-   ],
-   "risk": "Ligacup i kvindefodbold er et tyndt marked med få nyheder, så rotation hos Everton kan ikke udelukkes – og spillet er ikke med i backtesten."
-  },
-  {
-   "rank": 2,
-   "fid": 1639883,
-   "d": "2026-12-16T21:00:00+01:00",
-   "lg": "Italy: Coppa Italia",
-   "m": "Napoli – Fiorentina",
-   "mk": "co8.5",
-   "lab": "Over 8,5 hjørnespark i kampen",
-   "o": 1.82,
-   "p": 0.581,
-   "est": 0.581,
-   "pb": 0.549,
-   "pm": 0.581,
-   "pms": "Pinnacle",
-   "ev": 0.057,
-   "best": [
-    1.82,
+    1.65,
     "Bet365"
    ],
    "o0": null,
@@ -73,39 +34,29 @@
     "mc": null,
     "elo": null
    },
-   "xg": "Napoli xG 1,7 / xGA 1,2 · Fiorentina xG 1,7 / xGA 1,4 (seneste 10) · forventede mål 1,83–1,26",
+   "xg": null,
    "l510": [],
    "why": [
-    "Bet365 giver 1,82, mens Pinnacle prissætter spillet til ca. 58 % – fair odds omkring 1,72.",
-    "Forventet værdi mod Pinnacle: +5,7 %, det højeste i dag.",
+    "Bet365 giver 1,65, mens Pinnacle prissætter over 2,5 mål til ca. 64 % – fair odds omkring 1,57.",
+    "Forventet værdi mod Pinnacle: +5 %, over grænsen på +3 %.",
     "Pinnacle-linjen giver stærkt datagrundlag (usikkerhed ±2 point).",
-    "Ottendedelsfinale, hvor ingen af holdene har råd til at tabe (Sky Sport), og begge hold skaber ca. 1,7 xG pr. kamp."
+    "Ottendedelsfinale mellem en Liga II-klub og Porto; Farioli siger, at han har \"praktisk talt hele truppen\" til rådighed og kræver ekstra skarphed efter Paredes-kampen (Observador)."
    ],
-   "risk": "Napoli (Allegri) kan lave op til syv ændringer og mangler bl.a. De Bruyne, Neres (tvivl) og Buongiorno, så tempoet kan blive lavere – hjørnespark er ikke med i backtesten."
+   "risk": "Porto mangler angriberen Santiago Giménez (skadet) og Vasco Sousa og kan rotere i pokalen, og Leiria har netop skiftet træner – kampen kan blive lukket, og spillet hviler kun på Pinnacles pris, ikke på vores egne modeller."
   }
  ],
  "summary": {
   "top3": [
-   1,
-   2
+   1
   ],
   "maxp": 1,
-  "maxev": 2,
-  "ou": null,
+  "maxev": 1,
+  "ou": 1,
   "ah": null,
   "btts": null,
-  "value": 2,
-  "learn": "Kun value-bets i dag, begge med lille fordel mod Pinnacle (+4,6 % og +5,7 %). Napoli 1X var high probability, men med EV −8,4 % betaler man for sikkerheden, så hjørnespark-spillet i samme kamp blev foretrukket.",
+  "value": 1,
+  "learn": "Stille dag: kun ét spil klarede reglerne, et value-bet på over 2,5 mål i Leiria – Porto med lille fordel mod Pinnacle (+5 %). Ingen high probability-bets i dag.",
   "text": "Value = Bet365-odds mindst 3 % over Pinnacles fair pris og Pinnacle ≥ 50 %. High probability = estimat ≥ 75 % og odds ≥ 1,20; her kan EV være negativ. EV = sandsynlighed × Bet365-odds − 1. Indsats: 1/10 Kelly, højst 2 units (0 ved negativ EV). Statistik, ikke sikre gevinster."
  },
- "rejected": [
-  {
-   "fid": 1639883,
-   "m": "Napoli – Fiorentina",
-   "mk": "1x",
-   "lab": "Napoli taber ikke (1X)",
-   "o": 1.2,
-   "reason": "Ikke fjernet pga. nyheder: kun ét bet pr. kamp, og hjørnespark over 8,5 (value, EV +5,7 %) blev valgt frem for 1X (high probability, estimat 76 %, EV −8,4 %). Napoli roterer desuden kraftigt og mangler flere spillere."
-  }
- ]
+ "rejected": []
 }
