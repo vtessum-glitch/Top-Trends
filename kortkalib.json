@@ -1,50 +1,50 @@
 {
- "generated": "2026-12-18T11:19:57.460Z",
- "data": "2026-12-18T11:19:53+00:00",
+ "generated": "2026-12-18T17:00:52.415Z",
+ "data": "2026-12-18T17:00:48+00:00",
  "kort": {
-  "n": 2524,
-  "nRef5": 840,
+  "n": 2558,
+  "nRef5": 857,
   "best": {
    "kT": 50,
    "kR": 50,
    "r": 50
   },
-  "ll": -2.1396,
-  "llLeagueOnly": -2.1445,
-  "llNoRef": -2.1408,
-  "refGainPerMatch": 0.0018,
+  "ll": -2.1443,
+  "llLeagueOnly": -2.1489,
+  "llNoRef": -2.1455,
+  "refGainPerMatch": 0.0021,
   "mean": 4.12,
-  "predMean": 4.14,
+  "predMean": 4.15,
   "calib": {
    "line": 4.5,
    "bins": [
     {
      "fra": 0,
      "til": 0.2,
-     "n": 19,
-     "forventet": 0.174,
-     "faktisk": 0.105
+     "n": 18,
+     "forventet": 0.173,
+     "faktisk": 0.056
     },
     {
      "fra": 0.2,
      "til": 0.35,
-     "n": 791,
+     "n": 783,
      "forventet": 0.306,
-     "faktisk": 0.322
+     "faktisk": 0.324
     },
     {
      "fra": 0.35,
      "til": 0.5,
-     "n": 1343,
-     "forventet": 0.407,
-     "faktisk": 0.4
+     "n": 1367,
+     "forventet": 0.409,
+     "faktisk": 0.396
     },
     {
      "fra": 0.5,
      "til": 0.65,
-     "n": 356,
-     "forventet": 0.552,
-     "faktisk": 0.539
+     "n": 375,
+     "forventet": 0.55,
+     "faktisk": 0.541
     },
     {
      "fra": 0.65,
@@ -57,19 +57,19 @@
   }
  },
  "frispark": {
-  "n": 2520,
-  "nRef5": 836,
+  "n": 2553,
+  "nRef5": 853,
   "best": {
    "kT": 10,
    "kR": 25,
    "r": 100
   },
-  "ll": -3.0864,
-  "llLeagueOnly": -3.1324,
-  "llNoRef": -3.0886,
+  "ll": -3.0871,
+  "llLeagueOnly": -3.1328,
+  "llNoRef": -3.0894,
   "refGainPerMatch": 0.0044,
-  "mean": 24.32,
-  "predMean": 24.3,
+  "mean": 24.33,
+  "predMean": 24.35,
   "calib": {
    "line": 22.5,
    "bins": [
@@ -83,36 +83,36 @@
     {
      "fra": 0.2,
      "til": 0.35,
-     "n": 193,
+     "n": 194,
      "forventet": 0.299,
-     "faktisk": 0.316
+     "faktisk": 0.314
     },
     {
      "fra": 0.35,
      "til": 0.5,
      "n": 505,
      "forventet": 0.434,
-     "faktisk": 0.426
+     "faktisk": 0.422
     },
     {
      "fra": 0.5,
      "til": 0.65,
-     "n": 784,
-     "forventet": 0.579,
-     "faktisk": 0.579
+     "n": 780,
+     "forventet": 0.58,
+     "faktisk": 0.582
     },
     {
      "fra": 0.65,
      "til": 0.8,
-     "n": 757,
-     "forventet": 0.718,
-     "faktisk": 0.742
+     "n": 772,
+     "forventet": 0.719,
+     "faktisk": 0.737
     },
     {
      "fra": 0.8,
      "til": 1.01,
-     "n": 261,
-     "forventet": 0.856,
+     "n": 282,
+     "forventet": 0.855,
      "faktisk": 0.851
     }
    ]
