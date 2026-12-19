@@ -1,18 +1,18 @@
 {
- "genereret": "2026-12-19T11:47:52+01:00",
+ "genereret": "2026-12-19T16:54:52+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
    "samlet": {
     "bets": 61,
-    "afgjort": 40,
+    "afgjort": 41,
     "vundet": 24,
-    "tabt": 16,
+    "tabt": 17,
     "annulleret": 0,
-    "afventer": 21,
-    "hitrate": 0.6,
-    "units": 2.17,
-    "roi": 0.054,
+    "afventer": 20,
+    "hitrate": 0.585,
+    "units": 1.17,
+    "roi": 0.029,
     "snitodds": 1.79
    },
    "spillerbets": {
@@ -29,14 +29,14 @@
    },
    "holdbets": {
     "bets": 61,
-    "afgjort": 40,
+    "afgjort": 41,
     "vundet": 24,
-    "tabt": 16,
+    "tabt": 17,
     "annulleret": 0,
-    "afventer": 21,
-    "hitrate": 0.6,
-    "units": 2.17,
-    "roi": 0.054,
+    "afventer": 20,
+    "hitrate": 0.585,
+    "units": 1.17,
+    "roi": 0.029,
     "snitodds": 1.79
    },
    "player_shots_on_target": {
@@ -53,28 +53,28 @@
    },
    "pr_marked": {
     "Kort": {
-     "bets": 19,
+     "bets": 20,
      "afgjort": 13,
      "vundet": 8,
      "tabt": 5,
      "annulleret": 0,
-     "afventer": 6,
+     "afventer": 7,
      "hitrate": 0.615,
      "units": 0.38,
      "roi": 0.029,
      "snitodds": 1.68
     },
     "Hjørnespark": {
-     "bets": 37,
-     "afgjort": 23,
+     "bets": 36,
+     "afgjort": 24,
      "vundet": 13,
-     "tabt": 10,
+     "tabt": 11,
      "annulleret": 0,
-     "afventer": 14,
-     "hitrate": 0.565,
-     "units": 1.64,
-     "roi": 0.071,
-     "snitodds": 1.91
+     "afventer": 12,
+     "hitrate": 0.542,
+     "units": 0.64,
+     "roi": 0.027,
+     "snitodds": 1.9
     },
     "Dobbeltchance/1X2": {
      "bets": 2,
@@ -373,14 +373,14 @@
    "navn": "Value + high probability (unikke bets)",
    "samlet": {
     "bets": 79,
-    "afgjort": 55,
+    "afgjort": 56,
     "vundet": 33,
-    "tabt": 22,
+    "tabt": 23,
     "annulleret": 0,
-    "afventer": 24,
-    "hitrate": 0.6,
-    "units": -1.92,
-    "roi": -0.035,
+    "afventer": 23,
+    "hitrate": 0.589,
+    "units": -2.92,
+    "roi": -0.052,
     "snitodds": 1.63
    }
   }
