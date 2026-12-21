@@ -1,18 +1,18 @@
 {
- "genereret": "2026-12-21T13:56:35+01:00",
+ "genereret": "2026-12-21T22:41:34+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
    "samlet": {
     "bets": 61,
-    "afgjort": 57,
-    "vundet": 35,
+    "afgjort": 58,
+    "vundet": 36,
     "tabt": 22,
     "annulleret": 0,
-    "afventer": 4,
-    "hitrate": 0.614,
-    "units": 5.68,
-    "roi": 0.1,
+    "afventer": 3,
+    "hitrate": 0.621,
+    "units": 6.78,
+    "roi": 0.117,
     "snitodds": 1.8
    },
    "spillerbets": {
@@ -29,14 +29,14 @@
    },
    "holdbets": {
     "bets": 61,
-    "afgjort": 57,
-    "vundet": 35,
+    "afgjort": 58,
+    "vundet": 36,
     "tabt": 22,
     "annulleret": 0,
-    "afventer": 4,
-    "hitrate": 0.614,
-    "units": 5.68,
-    "roi": 0.1,
+    "afventer": 3,
+    "hitrate": 0.621,
+    "units": 6.78,
+    "roi": 0.117,
     "snitodds": 1.8
    },
    "player_shots_on_target": {
@@ -66,14 +66,14 @@
     },
     "Hjørnespark": {
      "bets": 38,
-     "afgjort": 35,
-     "vundet": 21,
+     "afgjort": 36,
+     "vundet": 22,
      "tabt": 14,
      "annulleret": 0,
-     "afventer": 3,
-     "hitrate": 0.6,
-     "units": 4.83,
-     "roi": 0.138,
+     "afventer": 2,
+     "hitrate": 0.611,
+     "units": 5.93,
+     "roi": 0.165,
      "snitodds": 1.89
     },
     "Dobbeltchance/1X2": {
@@ -373,15 +373,15 @@
    "navn": "Value + high probability (unikke bets)",
    "samlet": {
     "bets": 79,
-    "afgjort": 74,
-    "vundet": 46,
+    "afgjort": 75,
+    "vundet": 47,
     "tabt": 28,
     "annulleret": 1,
-    "afventer": 4,
-    "hitrate": 0.622,
-    "units": 2.11,
-    "roi": 0.029,
-    "snitodds": 1.66
+    "afventer": 3,
+    "hitrate": 0.627,
+    "units": 3.21,
+    "roi": 0.043,
+    "snitodds": 1.67
    }
   }
  }
