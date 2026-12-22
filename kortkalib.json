@@ -1,18 +1,18 @@
 {
- "generated": "2026-12-21T21:41:32.784Z",
- "data": "2026-12-21T21:41:28+00:00",
+ "generated": "2026-12-22T12:39:18.771Z",
+ "data": "2026-12-22T12:39:13+00:00",
  "kort": {
-  "n": 2019,
-  "nRef5": 429,
+  "n": 2020,
+  "nRef5": 407,
   "best": {
    "kT": 50,
    "kR": 50,
    "r": 50
   },
-  "ll": -2.1407,
-  "llLeagueOnly": -2.1443,
-  "llNoRef": -2.1416,
-  "refGainPerMatch": 0.0009,
+  "ll": -2.1402,
+  "llLeagueOnly": -2.1435,
+  "llNoRef": -2.1408,
+  "refGainPerMatch": 0.0002,
   "mean": 4.15,
   "predMean": 4.17,
   "calib": {
@@ -35,16 +35,16 @@
     {
      "fra": 0.35,
      "til": 0.5,
-     "n": 1037,
+     "n": 1030,
      "forventet": 0.416,
-     "faktisk": 0.408
+     "faktisk": 0.41
     },
     {
      "fra": 0.5,
      "til": 0.65,
-     "n": 323,
-     "forventet": 0.546,
-     "faktisk": 0.529
+     "n": 331,
+     "forventet": 0.545,
+     "faktisk": 0.526
     },
     {
      "fra": 0.65,
@@ -57,19 +57,19 @@
   }
  },
  "frispark": {
-  "n": 2014,
-  "nRef5": 428,
+  "n": 2015,
+  "nRef5": 406,
   "best": {
    "kT": 10,
    "kR": 25,
    "r": 100
   },
-  "ll": -3.0982,
-  "llLeagueOnly": -3.1426,
-  "llNoRef": -3.1018,
-  "refGainPerMatch": 0.0127,
-  "mean": 24.6,
-  "predMean": 24.54,
+  "ll": -3.0969,
+  "llLeagueOnly": -3.1412,
+  "llNoRef": -3.1001,
+  "refGainPerMatch": 0.0114,
+  "mean": 24.61,
+  "predMean": 24.53,
   "calib": {
    "line": 22.5,
    "bins": [
@@ -84,7 +84,7 @@
      "fra": 0.2,
      "til": 0.35,
      "n": 119,
-     "forventet": 0.293,
+     "forventet": 0.292,
      "faktisk": 0.277
     },
     {
@@ -97,23 +97,23 @@
     {
      "fra": 0.5,
      "til": 0.65,
-     "n": 645,
+     "n": 649,
      "forventet": 0.578,
-     "faktisk": 0.594
+     "faktisk": 0.595
     },
     {
      "fra": 0.65,
      "til": 0.8,
-     "n": 623,
+     "n": 622,
      "forventet": 0.718,
-     "faktisk": 0.734
+     "faktisk": 0.735
     },
     {
      "fra": 0.8,
      "til": 1.01,
-     "n": 249,
+     "n": 247,
      "forventet": 0.858,
-     "faktisk": 0.863
+     "faktisk": 0.866
     }
    ]
   }
