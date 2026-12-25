@@ -1,15 +1,15 @@
 {
- "genereret": "2026-12-24T20:16:56+01:00",
+ "genereret": "2026-12-25T13:10:06+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
    "samlet": {
-    "bets": 64,
+    "bets": 65,
     "afgjort": 61,
     "vundet": 38,
     "tabt": 23,
     "annulleret": 0,
-    "afventer": 3,
+    "afventer": 4,
     "hitrate": 0.623,
     "units": 6.73,
     "roi": 0.11,
@@ -28,12 +28,12 @@
     "snitodds": null
    },
    "holdbets": {
-    "bets": 64,
+    "bets": 65,
     "afgjort": 61,
     "vundet": 38,
     "tabt": 23,
     "annulleret": 0,
-    "afventer": 3,
+    "afventer": 4,
     "hitrate": 0.623,
     "units": 6.73,
     "roi": 0.11,
@@ -53,24 +53,24 @@
    },
    "pr_marked": {
     "Kort": {
-     "bets": 17,
+     "bets": 19,
      "afgjort": 16,
      "vundet": 9,
      "tabt": 7,
      "annulleret": 0,
-     "afventer": 1,
+     "afventer": 3,
      "hitrate": 0.562,
      "units": -0.71,
      "roi": -0.044,
      "snitodds": 1.7
     },
     "Hjørnespark": {
-     "bets": 40,
+     "bets": 39,
      "afgjort": 38,
      "vundet": 23,
      "tabt": 15,
      "annulleret": 0,
-     "afventer": 2,
+     "afventer": 1,
      "hitrate": 0.605,
      "units": 5.66,
      "roi": 0.149,
@@ -105,12 +105,12 @@
   "hp": {
    "navn": "High probability",
    "samlet": {
-    "bets": 20,
+    "bets": 19,
     "afgjort": 18,
     "vundet": 11,
     "tabt": 7,
     "annulleret": 1,
-    "afventer": 1,
+    "afventer": 0,
     "hitrate": 0.611,
     "units": -4.57,
     "roi": -0.254,
@@ -129,12 +129,12 @@
     "snitodds": null
    },
    "holdbets": {
-    "bets": 19,
+    "bets": 18,
     "afgjort": 18,
     "vundet": 11,
     "tabt": 7,
     "annulleret": 0,
-    "afventer": 1,
+    "afventer": 0,
     "hitrate": 0.611,
     "units": -4.57,
     "roi": -0.254,
@@ -166,12 +166,12 @@
      "snitodds": 1.21
     },
     "Over/under mål": {
-     "bets": 12,
+     "bets": 11,
      "afgjort": 11,
      "vundet": 7,
      "tabt": 4,
      "annulleret": 0,
-     "afventer": 1,
+     "afventer": 0,
      "hitrate": 0.636,
      "units": -2.44,
      "roi": -0.222,
