@@ -1,18 +1,18 @@
 {
- "genereret": "2026-12-25T19:44:46+01:00",
+ "genereret": "2026-12-26T18:41:10+01:00",
  "tilstande": {
   "value": {
    "navn": "Value bets",
    "samlet": {
-    "bets": 66,
-    "afgjort": 61,
-    "vundet": 38,
+    "bets": 68,
+    "afgjort": 64,
+    "vundet": 41,
     "tabt": 23,
     "annulleret": 0,
-    "afventer": 5,
-    "hitrate": 0.623,
-    "units": 6.73,
-    "roi": 0.11,
+    "afventer": 4,
+    "hitrate": 0.641,
+    "units": 9.02,
+    "roi": 0.141,
     "snitodds": 1.79
    },
    "spillerbets": {
@@ -28,15 +28,15 @@
     "snitodds": null
    },
    "holdbets": {
-    "bets": 66,
-    "afgjort": 61,
-    "vundet": 38,
+    "bets": 68,
+    "afgjort": 64,
+    "vundet": 41,
     "tabt": 23,
     "annulleret": 0,
-    "afventer": 5,
-    "hitrate": 0.623,
-    "units": 6.73,
-    "roi": 0.11,
+    "afventer": 4,
+    "hitrate": 0.641,
+    "units": 9.02,
+    "roi": 0.141,
     "snitodds": 1.79
    },
    "player_shots_on_target": {
@@ -53,27 +53,27 @@
    },
    "pr_marked": {
     "Kort": {
-     "bets": 19,
-     "afgjort": 16,
-     "vundet": 9,
+     "bets": 20,
+     "afgjort": 18,
+     "vundet": 11,
      "tabt": 7,
      "annulleret": 0,
-     "afventer": 3,
-     "hitrate": 0.562,
-     "units": -0.71,
-     "roi": -0.044,
-     "snitodds": 1.7
+     "afventer": 2,
+     "hitrate": 0.611,
+     "units": 0.58,
+     "roi": 0.032,
+     "snitodds": 1.69
     },
     "Hjørnespark": {
-     "bets": 40,
-     "afgjort": 38,
-     "vundet": 23,
+     "bets": 41,
+     "afgjort": 39,
+     "vundet": 24,
      "tabt": 15,
      "annulleret": 0,
      "afventer": 2,
-     "hitrate": 0.605,
-     "units": 5.66,
-     "roi": 0.149,
+     "hitrate": 0.615,
+     "units": 6.66,
+     "roi": 0.171,
      "snitodds": 1.89
     },
     "Dobbeltchance/1X2": {
@@ -372,15 +372,15 @@
   "strategier_samlet": {
    "navn": "Value + high probability (unikke bets)",
    "samlet": {
-    "bets": 85,
-    "afgjort": 79,
-    "vundet": 49,
+    "bets": 87,
+    "afgjort": 82,
+    "vundet": 52,
     "tabt": 30,
     "annulleret": 1,
-    "afventer": 5,
-    "hitrate": 0.62,
-    "units": 2.16,
-    "roi": 0.027,
+    "afventer": 4,
+    "hitrate": 0.634,
+    "units": 4.45,
+    "roi": 0.054,
     "snitodds": 1.66
    }
   }
